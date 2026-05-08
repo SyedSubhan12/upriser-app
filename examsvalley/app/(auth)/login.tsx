@@ -27,9 +27,9 @@ export default function LoginScreen() {
     setError('');
     setLoading(true);
     try {
-      await login(email, password, role);
-    } catch (e) {
-      setError('Login failed. Please try again.');
+      await login(email.trim().toLowerCase(), password, role);
+    } catch (e: any) {
+      setError(e?.message || 'Login failed. Please check your credentials.');
     } finally {
       setLoading(false);
     }
@@ -48,7 +48,6 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Logo */}
         <View style={styles.logoSection}>
           <View style={styles.logoMark}>
             <Text style={styles.logoLetter}>E</Text>
@@ -57,12 +56,10 @@ export default function LoginScreen() {
           <Text style={styles.tagline}>Your path to exam success</Text>
         </View>
 
-        {/* Card */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Welcome back</Text>
           <Text style={styles.cardSubtitle}>Sign in to continue learning</Text>
 
-          {/* Role Toggle */}
           <View style={styles.roleToggle}>
             <TouchableOpacity
               style={[styles.roleBtn, role === 'student' && styles.roleBtnActive]}
@@ -80,7 +77,6 @@ export default function LoginScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Email */}
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>Email Address</Text>
             <View style={styles.inputRow}>
@@ -98,7 +94,6 @@ export default function LoginScreen() {
             </View>
           </View>
 
-          {/* Password */}
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>Password</Text>
             <View style={styles.inputRow}>

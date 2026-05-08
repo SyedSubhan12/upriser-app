@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { api, LoginResponse, ApiUser } from '@/lib/api';
 
-export type UserRole = 'student' | 'educator';
+export type UserRole = 'student' | 'educator' | 'teacher' | 'admin';
 
 export interface User {
   id: string;
@@ -15,11 +16,17 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   login: (email: string, password: string, role?: UserRole) => Promise<void>;
-  register: (name: string, email: string, password: string, role?: UserRole) => Promise<void>;
+  register: (name: string, email: string, password: string, role?: UserRole) => Promise<{ requiresEmailVerification?: boolean; message?: string }>;
   logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
+
+function mapRole(role: string): UserRole {
+  if (role === 'teacher') return 'educator';
+  if (role === 'admin') return 'admin';
+  return 'student';
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -32,40 +39,83 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function loadUser() {
     try {
       const stored = await AsyncStorage.getItem('examsvalley_user');
-      if (stored) {
-        setUser(JSON.parse(stored));
+      const token = await AsyncStorage.getItem('examsvalley_token');
+      if (stored && token) {
+        const parsed = JSON.parse(stored);
+        setUser(parsed);
+        try {
+          const fresh = await api.get<ApiUser>('/api/auth/me');
+          const mapped: User = {
+            id: fresh.id,
+            name: fresh.name,
+            email: fresh.email,
+            role: mapRole(fresh.role),
+            avatar: fresh.avatar,
+          };
+          setUser(mapped);
+          await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mapped));
+        } catch {
+          // If /me fails (expired token), clear
+          await AsyncStorage.removeItem('examsvalley_user');
+          await AsyncStorage.removeItem('examsvalley_token');
+          setUser(null);
+        }
       }
-    } catch (e) {
+    } catch {
       // ignore
     } finally {
       setIsLoading(false);
     }
   }
 
-  async function login(email: string, _password: string, role: UserRole = 'student') {
-    const mockUser: User = {
-      id: Date.now().toString(),
-      name: role === 'educator' ? 'Dr. Smith' : 'Alex Johnson',
-      email,
-      role,
+  async function login(email: string, password: string, _role?: UserRole) {
+    const data = await api.post<LoginResponse>('/api/auth/login', { email, password });
+
+    if (!data.token) {
+      throw new Error('No token received from server');
+    }
+
+    await AsyncStorage.setItem('examsvalley_token', data.token);
+
+    const mapped: User = {
+      id: data.id,
+      name: data.name,
+      email: data.email,
+      role: mapRole(data.role),
+      avatar: data.avatar,
     };
-    await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mockUser));
-    setUser(mockUser);
+
+    await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mapped));
+    setUser(mapped);
   }
 
-  async function register(name: string, email: string, _password: string, role: UserRole = 'student') {
-    const mockUser: User = {
-      id: Date.now().toString(),
-      name,
-      email,
-      role,
-    };
-    await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mockUser));
-    setUser(mockUser);
+  async function register(name: string, email: string, password: string, role?: UserRole): Promise<{ requiresEmailVerification?: boolean; message?: string }> {
+    const backendRole = (role === 'educator') ? 'teacher' : 'student';
+    const data = await api.post<any>('/api/auth/register', { name, email, password, role: backendRole });
+
+    if (data.requiresEmailVerification) {
+      return { requiresEmailVerification: true, message: data.message };
+    }
+
+    if (data.token) {
+      await AsyncStorage.setItem('examsvalley_token', data.token);
+      const mapped: User = {
+        id: data.id,
+        name: data.name,
+        email: data.email,
+        role: mapRole(data.role),
+        avatar: data.avatar,
+      };
+      await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mapped));
+      setUser(mapped);
+    }
+
+    return {};
   }
 
   async function logout() {
     await AsyncStorage.removeItem('examsvalley_user');
+    await AsyncStorage.removeItem('examsvalley_token');
     setUser(null);
   }
 

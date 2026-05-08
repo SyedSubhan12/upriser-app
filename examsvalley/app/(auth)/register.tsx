@@ -3,7 +3,7 @@ import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
 } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth, UserRole } from '@/context/AuthContext';
@@ -12,6 +12,7 @@ import { Colors } from '@/constants/colors';
 export default function RegisterScreen() {
   const insets = useSafeAreaInsets();
   const { register } = useAuth();
+  const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,6 +21,7 @@ export default function RegisterScreen() {
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
   async function handleRegister() {
     if (!name || !email || !password) {
@@ -30,15 +32,41 @@ export default function RegisterScreen() {
       setError('Please accept the Terms & Conditions.');
       return;
     }
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
+      return;
+    }
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+      setError('Password must include uppercase, lowercase, and a number.');
+      return;
+    }
     setError('');
     setLoading(true);
     try {
-      await register(name, email, password, role);
-    } catch (e) {
-      setError('Registration failed. Please try again.');
+      const result = await register(name.trim(), email.trim().toLowerCase(), password, role);
+      if (result.requiresEmailVerification) {
+        setSuccessMsg(result.message || 'Check your email for a verification code. An admin will approve your account shortly.');
+      }
+    } catch (e: any) {
+      setError(e?.message || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
     }
+  }
+
+  if (successMsg) {
+    return (
+      <View style={[styles.successContainer, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 24 }]}>
+        <View style={styles.successIconWrap}>
+          <Ionicons name="mail-outline" size={48} color={Colors.primary} />
+        </View>
+        <Text style={styles.successTitle}>Check your email</Text>
+        <Text style={styles.successMsg}>{successMsg}</Text>
+        <TouchableOpacity style={styles.loginBtn} onPress={() => router.replace('/(auth)/login')}>
+          <Text style={styles.loginBtnText}>Back to Sign In</Text>
+        </TouchableOpacity>
+      </View>
+    );
   }
 
   return (
@@ -65,7 +93,6 @@ export default function RegisterScreen() {
           <Text style={styles.cardTitle}>Create account</Text>
           <Text style={styles.cardSubtitle}>Begin your learning journey today</Text>
 
-          {/* Role Toggle */}
           <View style={styles.roleToggle}>
             <TouchableOpacity
               style={[styles.roleBtn, role === 'student' && styles.roleBtnActive]}
@@ -83,7 +110,6 @@ export default function RegisterScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Name */}
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>Full Name</Text>
             <View style={styles.inputRow}>
@@ -100,7 +126,6 @@ export default function RegisterScreen() {
             </View>
           </View>
 
-          {/* Email */}
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>Email Address</Text>
             <View style={styles.inputRow}>
@@ -118,14 +143,13 @@ export default function RegisterScreen() {
             </View>
           </View>
 
-          {/* Password */}
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>Password</Text>
             <View style={styles.inputRow}>
               <Ionicons name="lock-closed-outline" size={18} color={Colors.outline} style={styles.inputIcon} />
               <TextInput
                 style={[styles.input, { flex: 1 }]}
-                placeholder="Create a strong password"
+                placeholder="Min 8 chars, upper, lower & number"
                 placeholderTextColor={Colors.outlineVariant}
                 value={password}
                 onChangeText={setPassword}
@@ -137,7 +161,6 @@ export default function RegisterScreen() {
             </View>
           </View>
 
-          {/* Terms */}
           <TouchableOpacity style={styles.termsRow} onPress={() => setAgreed(!agreed)} activeOpacity={0.7}>
             <View style={[styles.checkbox, agreed && styles.checkboxChecked]}>
               {agreed && <Ionicons name="checkmark" size={14} color={Colors.onPrimary} />}
@@ -183,6 +206,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
+  },
+  successContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+    backgroundColor: Colors.surfaceBackground,
+    gap: 16,
+  },
+  successIconWrap: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: Colors.primary + '18',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  successTitle: {
+    fontSize: 24,
+    fontFamily: 'Lexend_700Bold',
+    color: Colors.textPrimary,
+    textAlign: 'center',
+  },
+  successMsg: {
+    fontSize: 15,
+    fontFamily: 'SourceSans3_400Regular',
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 22,
   },
   logoSection: {
     alignItems: 'center',
@@ -355,6 +408,20 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   registerBtnText: {
+    color: Colors.onPrimary,
+    fontSize: 16,
+    fontFamily: 'Lexend_600SemiBold',
+  },
+  loginBtn: {
+    backgroundColor: Colors.primary,
+    borderRadius: Colors.radiusMd,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    marginTop: 8,
+  },
+  loginBtnText: {
     color: Colors.onPrimary,
     fontSize: 16,
     fontFamily: 'Lexend_600SemiBold',

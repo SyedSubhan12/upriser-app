@@ -40,6 +40,9 @@ const vercelUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` :
 const isDevMode = process.env.NODE_ENV !== "production";
 app.use(cors({
   origin: (origin, callback) => {
+    // Always allow — mobile apps and Replit proxy need open CORS
+    callback(null, true);
+    return;
     // In development, allow all origins
     if (isDevMode) {
       callback(null, true);
@@ -301,18 +304,16 @@ export async function initializeServer() {
 if (process.env.VERCEL !== "1") {
   (async () => {
     await initializeServer();
-    if (process.env.NODE_ENV !== "production") {
-      const port = parseInt(process.env.PORT || "5000", 10);
-      httpServer.listen(
-        {
-          port,
-          host: "0.0.0.0",
-          reusePort: true,
-        },
-        () => {
-          log(`serving on port ${port}`);
-        },
-      );
-    }
+    const port = parseInt(process.env.PORT || "5000", 10);
+    httpServer.listen(
+      {
+        port,
+        host: "0.0.0.0",
+        reusePort: true,
+      },
+      () => {
+        log(`serving on port ${port}`);
+      },
+    );
   })();
 }

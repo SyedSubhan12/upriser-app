@@ -1,84 +1,40 @@
 import React, { useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  TextInput, FlatList, Platform,
+  TextInput, ActivityIndicator, Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useQuery } from '@tanstack/react-query';
 import { Colors } from '@/constants/colors';
+import { api, Subject, Quiz } from '@/lib/api';
 
-const SUBJECTS = [
-  { id: '1', name: 'Mathematics', icon: 'calculator-outline', color: Colors.tertiary },
-  { id: '2', name: 'Biology', icon: 'leaf-outline', color: Colors.secondary },
-  { id: '3', name: 'Literature', icon: 'book-outline', color: Colors.accentWarning },
-  { id: '4', name: 'History', icon: 'earth-outline', color: Colors.primary },
-  { id: '5', name: 'Physics', icon: 'planet-outline', color: Colors.tertiaryContainer },
-  { id: '6', name: 'Chemistry', icon: 'flask-outline', color: Colors.accentError },
-];
+const SUBJECT_ICONS: Record<string, { icon: string; color: string }> = {
+  default: { icon: 'book-outline', color: Colors.primary },
+  math: { icon: 'calculator-outline', color: Colors.tertiary },
+  biology: { icon: 'leaf-outline', color: Colors.secondary },
+  chemistry: { icon: 'flask-outline', color: Colors.accentError },
+  physics: { icon: 'planet-outline', color: Colors.tertiary },
+  history: { icon: 'earth-outline', color: Colors.primary },
+  english: { icon: 'language-outline', color: Colors.accentWarning },
+  literature: { icon: 'book-outline', color: Colors.accentWarning },
+  computer: { icon: 'code-slash-outline', color: Colors.tertiary },
+};
 
-const QUIZZES = [
-  {
-    id: '1',
-    subject: 'Chemistry 201',
-    title: 'Organic Synthesis & Reactions',
-    description: 'Nucleophilic substitution, elimination reactions, and multi-step synthesis.',
-    difficulty: 'Advanced',
-    difficultyColor: Colors.accentError,
-    time: '45 Min',
-    questions: 30,
-    icon: 'flask-outline',
-    iconColor: Colors.accentError,
-  },
-  {
-    id: '2',
-    subject: 'Physics 102',
-    title: 'Kinematics Basics',
-    description: 'Velocity, acceleration, and equations of motion in one dimension.',
-    difficulty: 'Beginner',
-    difficultyColor: Colors.secondary,
-    time: '15 Min',
-    questions: 10,
-    icon: 'planet-outline',
-    iconColor: Colors.tertiary,
-  },
-  {
-    id: '3',
-    subject: 'Mathematics',
-    title: 'Advanced Calculus',
-    description: 'Derivatives, integrals, and limit theorems.',
-    difficulty: 'Intermediate',
-    difficultyColor: Colors.accentWarning,
-    time: '30 Min',
-    questions: 20,
-    icon: 'calculator-outline',
-    iconColor: Colors.tertiary,
-  },
-  {
-    id: '4',
-    subject: 'Biology 101',
-    title: 'Cell Structure & Function',
-    description: 'Organelles, membrane transport, and cellular respiration.',
-    difficulty: 'Beginner',
-    difficultyColor: Colors.secondary,
-    time: '20 Min',
-    questions: 15,
-    icon: 'leaf-outline',
-    iconColor: Colors.secondary,
-  },
-  {
-    id: '5',
-    subject: 'History',
-    title: 'World War II Events',
-    description: 'Major battles, turning points, and political outcomes of WWII.',
-    difficulty: 'Intermediate',
-    difficultyColor: Colors.accentWarning,
-    time: '25 Min',
-    questions: 18,
-    icon: 'earth-outline',
-    iconColor: Colors.primary,
-  },
-];
+function getSubjectIcon(name: string) {
+  const lower = name.toLowerCase();
+  for (const [key, val] of Object.entries(SUBJECT_ICONS)) {
+    if (lower.includes(key)) return val;
+  }
+  return SUBJECT_ICONS.default;
+}
+
+function getDifficultyColor(d?: string) {
+  if (d === 'easy') return Colors.secondary;
+  if (d === 'hard') return Colors.accentError;
+  return Colors.accentWarning;
+}
 
 export default function PracticeScreen() {
   const insets = useSafeAreaInsets();
@@ -86,10 +42,23 @@ export default function PracticeScreen() {
   const [search, setSearch] = useState('');
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
 
-  const filtered = QUIZZES.filter(q => {
-    const matchSearch = !search || q.title.toLowerCase().includes(search.toLowerCase()) ||
-      q.subject.toLowerCase().includes(search.toLowerCase());
-    const matchSubject = !selectedSubject || q.subject.toLowerCase().includes(selectedSubject.toLowerCase());
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery({
+    queryKey: ['subjects'],
+    queryFn: () => api.get<Subject[]>('/api/subjects'),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { data: quizzes = [], isLoading: quizzesLoading } = useQuery({
+    queryKey: ['quizzes'],
+    queryFn: () => api.get<Quiz[]>('/api/quizzes'),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const filtered = quizzes.filter(q => {
+    const matchSearch = !search ||
+      q.title.toLowerCase().includes(search.toLowerCase()) ||
+      (q.description || '').toLowerCase().includes(search.toLowerCase());
+    const matchSubject = !selectedSubject || q.subjectId === selectedSubject;
     return matchSearch && matchSubject;
   });
 
@@ -97,7 +66,6 @@ export default function PracticeScreen() {
     <View style={[styles.container, {
       paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0),
     }]}>
-      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>ExamsValley</Text>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.push('/announcements')}>
@@ -106,12 +74,9 @@ export default function PracticeScreen() {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
-        {/* Hero */}
         <View style={styles.hero}>
           <Text style={styles.heroTitle}>Ready to practice?</Text>
           <Text style={styles.heroSubtitle}>Find quizzes to test your knowledge.</Text>
-
-          {/* Search */}
           <View style={styles.searchBar}>
             <Ionicons name="search-outline" size={18} color={Colors.outline} style={{ marginRight: 8 }} />
             <TextInput
@@ -129,79 +94,131 @@ export default function PracticeScreen() {
           </View>
         </View>
 
-        {/* Subject Chips */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Browse by Subject</Text>
-          <TouchableOpacity>
-            <Text style={styles.seeAll}>VIEW ALL</Text>
-          </TouchableOpacity>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
-          <TouchableOpacity
-            style={[styles.chip, !selectedSubject && styles.chipActive]}
-            onPress={() => setSelectedSubject(null)}
-          >
-            <Text style={[styles.chipText, !selectedSubject && styles.chipTextActive]}>All</Text>
-          </TouchableOpacity>
-          {SUBJECTS.map(s => (
-            <TouchableOpacity
-              key={s.id}
-              style={[styles.chip, selectedSubject === s.name && styles.chipActive]}
-              onPress={() => setSelectedSubject(selectedSubject === s.name ? null : s.name)}
-            >
-              <Ionicons name={s.icon as any} size={15} color={selectedSubject === s.name ? Colors.onPrimary : s.color} />
-              <Text style={[styles.chipText, selectedSubject === s.name && styles.chipTextActive]}>{s.name}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
 
-        {/* Quizzes */}
-        <View style={[styles.sectionHeader, { marginTop: 20 }]}>
-          <Text style={styles.sectionTitle}>Recommended for You</Text>
-        </View>
-        <View style={styles.quizList}>
-          {filtered.map(quiz => (
+        {subjectsLoading ? (
+          <ActivityIndicator color={Colors.primary} style={{ marginVertical: 12 }} />
+        ) : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
             <TouchableOpacity
-              key={quiz.id}
-              style={styles.quizCard}
-              onPress={() => router.push(`/quiz/${quiz.id}`)}
-              activeOpacity={0.85}
+              style={[styles.chip, !selectedSubject && styles.chipActive]}
+              onPress={() => setSelectedSubject(null)}
             >
-              <View style={styles.quizCardHeader}>
-                <View style={[styles.quizIconWrap, { backgroundColor: quiz.iconColor + '18' }]}>
-                  <Ionicons name={quiz.icon as any} size={20} color={quiz.iconColor} />
-                </View>
-                <View style={[styles.difficultyBadge, { backgroundColor: quiz.difficultyColor + '18' }]}>
-                  <Text style={[styles.difficultyText, { color: quiz.difficultyColor }]}>{quiz.difficulty}</Text>
-                </View>
-              </View>
-              <Text style={styles.quizSubject}>{quiz.subject}</Text>
-              <Text style={styles.quizTitle}>{quiz.title}</Text>
-              <Text style={styles.quizDesc} numberOfLines={2}>{quiz.description}</Text>
-              <View style={styles.quizMeta}>
-                <View style={styles.metaItem}>
-                  <Ionicons name="time-outline" size={13} color={Colors.textSecondary} />
-                  <Text style={styles.metaText}>{quiz.time}</Text>
-                </View>
-                <View style={styles.metaItem}>
-                  <Ionicons name="list-outline" size={13} color={Colors.textSecondary} />
-                  <Text style={styles.metaText}>{quiz.questions} Qs</Text>
-                </View>
-                <View style={styles.startBtn}>
-                  <Text style={styles.startBtnText}>Start</Text>
-                  <Ionicons name="arrow-forward" size={14} color={Colors.onPrimary} />
-                </View>
-              </View>
+              <Text style={[styles.chipText, !selectedSubject && styles.chipTextActive]}>All</Text>
             </TouchableOpacity>
-          ))}
-          {filtered.length === 0 && (
-            <View style={styles.empty}>
-              <Ionicons name="search-outline" size={40} color={Colors.outlineVariant} />
-              <Text style={styles.emptyText}>No quizzes found</Text>
-              <Text style={styles.emptySubtext}>Try a different search or subject</Text>
-            </View>
-          )}
+            {subjects.slice(0, 12).map(s => {
+              const { icon, color } = getSubjectIcon(s.subjectName || s.name);
+              const isSelected = selectedSubject === s.id;
+              return (
+                <TouchableOpacity
+                  key={s.id}
+                  style={[styles.chip, isSelected && styles.chipActive]}
+                  onPress={() => setSelectedSubject(isSelected ? null : s.id)}
+                >
+                  <Ionicons name={icon as any} size={15} color={isSelected ? Colors.onPrimary : color} />
+                  <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
+                    {s.subjectName || s.name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        )}
+
+        <View style={[styles.sectionHeader, { marginTop: 20 }]}>
+          <Text style={styles.sectionTitle}>
+            {selectedSubject
+              ? `${subjects.find(s => s.id === selectedSubject)?.subjectName || 'Subject'} Quizzes`
+              : 'Available Quizzes'}
+          </Text>
         </View>
+
+        {quizzesLoading ? (
+          <View style={styles.loadingWrap}>
+            <ActivityIndicator color={Colors.primary} size="large" />
+            <Text style={styles.loadingText}>Loading quizzes...</Text>
+          </View>
+        ) : (
+          <View style={styles.quizList}>
+            {filtered.map(quiz => {
+              const subj = subjects.find(s => s.id === quiz.subjectId);
+              const { icon, color } = getSubjectIcon(subj?.subjectName || subj?.name || '');
+              return (
+                <TouchableOpacity
+                  key={quiz.id}
+                  style={styles.quizCard}
+                  onPress={() => router.push(`/quiz/${quiz.id}`)}
+                  activeOpacity={0.85}
+                >
+                  <View style={styles.quizCardHeader}>
+                    <View style={[styles.quizIconWrap, { backgroundColor: color + '18' }]}>
+                      <Ionicons name={icon as any} size={20} color={color} />
+                    </View>
+                    <View style={[styles.difficultyBadge, { backgroundColor: Colors.primary + '18' }]}>
+                      <Text style={[styles.difficultyText, { color: Colors.primary }]}>
+                        {quiz.isPublished ? 'Published' : 'Draft'}
+                      </Text>
+                    </View>
+                  </View>
+                  {subj && (
+                    <Text style={styles.quizSubject}>{subj.subjectName || subj.name}</Text>
+                  )}
+                  <Text style={styles.quizTitle}>{quiz.title}</Text>
+                  {quiz.description ? (
+                    <Text style={styles.quizDesc} numberOfLines={2}>{quiz.description}</Text>
+                  ) : null}
+                  <View style={styles.quizMeta}>
+                    {quiz.timeLimit ? (
+                      <View style={styles.metaItem}>
+                        <Ionicons name="time-outline" size={13} color={Colors.textSecondary} />
+                        <Text style={styles.metaText}>{quiz.timeLimit} Min</Text>
+                      </View>
+                    ) : null}
+                    <View style={styles.startBtn}>
+                      <Text style={styles.startBtnText}>Start</Text>
+                      <Ionicons name="arrow-forward" size={14} color={Colors.onPrimary} />
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+            {filtered.length === 0 && !quizzesLoading && (
+              <View style={styles.empty}>
+                <Ionicons name="school-outline" size={40} color={Colors.outlineVariant} />
+                <Text style={styles.emptyText}>No quizzes available yet</Text>
+                <Text style={styles.emptySubtext}>Check back later or try MCQ practice below</Text>
+                <TouchableOpacity
+                  style={styles.mcqBtn}
+                  onPress={() => router.push('/quiz/mcq')}
+                >
+                  <Ionicons name="flash-outline" size={16} color={Colors.onPrimary} />
+                  <Text style={styles.mcqBtnText}>Try MCQ Practice</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        )}
+
+        <View style={[styles.sectionHeader, { marginTop: 8 }]}>
+          <Text style={styles.sectionTitle}>MCQ Practice</Text>
+        </View>
+        <TouchableOpacity
+          style={styles.mcqBanner}
+          onPress={() => router.push('/quiz/mcq')}
+          activeOpacity={0.88}
+        >
+          <View style={styles.mcqBannerContent}>
+            <View style={styles.mcqBannerBadge}>
+              <Ionicons name="flash" size={12} color={Colors.tertiary} />
+              <Text style={styles.mcqBannerBadgeText}>ADAPTIVE</Text>
+            </View>
+            <Text style={styles.mcqBannerTitle}>MCQ Question Bank</Text>
+            <Text style={styles.mcqBannerDesc}>Practice from thousands of real exam questions.</Text>
+          </View>
+          <Ionicons name="arrow-forward-circle" size={40} color={Colors.tertiary + '60'} />
+        </TouchableOpacity>
       </ScrollView>
     </View>
   );
@@ -219,30 +236,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.borderSubtle,
   },
-  headerTitle: {
-    fontSize: 20,
-    fontFamily: 'Lexend_700Bold',
-    color: Colors.primary,
-  },
-  iconBtn: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  headerTitle: { fontSize: 20, fontFamily: 'Lexend_700Bold', color: Colors.primary },
+  iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   hero: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8 },
-  heroTitle: {
-    fontSize: 28,
-    fontFamily: 'Lexend_700Bold',
-    color: Colors.onSurface,
-    marginBottom: 4,
-  },
-  heroSubtitle: {
-    fontSize: 15,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.textSecondary,
-    marginBottom: 16,
-  },
+  heroTitle: { fontSize: 28, fontFamily: 'Lexend_700Bold', color: Colors.onSurface, marginBottom: 4 },
+  heroSubtitle: { fontSize: 15, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary, marginBottom: 16 },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -252,18 +250,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 14,
     height: 48,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
   },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.onSurface,
-  },
+  searchInput: { flex: 1, fontSize: 15, fontFamily: 'SourceSans3_400Regular', color: Colors.onSurface },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -272,17 +260,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 12,
   },
-  sectionTitle: {
-    fontSize: 17,
-    fontFamily: 'Lexend_600SemiBold',
-    color: Colors.textPrimary,
-  },
-  seeAll: {
-    fontSize: 12,
-    fontFamily: 'SourceSans3_600SemiBold',
-    color: Colors.primary,
-    letterSpacing: 0.5,
-  },
+  sectionTitle: { fontSize: 17, fontFamily: 'Lexend_600SemiBold', color: Colors.textPrimary },
   chipsScroll: { paddingHorizontal: 16, gap: 8 },
   chip: {
     flexDirection: 'row',
@@ -296,12 +274,10 @@ const styles = StyleSheet.create({
     borderRadius: Colors.radiusFull,
   },
   chipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  chipText: {
-    fontSize: 13,
-    fontFamily: 'SourceSans3_600SemiBold',
-    color: Colors.onSurface,
-  },
+  chipText: { fontSize: 13, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onSurface },
   chipTextActive: { color: Colors.onPrimary },
+  loadingWrap: { alignItems: 'center', paddingVertical: 40, gap: 12 },
+  loadingText: { fontSize: 14, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary },
   quizList: { paddingHorizontal: 16, gap: 12 },
   quizCard: {
     backgroundColor: Colors.surfaceCard,
@@ -316,88 +292,52 @@ const styles = StyleSheet.create({
     elevation: 2,
     marginBottom: 12,
   },
-  quizCardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  quizIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  difficultyBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: Colors.radiusFull,
-  },
-  difficultyText: {
-    fontSize: 11,
-    fontFamily: 'SourceSans3_600SemiBold',
-    letterSpacing: 0.3,
-  },
+  quizCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  quizIconWrap: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  difficultyBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: Colors.radiusFull },
+  difficultyText: { fontSize: 11, fontFamily: 'SourceSans3_600SemiBold', letterSpacing: 0.3 },
   quizSubject: {
-    fontSize: 12,
-    fontFamily: 'SourceSans3_600SemiBold',
-    color: Colors.textSecondary,
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
-    marginBottom: 4,
+    fontSize: 12, fontFamily: 'SourceSans3_600SemiBold', color: Colors.textSecondary,
+    letterSpacing: 0.3, textTransform: 'uppercase', marginBottom: 4,
   },
-  quizTitle: {
-    fontSize: 17,
-    fontFamily: 'Lexend_600SemiBold',
-    color: Colors.textPrimary,
-    marginBottom: 6,
-  },
+  quizTitle: { fontSize: 17, fontFamily: 'Lexend_600SemiBold', color: Colors.textPrimary, marginBottom: 6 },
   quizDesc: {
-    fontSize: 13,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.textSecondary,
-    lineHeight: 19,
-    marginBottom: 12,
+    fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary,
+    lineHeight: 19, marginBottom: 12,
   },
   quizMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderTopWidth: 1,
-    borderTopColor: Colors.borderSubtle,
-    paddingTop: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    borderTopWidth: 1, borderTopColor: Colors.borderSubtle, paddingTop: 12,
   },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: {
-    fontSize: 12,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.textSecondary,
-  },
+  metaText: { fontSize: 12, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary },
   startBtn: {
-    marginLeft: 'auto',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4,
+    backgroundColor: Colors.primary, paddingHorizontal: 14, paddingVertical: 7,
     borderRadius: Colors.radiusFull,
   },
-  startBtnText: {
-    fontSize: 13,
-    fontFamily: 'SourceSans3_600SemiBold',
-    color: Colors.onPrimary,
-  },
+  startBtnText: { fontSize: 13, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onPrimary },
   empty: { alignItems: 'center', paddingVertical: 40, gap: 8 },
-  emptyText: {
-    fontSize: 16,
-    fontFamily: 'Lexend_600SemiBold',
-    color: Colors.textPrimary,
+  emptyText: { fontSize: 16, fontFamily: 'Lexend_600SemiBold', color: Colors.textPrimary },
+  emptySubtext: { fontSize: 14, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary },
+  mcqBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    backgroundColor: Colors.tertiary, paddingHorizontal: 20, paddingVertical: 10,
+    borderRadius: Colors.radiusFull, marginTop: 8,
   },
-  emptySubtext: {
-    fontSize: 14,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.textSecondary,
+  mcqBtnText: { fontSize: 14, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onPrimary },
+  mcqBanner: {
+    marginHorizontal: 16, marginBottom: 20, borderRadius: Colors.radiusLg,
+    backgroundColor: Colors.tertiary + '12', borderWidth: 1, borderColor: Colors.tertiary + '30',
+    padding: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
+  mcqBannerContent: { flex: 1 },
+  mcqBannerBadge: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
+    backgroundColor: Colors.tertiary + '20', paddingHorizontal: 10, paddingVertical: 4,
+    borderRadius: Colors.radiusFull, marginBottom: 8,
+  },
+  mcqBannerBadgeText: { fontSize: 10, fontFamily: 'SourceSans3_600SemiBold', color: Colors.tertiary, letterSpacing: 1 },
+  mcqBannerTitle: { fontSize: 18, fontFamily: 'Lexend_700Bold', color: Colors.textPrimary, marginBottom: 4 },
+  mcqBannerDesc: { fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary },
 });
