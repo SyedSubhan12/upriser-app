@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>ExamsValley - PDF Multi-View</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#f3f3fe",
+                        "on-tertiary": "#ffffff",
+                        "surface": "#faf8ff",
+                        "on-tertiary-container": "#f7edff",
+                        "inverse-surface": "#2e3039",
+                        "surface-background": "#F8FAFC",
+                        "on-tertiary-fixed-variant": "#5a00c6",
+                        "inverse-primary": "#b4c5ff",
+                        "surface-container-highest": "#e1e2ed",
+                        "surface-card": "#FFFFFF",
+                        "on-background": "#191b23",
+                        "inverse-on-surface": "#f0f0fb",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed-variant": "#005137",
+                        "text-secondary": "#475569",
+                        "on-primary": "#ffffff",
+                        "background": "#faf8ff",
+                        "primary-fixed": "#dbe1ff",
+                        "primary-container": "#2563eb",
+                        "accent-success": "#10B981",
+                        "accent-error": "#DC2626",
+                        "surface-tint": "#0053db",
+                        "secondary-fixed": "#85f8c4",
+                        "tertiary-fixed": "#eaddff",
+                        "outline-variant": "#c3c6d7",
+                        "outline": "#737686",
+                        "on-primary-fixed": "#00174b",
+                        "border-subtle": "#E2E8F0",
+                        "surface-container-high": "#e7e7f3",
+                        "on-secondary-container": "#00714e",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#191b23",
+                        "tertiary": "#6a1edb",
+                        "text-primary": "#0F172A",
+                        "secondary-container": "#82f5c1",
+                        "secondary": "#006c4a",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#68dba9",
+                        "surface-variant": "#e1e2ed",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "accent-warning": "#D97706",
+                        "on-secondary-fixed": "#002114",
+                        "tertiary-container": "#8343f4",
+                        "on-tertiary-fixed": "#25005a",
+                        "surface-dim": "#d9d9e5",
+                        "surface-container": "#ededf9",
+                        "on-error-container": "#93000a",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "on-primary-container": "#eeefff",
+                        "on-secondary": "#ffffff",
+                        "primary": "#004ac6",
+                        "on-surface-variant": "#434655",
+                        "tertiary-fixed-dim": "#d2bbff",
+                        "on-error": "#ffffff",
+                        "surface-bright": "#faf8ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-lg": "24px",
+                        "gutter": "12px",
+                        "stack-sm": "8px",
+                        "margin-edge": "16px",
+                        "base": "4px",
+                        "touch-target-min": "44px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "title-sm": ["Lexend"],
+                        "label-caps": ["Source Sans 3"],
+                        "body-md": ["Source Sans 3"],
+                        "headline-md": ["Lexend"],
+                        "display-lg": ["Lexend"],
+                        "body-lg": ["Source Sans 3"]
+                    },
+                    "fontSize": {
+                        "title-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "display-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .fill-icon {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for PDF viewers to remain unobtrusive */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #c3c6d7;
+            border-radius: 9999px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-background h-screen overflow-hidden flex flex-col font-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopAppBar: Utility specific, overrides default for a focused tool view -->
+<header class="bg-surface border-b border-border-subtle shrink-0 fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-[56px] shadow-sm">
+<div class="flex items-center gap-gutter">
+<button class="h-touch-target-min w-touch-target-min flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<h1 class="font-title-sm text-title-sm text-text-primary truncate">A-Level Mathematics P1 &amp; Mark Scheme</h1>
+</div>
+<div class="flex items-center gap-base">
+<button class="h-touch-target-min px-4 flex items-center gap-2 rounded-full hover:bg-surface-container-high transition-colors text-primary font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[20px]">swap_vert</span>
+<span class="hidden sm:inline">Sync Scroll</span>
+</button>
+<button class="h-touch-target-min w-touch-target-min flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined text-[24px]">more_vert</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace Area -->
+<main class="flex-1 mt-[56px] flex flex-col md:flex-row relative overflow-hidden bg-surface-container-low p-2 gap-2">
+<!-- Document 1: Question Paper -->
+<section class="flex-1 flex flex-col bg-surface-card rounded-lg shadow-sm border border-border-subtle overflow-hidden relative">
+<!-- Toolbar -->
+<div class="h-12 bg-surface-container border-b border-border-subtle flex items-center justify-between px-3 shrink-0">
+<div class="flex items-center gap-2 truncate max-w-[50%]">
+<span class="material-symbols-outlined text-primary text-[20px]">description</span>
+<span class="font-label-caps text-label-caps text-text-primary truncate">Question Paper - 9709_w21_qp_12.pdf</span>
+</div>
+<div class="flex items-center gap-1 bg-surface rounded-full border border-border-subtle p-1">
+<button class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-container-highest text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="font-label-caps text-label-caps text-text-secondary w-12 text-center">100%</span>
+<button class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-container-highest text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+</div>
+<!-- PDF Viewer Canvas -->
+<div class="flex-1 overflow-auto bg-surface-container-highest flex justify-center p-4 relative">
+<!-- Mock PDF Page -->
+<div class="bg-white w-full max-w-[800px] shadow-sm flex flex-col p-8 md:p-12 aspect-[1/1.414] relative">
+<div class="absolute top-8 right-8 text-right">
+<p class="font-body-md text-text-secondary text-xs">9709/12/O/N/21</p>
+</div>
+<h2 class="font-title-sm text-title-sm mt-12 mb-6">1. Mathematics Pure Mathematics 1</h2>
+<div class="space-y-6">
+<div class="flex gap-4">
+<span class="font-title-sm">1</span>
+<div class="flex-1">
+<p class="font-body-md text-body-md mb-2">Find the coefficient of \(x^2\) in the expansion of \((2 - \frac{1}{2}x)^6\).</p>
+<div class="text-right mt-2 text-text-secondary font-label-caps text-label-caps">[3]</div>
+</div>
+</div>
+<div class="flex gap-4">
+<span class="font-title-sm">2</span>
+<div class="flex-1">
+<p class="font-body-md text-body-md mb-2">A curve has equation \(y = x^3 - 3x^2 + 2x - 5\).</p>
+<p class="font-body-md text-body-md ml-4 mb-2">(a) Find \(\frac{dy}{dx}\).</p>
+<div class="text-right mt-2 text-text-secondary font-label-caps text-label-caps">[2]</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Divider / Dragger (Visual only for layout) -->
+<div class="hidden md:flex w-2 items-center justify-center cursor-col-resize z-10 mx-[-4px]">
+<div class="h-12 w-1 bg-outline-variant rounded-full opacity-50 hover:opacity-100 transition-opacity"></div>
+</div>
+<!-- Document 2: Marking Scheme -->
+<section class="flex-1 flex flex-col bg-surface-card rounded-lg shadow-sm border border-border-subtle overflow-hidden relative">
+<!-- Toolbar -->
+<div class="h-12 bg-surface-container border-b border-border-subtle flex items-center justify-between px-3 shrink-0">
+<div class="flex items-center gap-2 truncate max-w-[50%]">
+<span class="material-symbols-outlined text-accent-success text-[20px]">fact_check</span>
+<span class="font-label-caps text-label-caps text-text-primary truncate">Mark Scheme - 9709_w21_ms_12.pdf</span>
+</div>
+<div class="flex items-center gap-1 bg-surface rounded-full border border-border-subtle p-1">
+<button class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-container-highest text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="font-label-caps text-label-caps text-text-secondary w-12 text-center">100%</span>
+<button class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-container-highest text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+</div>
+<!-- PDF Viewer Canvas -->
+<div class="flex-1 overflow-auto bg-surface-container-highest flex justify-center p-4 relative">
+<!-- Mock PDF Page -->
+<div class="bg-white w-full max-w-[800px] shadow-sm flex flex-col p-8 md:p-12 aspect-[1/1.414]">
+<h2 class="font-title-sm text-title-sm mb-6 pb-2 border-b border-border-subtle">Mark Scheme Notes</h2>
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-border-subtle">
+<th class="p-2 font-label-caps text-label-caps text-text-secondary">Q</th>
+<th class="p-2 font-label-caps text-label-caps text-text-secondary">Answer</th>
+<th class="p-2 font-label-caps text-label-caps text-text-secondary text-right">Marks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-border-subtle hover:bg-surface-container-lowest">
+<td class="p-2 font-body-md align-top">1</td>
+<td class="p-2 font-body-md align-top">
+<div class="space-y-1">
+<p>Term is \(^6C_2 \times (2)^4 \times (-\frac{1}{2}x)^2\)</p>
+<p class="text-accent-success font-semibold text-sm">B1</p>
+<p>\(= 15 \times 16 \times \frac{1}{4}\)</p>
+<p class="text-accent-success font-semibold text-sm">M1</p>
+<p>\(= 60\)</p>
+<p class="text-accent-success font-semibold text-sm">A1</p>
+</div>
+</td>
+<td class="p-2 font-body-md align-top text-right font-bold">3</td>
+</tr>
+<tr class="border-b border-border-subtle hover:bg-surface-container-lowest">
+<td class="p-2 font-body-md align-top">2(a)</td>
+<td class="p-2 font-body-md align-top">
+<div class="space-y-1">
+<p>\(\frac{dy}{dx} = 3x^2 - 6x + 2\)</p>
+<p class="text-text-secondary text-xs italic">B1 for \(3x^2\), B1 for \(-6x+2\)</p>
+</div>
+</td>
+<td class="p-2 font-body-md align-top text-right font-bold">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Floating Action Button for Mobile Toggle (Visible only on small screens) -->
+<button class="md:hidden absolute bottom-6 right-6 h-14 w-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center z-20 hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-[28px]">swap_horiz</span>
+</button>
+</main>
+<!-- Suppressed Main Nav Shells: PDF Viewer is a focused utility view, suppressing BottomNavBar and Main Side Navs. -->
+</body></html>

@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "ExamsValley",
+    "slug": "examsvalley",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "scheme": "examsvalley",
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#004ac6"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.examsvalley.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#004ac6"
+      },
+      "edgeToEdgeEnabled": true,
+      "package": "com.examsvalley.app"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

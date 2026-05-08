@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Student Dashboard - ExamsValley</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1;
+        }
+        /* Hide scrollbar for horizontal scrolling areas */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#f0f0fb",
+                        "tertiary-fixed": "#eaddff",
+                        "on-secondary-fixed-variant": "#005137",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-container": "#82f5c1",
+                        "accent-error": "#DC2626",
+                        "tertiary-container": "#8343f4",
+                        "on-surface-variant": "#434655",
+                        "on-primary-container": "#eeefff",
+                        "error-container": "#ffdad6",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#00174b",
+                        "surface-card": "#FFFFFF",
+                        "outline": "#737686",
+                        "surface-container-highest": "#e1e2ed",
+                        "surface-variant": "#e1e2ed",
+                        "inverse-primary": "#b4c5ff",
+                        "surface-container": "#ededf9",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "on-tertiary-container": "#f7edff",
+                        "surface-tint": "#0053db",
+                        "on-tertiary-fixed-variant": "#5a00c6",
+                        "secondary": "#006c4a",
+                        "error": "#ba1a1a",
+                        "surface-container-high": "#e7e7f3",
+                        "primary-container": "#2563eb",
+                        "background": "#faf8ff",
+                        "surface-dim": "#d9d9e5",
+                        "outline-variant": "#c3c6d7",
+                        "surface-container-low": "#f3f3fe",
+                        "border-subtle": "#E2E8F0",
+                        "surface": "#faf8ff",
+                        "primary": "#004ac6",
+                        "text-secondary": "#475569",
+                        "accent-warning": "#D97706",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "on-secondary-container": "#00714e",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed-dim": "#68dba9",
+                        "on-secondary-fixed": "#002114",
+                        "on-error": "#ffffff",
+                        "surface-bright": "#faf8ff",
+                        "on-error-container": "#93000a",
+                        "primary-fixed": "#dbe1ff",
+                        "on-surface": "#191b23",
+                        "tertiary-fixed-dim": "#d2bbff",
+                        "surface-background": "#F8FAFC",
+                        "accent-success": "#10B981",
+                        "tertiary": "#6a1edb",
+                        "on-tertiary-fixed": "#25005a",
+                        "on-primary": "#ffffff",
+                        "on-background": "#191b23",
+                        "text-primary": "#0F172A",
+                        "secondary-fixed": "#85f8c4",
+                        "inverse-surface": "#2e3039"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-md": "16px",
+                        "margin-edge": "16px",
+                        "base": "4px",
+                        "gutter": "12px",
+                        "stack-sm": "8px",
+                        "stack-lg": "24px",
+                        "touch-target-min": "44px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Lexend", "sans-serif"],
+                        "body-lg": ["Source Sans 3", "sans-serif"],
+                        "title-sm": ["Lexend", "sans-serif"],
+                        "label-caps": ["Source Sans 3", "sans-serif"],
+                        "headline-md": ["Lexend", "sans-serif"],
+                        "body-md": ["Source Sans 3", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-background font-body-md text-body-md antialiased pb-24 pt-16">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface w-full top-0">
+<button aria-label="Menu" class="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-full">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">ExamsValley</h1>
+<button aria-label="Notifications" class="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-full">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<!-- Main Content Canvas (Bento Layout) -->
+<main class="px-margin-edge max-w-5xl mx-auto flex flex-col gap-stack-lg">
+<!-- Welcome Hero Card -->
+<section class="bg-gradient-to-br from-primary-container to-tertiary-container rounded-xl p-stack-lg text-on-primary-container shadow-sm relative overflow-hidden flex flex-col justify-end min-h-[160px]">
+<div class="absolute inset-0 bg-white/10 backdrop-blur-[2px]"></div>
+<div class="relative z-10">
+<p class="font-title-sm text-title-sm opacity-90 mb-1">Welcome back,</p>
+<h2 class="font-display-lg text-display-lg">Alex Carter</h2>
+<p class="font-body-md text-body-md mt-2 opacity-80">You have 2 upcoming deadlines this week. Keep up the good work!</p>
+</div>
+</section>
+<!-- Bento Grid Container -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Progress Metrics (Col Span 8 on larger screens) -->
+<div class="md:col-span-8 bg-surface-card border border-border-subtle rounded-xl p-stack-md shadow-sm flex flex-col gap-stack-md">
+<div class="flex items-center justify-between">
+<h3 class="font-title-sm text-title-sm text-on-surface">Overall Progress</h3>
+<button class="font-label-caps text-label-caps text-primary hover:underline">VIEW DETAILS</button>
+</div>
+<div class="grid grid-cols-2 gap-stack-md">
+<!-- Quizzes Metric -->
+<div class="bg-surface-container-lowest border border-border-subtle rounded-lg p-stack-sm flex flex-col items-center justify-center gap-2">
+<div class="relative w-16 h-16 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-variant" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+<path class="text-primary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="75, 100" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<span class="absolute font-title-sm text-title-sm text-on-surface">75%</span>
+</div>
+<span class="font-label-caps text-label-caps text-text-secondary">QUIZZES COMPLETED</span>
+</div>
+<!-- Materials Metric -->
+<div class="bg-surface-container-lowest border border-border-subtle rounded-lg p-stack-sm flex flex-col items-center justify-center gap-2">
+<div class="relative w-16 h-16 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-variant" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+<path class="text-secondary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="40, 100" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<span class="absolute font-title-sm text-title-sm text-on-surface">40%</span>
+</div>
+<span class="font-label-caps text-label-caps text-text-secondary">MATERIALS READ</span>
+</div>
+</div>
+</div>
+<!-- Upcoming Deadlines (Col Span 4) -->
+<div class="md:col-span-4 bg-error-container text-on-error-container rounded-xl p-stack-md shadow-sm flex flex-col gap-stack-sm relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-20">
+<span class="material-symbols-outlined text-6xl filled">alarm</span>
+</div>
+<h3 class="font-title-sm text-title-sm relative z-10 flex items-center gap-2">
+<span class="material-symbols-outlined filled text-[20px]">warning</span>
+                    Action Required
+                </h3>
+<ul class="flex flex-col gap-base relative z-10 mt-2">
+<li class="bg-white/40 rounded-lg p-stack-sm flex justify-between items-center backdrop-blur-sm">
+<div>
+<p class="font-body-md text-body-md font-semibold">Biology Midterm Exam</p>
+<p class="font-label-caps text-label-caps opacity-80">Tomorrow, 10:00 AM</p>
+</div>
+</li>
+<li class="bg-white/40 rounded-lg p-stack-sm flex justify-between items-center backdrop-blur-sm">
+<div>
+<p class="font-body-md text-body-md font-semibold">History Essay Draft</p>
+<p class="font-label-caps text-label-caps opacity-80">Friday, 11:59 PM</p>
+</div>
+</li>
+</ul>
+</div>
+<!-- Recommended Study Materials (Col Span 12) -->
+<div class="md:col-span-12 bg-surface-container-low border border-border-subtle rounded-xl p-stack-md shadow-sm flex flex-col gap-stack-md">
+<div class="flex items-center justify-between">
+<h3 class="font-title-sm text-title-sm text-on-surface">Recommended for You</h3>
+<span class="material-symbols-outlined text-text-secondary">auto_awesome</span>
+</div>
+<div class="flex overflow-x-auto gap-gutter pb-2 no-scrollbar snap-x">
+<!-- Material Card 1 -->
+<div class="min-w-[200px] flex-1 bg-surface-card border border-border-subtle rounded-lg overflow-hidden shadow-sm snap-start flex flex-col">
+<div class="h-24 bg-surface-variant relative">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A macro shot of laboratory beakers filled with colorful liquids on a pristine white surface, bathed in bright, soft light indicative of a modern scientific setting. The image uses a clean, light-mode corporate aesthetic with vibrant blue and green liquid accents contrasting against the clinical background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD1ktG-9ohyepDe3Q3sFbR5zmvrJgqnOCkmejbO4eh5nyq3aZXVfRBMT8YFinNTiZoAhzH8niWFfnA8SoVkgA6a53sn5ik_0E_bJ6jvSRo59An88mzwkcRe7zryfJrbbbjDo9ok5N1zIvntQrfLhJuD0LEGePdipX3R37XdyUGlw7YTCkhvaPh4ld8UvqmTlZDGg_Plv0aucRLu10UxXrvpXVhAFxvglFXk414joop0SfG-7LagvPe_auPEjj-MqefKiOojvX7jyQ');"></div>
+<div class="absolute top-2 left-2 bg-secondary text-on-secondary font-label-caps text-label-caps px-2 py-0.5 rounded-full text-[10px]">BIOLOGY</div>
+</div>
+<div class="p-stack-sm flex flex-col flex-grow">
+<p class="font-title-sm text-title-sm text-on-surface leading-tight mb-1">Cellular Mitosis Overview</p>
+<p class="font-body-md text-body-md text-text-secondary text-xs line-clamp-2">A comprehensive guide to understanding cell division phases.</p>
+<div class="mt-auto pt-2 flex items-center text-primary font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[16px] mr-1">play_circle</span>
+                                12 MIN VIDEO
+                            </div>
+</div>
+</div>
+<!-- Material Card 2 -->
+<div class="min-w-[200px] flex-1 bg-surface-card border border-border-subtle rounded-lg overflow-hidden shadow-sm snap-start flex flex-col">
+<div class="h-24 bg-surface-variant relative">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="An open, aged history book lying flat on a smooth wooden desk, illuminated by natural, diffused daylight. The scene represents academic clarity and focus, featuring a warm but minimalist color palette that aligns with a modern educational platform's light-mode aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDiQNzu-Sm0vpew2pBojumCnZbcG0R93VZB_QzgrrW2YvAZl8nREf1Oh-rgK23BvFQdvmnBU7KGsN1uZTlVEzFBwchvHlBvxV0VH58PwS204zTGBvjae0YRMmyxz2yvBxWCj5HnhJFyCIu7oM2TRnPO2QlHQ4YSqh19aF0SpJPl5kA8LtkneZMD9hHo7jPt_arp5r08RFdJ4eWIp0ddot0BhaYiidF1glZx5ZSvwusSC9IMdNoAeWslW2npshr8hmpGVtq0owodfw');"></div>
+<div class="absolute top-2 left-2 bg-tertiary text-on-tertiary font-label-caps text-label-caps px-2 py-0.5 rounded-full text-[10px]">HISTORY</div>
+</div>
+<div class="p-stack-sm flex flex-col flex-grow">
+<p class="font-title-sm text-title-sm text-on-surface leading-tight mb-1">Industrial Revolution Impacts</p>
+<p class="font-body-md text-body-md text-text-secondary text-xs line-clamp-2">Key social and economic shifts during the 19th century.</p>
+<div class="mt-auto pt-2 flex items-center text-primary font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[16px] mr-1">description</span>
+                                PDF READING
+                            </div>
+</div>
+</div>
+<!-- Material Card 3 -->
+<div class="min-w-[200px] flex-1 bg-surface-card border border-border-subtle rounded-lg overflow-hidden shadow-sm snap-start flex flex-col">
+<div class="h-24 bg-surface-variant relative">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A clean, abstract geometric composition featuring intersecting lines and light blue mathematical curves against a soft white background. The image evokes a sense of logic, clarity, and academic rigor, perfectly suited for a modern, light-themed corporate educational interface." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBSCqC3AyfYecJN-KR_BvWmaBf2gDXBvGIllSQc1kZRcXBzEpE6upHDLUiJ8PZwkLw__9TpQm1uTP6yWXUiWfPLRftumHaE025uqj1Qh8eTpd_YsG-VJBJJRO1HZ6ooDUsuNIzZblJgAtpMqIv8zlEkn4umlPlFWL52U79FMDuJ_zRJMyhiXf6wBJFLWUM6zOBeVAF9SrSeNEFOv5zsjJzaitg8rcbDbo_GX0JYcIsmbnUaR5dycF2il7fz6zwkUesi-YlSdhiYrw');"></div>
+<div class="absolute top-2 left-2 bg-primary text-on-primary font-label-caps text-label-caps px-2 py-0.5 rounded-full text-[10px]">MATH</div>
+</div>
+<div class="p-stack-sm flex flex-col flex-grow">
+<p class="font-title-sm text-title-sm text-on-surface leading-tight mb-1">Calculus: Limits Practice</p>
+<p class="font-body-md text-body-md text-text-secondary text-xs line-clamp-2">Interactive problem set to prepare for the upcoming quiz.</p>
+<div class="mt-auto pt-2 flex items-center text-primary font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[16px] mr-1">quiz</span>
+                                PRACTICE SET
+                            </div>
+</div>
+</div>
+</div>
+</div>
+<!-- Recent Announcements (Col Span 12) -->
+<div class="md:col-span-12 bg-surface-card border border-border-subtle rounded-xl p-stack-md shadow-sm flex flex-col gap-stack-sm">
+<div class="flex items-center justify-between mb-2">
+<h3 class="font-title-sm text-title-sm text-on-surface">Recent Announcements</h3>
+</div>
+<div class="flex flex-col gap-stack-sm">
+<div class="flex gap-3 items-start border-b border-border-subtle pb-3">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">campaign</span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface text-sm">System Maintenance Scheduled</p>
+<p class="font-body-md text-body-md text-text-secondary text-xs mt-0.5">The platform will be down for 2 hours on Sunday morning for upgrades.</p>
+</div>
+</div>
+<div class="flex gap-3 items-start pt-1">
+<div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">school</span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface text-sm">New Study Guides Available</p>
+<p class="font-body-md text-body-md text-text-secondary text-xs mt-0.5">Check the Catalog for newly added materials for advanced physics.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-base py-stack-sm bg-surface-container/80 backdrop-blur-md docked full-width rounded-t-xl shadow-sm shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.04)]">
+<!-- Active Item: Home -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined filled">home</span>
+<span class="font-label-caps text-label-caps mt-1">Home</span>
+</a>
+<!-- Inactive Items -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors rounded-lg px-2 py-1" href="#">
+<span class="material-symbols-outlined">import_contacts</span>
+<span class="font-label-caps text-label-caps mt-1">Catalog</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors rounded-lg px-2 py-1" href="#">
+<span class="material-symbols-outlined">play_circle</span>
+<span class="font-label-caps text-label-caps mt-1">Study</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors rounded-lg px-2 py-1" href="#">
+<span class="material-symbols-outlined">quiz</span>
+<span class="font-label-caps text-label-caps mt-1">Results</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors rounded-lg px-2 py-1" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-caps text-label-caps mt-1">Profile</span>
+</a>
+</nav>
+</body></html>

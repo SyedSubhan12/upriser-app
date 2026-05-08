@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamsValley - Content Moderation</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-surface": "#2e3039",
+                    "surface": "#faf8ff",
+                    "surface-variant": "#e1e2ed",
+                    "surface-container-lowest": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "surface-container-high": "#e7e7f3",
+                    "surface-card": "#FFFFFF",
+                    "on-secondary-fixed-variant": "#005137",
+                    "text-secondary": "#475569",
+                    "on-error": "#ffffff",
+                    "accent-warning": "#D97706",
+                    "accent-error": "#DC2626",
+                    "border-subtle": "#E2E8F0",
+                    "on-primary-fixed": "#00174b",
+                    "primary-fixed": "#dbe1ff",
+                    "primary-container": "#2563eb",
+                    "inverse-on-surface": "#f0f0fb",
+                    "error": "#ba1a1a",
+                    "outline-variant": "#c3c6d7",
+                    "primary-fixed-dim": "#b4c5ff",
+                    "surface-container-low": "#f3f3fe",
+                    "surface-container-highest": "#e1e2ed",
+                    "surface-dim": "#d9d9e5",
+                    "on-surface-variant": "#434655",
+                    "accent-success": "#10B981",
+                    "on-tertiary-fixed": "#25005a",
+                    "on-surface": "#191b23",
+                    "tertiary-fixed-dim": "#d2bbff",
+                    "surface-bright": "#faf8ff",
+                    "outline": "#737686",
+                    "on-secondary-fixed": "#002114",
+                    "on-error-container": "#93000a",
+                    "on-tertiary-fixed-variant": "#5a00c6",
+                    "secondary-fixed-dim": "#68dba9",
+                    "on-secondary": "#ffffff",
+                    "surface-background": "#F8FAFC",
+                    "secondary": "#006c4a",
+                    "on-tertiary-container": "#f7edff",
+                    "secondary-fixed": "#85f8c4",
+                    "on-tertiary": "#ffffff",
+                    "on-primary-fixed-variant": "#003ea8",
+                    "text-primary": "#0F172A",
+                    "tertiary": "#6a1edb",
+                    "background": "#faf8ff",
+                    "inverse-primary": "#b4c5ff",
+                    "primary": "#004ac6",
+                    "surface-tint": "#0053db",
+                    "surface-container": "#ededf9",
+                    "on-secondary-container": "#00714e",
+                    "tertiary-fixed": "#eaddff",
+                    "on-primary": "#ffffff",
+                    "on-background": "#191b23",
+                    "secondary-container": "#82f5c1",
+                    "tertiary-container": "#8343f4",
+                    "on-primary-container": "#eeefff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "touch-target-min": "44px",
+                    "stack-md": "16px",
+                    "margin-edge": "16px",
+                    "stack-sm": "8px",
+                    "stack-lg": "24px",
+                    "gutter": "12px",
+                    "base": "4px"
+            },
+            "fontFamily": {
+                    "title-sm": [
+                            "Lexend"
+                    ],
+                    "display-lg": [
+                            "Lexend"
+                    ],
+                    "label-caps": [
+                            "Source Sans 3"
+                    ],
+                    "body-md": [
+                            "Source Sans 3"
+                    ],
+                    "headline-md": [
+                            "Lexend"
+                    ],
+                    "body-lg": [
+                            "Source Sans 3"
+                    ]
+            },
+            "fontSize": {
+                    "title-sm": [
+                            "18px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "display-lg": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "label-caps": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "letterSpacing": "0.05em",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-md": [
+                            "14px",
+                            {
+                                    "lineHeight": "20px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "headline-md": [
+                            "24px",
+                            {
+                                    "lineHeight": "32px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-lg": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-surface font-body-md text-body-md pt-[60px] pb-stack-lg min-h-screen">
+<!-- TopAppBar JSON execution -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface text-primary shadow-none transition-all duration-200">
+<button aria-label="Menu" class="hover:bg-surface-container-high transition-colors p-2 rounded-full flex items-center justify-center opacity-80 scale-95">
+<span class="material-symbols-outlined text-on-surface-variant">menu</span>
+</button>
+<div class="font-headline-md text-headline-md font-bold text-primary">ExamsValley</div>
+<button aria-label="Notifications" class="hover:bg-surface-container-high transition-colors p-2 rounded-full flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<!-- Content Moderation Workspace -->
+<main class="px-margin-edge flex flex-col gap-stack-lg max-w-4xl mx-auto mt-stack-md">
+<!-- Header & Context -->
+<section class="flex flex-col gap-base">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-accent-warning icon-fill text-2xl">shield_locked</span>
+<h1 class="font-display-lg text-display-lg text-text-primary">Moderation Queue</h1>
+</div>
+<p class="font-body-lg text-body-lg text-text-secondary">Review and resolve flagged materials to ensure academic integrity.</p>
+<!-- Quick Stats -->
+<div class="flex gap-gutter mt-stack-sm">
+<div class="bg-surface-card border border-border-subtle rounded-lg px-4 py-3 flex items-center gap-3 shadow-sm flex-1">
+<div class="bg-error-container text-error rounded-full w-8 h-8 flex items-center justify-center">
+<span class="material-symbols-outlined text-sm icon-fill">priority_high</span>
+</div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">12</div>
+<div class="font-label-caps text-label-caps text-text-secondary">High Priority</div>
+</div>
+</div>
+<div class="bg-surface-card border border-border-subtle rounded-lg px-4 py-3 flex items-center gap-3 shadow-sm flex-1">
+<div class="bg-surface-container-high text-on-surface-variant rounded-full w-8 h-8 flex items-center justify-center">
+<span class="material-symbols-outlined text-sm">pending_actions</span>
+</div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">45</div>
+<div class="font-label-caps text-label-caps text-text-secondary">Pending Total</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Moderation List (Bento-inspired cards) -->
+<section class="flex flex-col gap-stack-md">
+<!-- Item 1: High Priority (Material) -->
+<article class="bg-surface-card border border-border-subtle rounded-xl p-stack-md flex flex-col gap-stack-sm shadow-sm relative overflow-hidden">
+<!-- Priority Indicator Accent Bar -->
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-accent-error"></div>
+<header class="flex justify-between items-start ml-2">
+<div class="flex items-center gap-2">
+<span class="bg-error-container text-on-error-container font-label-caps text-label-caps px-2 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">error</span>
+                            High Priority
+                        </span>
+<span class="font-label-caps text-label-caps text-text-secondary uppercase">Study Material</span>
+</div>
+<span class="font-body-md text-body-md text-text-secondary">10m ago</span>
+</header>
+<div class="ml-2 mt-2">
+<h3 class="font-title-sm text-title-sm text-on-surface">Advanced Calculus Cheat Sheet</h3>
+<p class="font-body-md text-body-md text-text-secondary mt-1">Flagged for containing actual exam questions from the 2023 standardized test pool.</p>
+</div>
+<!-- Content Preview Area -->
+<div class="ml-2 bg-surface-container-lowest border border-border-subtle rounded-lg p-3 mt-2 flex gap-3 items-start">
+<div class="w-16 h-16 bg-surface-container rounded flex-shrink-0 bg-cover bg-center" data-alt="A close-up shot of handwritten mathematical equations and calculus formulas scribbled densely on lined notebook paper. The lighting is bright and even, casting a sterile, objective light mode aesthetic. The ink is dark blue and black against the stark white paper, conveying a sense of academic rigor and potential cheating material." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAHfOfM5EuQvkt4JfyK6msnfikVCxAcZmgvy9qSVN1vCVyPTVmzAWzzcdeia-GjcGdEt2wHK876La2-pFk4FviOL_oRzLlMRzNuH08cheGiBoyvdyHTktcGD9Xqv_wGgNQWxlaYfXkidR5NFT9aHtRH6BejqA690x32-hwmPhI_3vVm2yMs8Rf2JAqIhxVDjM-JND9I8uXXDmoCWZgBAYB7x7w5JcA_wwIHGGuidYmyycYQGN7bPz71Hcds-vzx68TSALfgjNNEWw');"></div>
+<div>
+<div class="font-body-md text-body-md text-on-surface italic line-clamp-2">"Section 4, Question 12 verbatim: Integrate e^x * sin(x) dx using integration by parts..."</div>
+<div class="font-label-caps text-label-caps text-primary mt-1 cursor-pointer hover:underline">View Full Document</div>
+</div>
+</div>
+<!-- Reporter Info -->
+<div class="ml-2 flex items-center gap-2 mt-2 bg-surface-container px-3 py-2 rounded-lg">
+<span class="material-symbols-outlined text-outline text-xl">flag</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Reported by <span class="font-semibold text-on-surface">Prof. A. Smith</span> (Instructor)</span>
+</div>
+<!-- Actions -->
+<div class="ml-2 flex gap-gutter mt-stack-md pt-stack-sm border-t border-border-subtle">
+<button class="flex-1 bg-surface-card border border-border-subtle text-text-primary hover:bg-surface-container transition-colors rounded-lg min-h-[48px] font-title-sm text-title-sm flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-xl">check_circle</span>
+                        Keep Content
+                    </button>
+<button class="flex-1 bg-error text-on-error hover:bg-on-error-container transition-colors rounded-lg min-h-[48px] font-title-sm text-title-sm flex items-center justify-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-xl">delete</span>
+                        Remove Content
+                    </button>
+</div>
+</article>
+<!-- Item 2: Medium Priority (Comment) -->
+<article class="bg-surface-card border border-border-subtle rounded-xl p-stack-md flex flex-col gap-stack-sm shadow-sm relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-accent-warning"></div>
+<header class="flex justify-between items-start ml-2">
+<div class="flex items-center gap-2">
+<span class="bg-surface-container-highest text-accent-warning font-label-caps text-label-caps px-2 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                            Medium
+                        </span>
+<span class="font-label-caps text-label-caps text-text-secondary uppercase">Discussion Comment</span>
+</div>
+<span class="font-body-md text-body-md text-text-secondary">2h ago</span>
+</header>
+<div class="ml-2 mt-2">
+<h3 class="font-title-sm text-title-sm text-on-surface">Re: Biology 101 Midterm Prep</h3>
+<p class="font-body-md text-body-md text-text-secondary mt-1">Flagged for inappropriate language and unhelpful behavior in a study thread.</p>
+</div>
+<!-- Content Preview Area (Quote) -->
+<div class="ml-2 bg-surface-background border-l-4 border-outline-variant pl-4 py-2 mt-2">
+<div class="font-body-lg text-body-lg text-on-surface">"This study guide is completely useless. The TA who wrote this is a total moron and doesn't know anything about cellular respiration."</div>
+</div>
+<!-- Reporter Info -->
+<div class="ml-2 flex items-center gap-2 mt-2 bg-surface-container px-3 py-2 rounded-lg">
+<span class="material-symbols-outlined text-outline text-xl">person_off</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Reported by 3 students</span>
+</div>
+<!-- Actions -->
+<div class="ml-2 flex gap-gutter mt-stack-md pt-stack-sm border-t border-border-subtle">
+<button class="flex-1 bg-surface-card border border-border-subtle text-text-primary hover:bg-surface-container transition-colors rounded-lg min-h-[48px] font-title-sm text-title-sm flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-xl">check_circle</span>
+                        Ignore Report
+                    </button>
+<button class="flex-1 bg-primary text-on-primary hover:bg-on-primary-fixed-variant transition-colors rounded-lg min-h-[48px] font-title-sm text-title-sm flex items-center justify-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-xl">block</span>
+                        Delete Comment
+                    </button>
+</div>
+</article>
+</section>
+<!-- Pagination/Load More -->
+<div class="flex justify-center mt-stack-md">
+<button class="bg-surface-container-low text-primary font-title-sm text-title-sm px-6 py-3 rounded-full hover:bg-surface-container transition-colors min-h-[48px] border border-primary-fixed">
+                Load More Items
+            </button>
+</div>
+</main>
+</body></html>

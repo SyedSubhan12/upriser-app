@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tutor Registration - ExamsValley</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-fixed": "#85f8c4",
+                    "surface-container": "#ededf9",
+                    "accent-warning": "#D97706",
+                    "surface": "#faf8ff",
+                    "tertiary-fixed-dim": "#d2bbff",
+                    "inverse-surface": "#2e3039",
+                    "on-tertiary-container": "#f7edff",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary-fixed": "#002114",
+                    "accent-error": "#DC2626",
+                    "tertiary-container": "#8343f4",
+                    "primary-fixed": "#dbe1ff",
+                    "on-secondary-container": "#00714e",
+                    "inverse-primary": "#b4c5ff",
+                    "primary-fixed-dim": "#b4c5ff",
+                    "on-surface": "#191b23",
+                    "surface-dim": "#d9d9e5",
+                    "secondary-container": "#82f5c1",
+                    "outline": "#737686",
+                    "surface-container-low": "#f3f3fe",
+                    "on-tertiary-fixed-variant": "#5a00c6",
+                    "on-secondary-fixed-variant": "#005137",
+                    "on-secondary": "#ffffff",
+                    "on-primary-fixed": "#00174b",
+                    "on-error-container": "#93000a",
+                    "inverse-on-surface": "#f0f0fb",
+                    "on-background": "#191b23",
+                    "on-tertiary": "#ffffff",
+                    "border-subtle": "#E2E8F0",
+                    "accent-success": "#10B981",
+                    "on-primary-fixed-variant": "#003ea8",
+                    "error": "#ba1a1a",
+                    "surface-bright": "#faf8ff",
+                    "tertiary": "#6a1edb",
+                    "outline-variant": "#c3c6d7",
+                    "text-secondary": "#475569",
+                    "on-surface-variant": "#434655",
+                    "on-primary-container": "#eeefff",
+                    "surface-container-high": "#e7e7f3",
+                    "surface-card": "#FFFFFF",
+                    "on-primary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "surface-tint": "#0053db",
+                    "tertiary-fixed": "#eaddff",
+                    "primary": "#004ac6",
+                    "text-primary": "#0F172A",
+                    "surface-variant": "#e1e2ed",
+                    "background": "#faf8ff",
+                    "primary-container": "#2563eb",
+                    "on-tertiary-fixed": "#25005a",
+                    "surface-background": "#F8FAFC",
+                    "secondary": "#006c4a",
+                    "surface-container-highest": "#e1e2ed",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed-dim": "#68dba9"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-edge": "16px",
+                    "gutter": "12px",
+                    "base": "4px",
+                    "stack-lg": "24px",
+                    "touch-target-min": "44px",
+                    "stack-sm": "8px",
+                    "stack-md": "16px"
+            },
+            "fontFamily": {
+                    "title-sm": [
+                            "Lexend"
+                    ],
+                    "display-lg": [
+                            "Lexend"
+                    ],
+                    "headline-md": [
+                            "Lexend"
+                    ],
+                    "label-caps": [
+                            "Source Sans 3"
+                    ],
+                    "body-lg": [
+                            "Source Sans 3"
+                    ],
+                    "body-md": [
+                            "Source Sans 3"
+                    ]
+            },
+            "fontSize": {
+                    "title-sm": [
+                            "18px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "display-lg": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "headline-md": [
+                            "24px",
+                            {
+                                    "lineHeight": "32px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "label-caps": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "letterSpacing": "0.05em",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-lg": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "body-md": [
+                            "14px",
+                            {
+                                    "lineHeight": "20px",
+                                    "fontWeight": "400"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        /* Custom styles to ensure minimum touch targets where classes might not suffice */
+        .min-touch {
+            min-height: 44px;
+            min-width: 44px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-surface font-body-md antialiased pt-touch-target-min pb-stack-lg md:hidden">
+<!-- TopAppBar (Transactional - Modified for Back Action) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface text-primary">
+<button aria-label="Go back" class="min-touch flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">arrow_back</span>
+</button>
+<span class="font-headline-md text-headline-md font-bold text-primary">ExamsValley</span>
+<div class="w-11"></div> <!-- Spacer for centering -->
+</header>
+<main class="px-margin-edge pt-stack-md">
+<!-- Header Section -->
+<div class="mb-stack-lg">
+<h1 class="font-display-lg text-display-lg text-text-primary mb-stack-sm">Become a Tutor</h1>
+<p class="font-body-lg text-body-lg text-text-secondary">Join our community of expert educators and start shaping futures today.</p>
+</div>
+<!-- Progress Indicator (Step 2 of 3 as example) -->
+<div class="mb-stack-lg">
+<div class="flex justify-between items-center mb-stack-sm">
+<span class="font-label-caps text-label-caps text-primary">Step 2: Qualifications</span>
+<span class="font-label-caps text-label-caps text-text-secondary">Next: Documents</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 66%;"></div>
+</div>
+</div>
+<!-- Form Canvas (Bento-inspired Cards) -->
+<form action="#" class="space-y-stack-md" method="POST">
+<!-- Card 1: Educational Background -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)]">
+<div class="flex items-center gap-stack-sm mb-stack-md pb-stack-sm border-b border-border-subtle">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">school</span>
+<h2 class="font-title-sm text-title-sm text-text-primary">Educational Background</h2>
+</div>
+<div class="space-y-stack-md">
+<div class="flex flex-col">
+<label class="font-label-caps text-label-caps text-text-secondary mb-base" for="university">Highest Degree University</label>
+<input class="w-full bg-surface-card border border-border-subtle rounded-lg px-stack-sm h-touch-target-min font-body-md text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" id="university" name="university" placeholder="e.g., University of Oxford" type="text"/>
+</div>
+<div class="flex flex-col">
+<label class="font-label-caps text-label-caps text-text-secondary mb-base" for="degree">Degree Obtained</label>
+<select class="w-full bg-surface-card border border-border-subtle rounded-lg px-stack-sm h-touch-target-min font-body-md text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none appearance-none transition-colors" id="degree" name="degree">
+<option disabled="" selected="" value="">Select Degree Level</option>
+<option value="bachelors">Bachelor's Degree</option>
+<option value="masters">Master's Degree</option>
+<option value="doctorate">Doctorate (PhD)</option>
+<option value="other">Other Certification</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Card 2: Teaching Experience -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)]">
+<div class="flex items-center gap-stack-sm mb-stack-md pb-stack-sm border-b border-border-subtle">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">work</span>
+<h2 class="font-title-sm text-title-sm text-text-primary">Teaching Experience</h2>
+</div>
+<div class="space-y-stack-md">
+<div class="flex flex-col">
+<label class="font-label-caps text-label-caps text-text-secondary mb-base" for="experience_years">Years of Experience</label>
+<div class="flex items-center bg-surface-card border border-border-subtle rounded-lg overflow-hidden focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-colors">
+<button class="w-12 h-touch-target-min flex items-center justify-center text-text-secondary bg-surface-container-low border-r border-border-subtle active:bg-surface-variant" type="button">
+<span class="material-symbols-outlined">remove</span>
+</button>
+<input class="flex-1 h-touch-target-min text-center font-body-lg text-body-lg text-on-surface border-none focus:ring-0" id="experience_years" min="0" name="experience_years" type="number" value="3"/>
+<button class="w-12 h-touch-target-min flex items-center justify-center text-text-secondary bg-surface-container-low border-l border-border-subtle active:bg-surface-variant" type="button">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col">
+<label class="font-label-caps text-label-caps text-text-secondary mb-stack-sm">Primary Subjects</label>
+<div class="flex flex-wrap gap-stack-sm">
+<!-- Chips -->
+<label class="cursor-pointer">
+<input class="peer sr-only" name="subjects" type="checkbox" value="mathematics"/>
+<div class="px-stack-md py-stack-sm rounded-full border border-border-subtle bg-surface-card text-text-secondary font-body-md text-body-md transition-colors peer-checked:bg-primary-container peer-checked:text-on-primary-container peer-checked:border-primary-container">Mathematics</div>
+</label>
+<label class="cursor-pointer">
+<input checked="" class="peer sr-only" name="subjects" type="checkbox" value="physics"/>
+<div class="px-stack-md py-stack-sm rounded-full border border-border-subtle bg-surface-card text-text-secondary font-body-md text-body-md transition-colors peer-checked:bg-primary-container peer-checked:text-on-primary-container peer-checked:border-primary-container">Physics</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="subjects" type="checkbox" value="chemistry"/>
+<div class="px-stack-md py-stack-sm rounded-full border border-border-subtle bg-surface-card text-text-secondary font-body-md text-body-md transition-colors peer-checked:bg-primary-container peer-checked:text-on-primary-container peer-checked:border-primary-container">Chemistry</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="subjects" type="checkbox" value="biology"/>
+<div class="px-stack-md py-stack-sm rounded-full border border-border-subtle bg-surface-card text-text-secondary font-body-md text-body-md transition-colors peer-checked:bg-primary-container peer-checked:text-on-primary-container peer-checked:border-primary-container">Biology</div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Action Area -->
+<div class="pt-stack-md pb-stack-lg">
+<button class="w-full flex items-center justify-center h-touch-target-min bg-primary text-on-primary font-title-sm text-title-sm rounded-lg shadow-sm hover:opacity-90 active:scale-95 transition-all" type="button">
+                    Continue to Documents
+                </button>
+<p class="text-center font-body-md text-body-md text-text-secondary mt-stack-sm">You can save your progress and return later.</p>
+</div>
+</form>
+</main>
+</body></html>

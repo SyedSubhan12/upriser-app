@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamsValley - Curriculum</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Lexend (Headlines) & Source Sans 3 (Body/Labels) -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        /* Hide scrollbar for horizontal scrolling areas */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-surface": "#2e3039",
+                        "surface": "#faf8ff",
+                        "surface-variant": "#e1e2ed",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface-container-high": "#e7e7f3",
+                        "surface-card": "#FFFFFF",
+                        "on-secondary-fixed-variant": "#005137",
+                        "text-secondary": "#475569",
+                        "on-error": "#ffffff",
+                        "accent-warning": "#D97706",
+                        "accent-error": "#DC2626",
+                        "border-subtle": "#E2E8F0",
+                        "on-primary-fixed": "#00174b",
+                        "primary-fixed": "#dbe1ff",
+                        "primary-container": "#2563eb",
+                        "inverse-on-surface": "#f0f0fb",
+                        "error": "#ba1a1a",
+                        "outline-variant": "#c3c6d7",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "surface-container-low": "#f3f3fe",
+                        "surface-container-highest": "#e1e2ed",
+                        "surface-dim": "#d9d9e5",
+                        "on-surface-variant": "#434655",
+                        "accent-success": "#10B981",
+                        "on-tertiary-fixed": "#25005a",
+                        "on-surface": "#191b23",
+                        "tertiary-fixed-dim": "#d2bbff",
+                        "surface-bright": "#faf8ff",
+                        "outline": "#737686",
+                        "on-secondary-fixed": "#002114",
+                        "on-error-container": "#93000a",
+                        "on-tertiary-fixed-variant": "#5a00c6",
+                        "secondary-fixed-dim": "#68dba9",
+                        "on-secondary": "#ffffff",
+                        "surface-background": "#F8FAFC",
+                        "secondary": "#006c4a",
+                        "on-tertiary-container": "#f7edff",
+                        "secondary-fixed": "#85f8c4",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "text-primary": "#0F172A",
+                        "tertiary": "#6a1edb",
+                        "background": "#faf8ff",
+                        "inverse-primary": "#b4c5ff",
+                        "primary": "#004ac6",
+                        "surface-tint": "#0053db",
+                        "surface-container": "#ededf9",
+                        "on-secondary-container": "#00714e",
+                        "tertiary-fixed": "#eaddff",
+                        "on-primary": "#ffffff",
+                        "on-background": "#191b23",
+                        "secondary-container": "#82f5c1",
+                        "tertiary-container": "#8343f4",
+                        "on-primary-container": "#eeefff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "touch-target-min": "44px",
+                        "stack-md": "16px",
+                        "margin-edge": "16px",
+                        "stack-sm": "8px",
+                        "stack-lg": "24px",
+                        "gutter": "12px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "title-sm": ["Lexend"],
+                        "display-lg": ["Lexend"],
+                        "label-caps": ["Source Sans 3"],
+                        "body-md": ["Source Sans 3"],
+                        "headline-md": ["Lexend"],
+                        "body-lg": ["Source Sans 3"]
+                    },
+                    "fontSize": {
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-surface min-h-screen font-body-md antialiased selection:bg-primary/20 selection:text-primary">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface text-primary">
+<button aria-label="Menu" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors active:opacity-80 active:scale-95 duration-200 text-on-surface-variant">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">ExamsValley</h1>
+<button aria-label="Notifications" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors active:opacity-80 active:scale-95 duration-200 text-on-surface-variant">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<!-- Main Canvas -->
+<main class="pt-[76px] pb-[100px] px-margin-edge max-w-7xl mx-auto flex flex-col gap-stack-lg">
+<!-- Header & Search -->
+<section class="flex flex-col gap-stack-sm mt-4">
+<h2 class="font-display-lg text-display-lg text-on-surface">Explore Curriculum</h2>
+<p class="font-body-lg text-body-lg text-text-secondary">Select your educational board to access tailored study materials and modules.</p>
+<div class="relative w-full mt-stack-sm">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary">search</span>
+<input class="w-full h-[52px] pl-12 pr-4 bg-surface-card border border-border-subtle rounded-xl focus:border-primary focus:ring-1 focus:ring-primary outline-none font-body-lg text-body-lg text-on-surface placeholder:text-text-secondary transition-all shadow-[0_2px_4px_-1px_rgba(0,0,0,0.02)]" placeholder="Search boards, subjects, or courses..." type="text"/>
+</div>
+</section>
+<!-- Board Selection Grid (Bento Style) -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+<!-- IB Card -->
+<article class="bg-surface-card rounded-xl border border-border-subtle p-stack-md flex flex-col items-start gap-stack-sm relative overflow-hidden group cursor-pointer hover:border-primary/40 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.05)] transition-all duration-300">
+<div class="absolute -right-6 -top-6 w-24 h-24 bg-surface-container-low rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500 ease-out"></div>
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-2 relative z-10">
+<span class="font-headline-md text-headline-md font-bold tracking-tight">IB</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface relative z-10">International Baccalaureate</h3>
+<p class="font-body-md text-body-md text-text-secondary line-clamp-2 relative z-10">A rigorous, globally recognized curriculum fostering critical thinking and intercultural understanding.</p>
+<div class="mt-auto pt-4 flex items-center gap-1 text-primary font-label-caps text-label-caps uppercase relative z-10 group-hover:translate-x-1 transition-transform">
+<span>Explore Modules</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</article>
+<!-- IGCSE Card -->
+<article class="bg-surface-card rounded-xl border border-border-subtle p-stack-md flex flex-col items-start gap-stack-sm relative overflow-hidden group cursor-pointer hover:border-primary/40 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.05)] transition-all duration-300">
+<div class="absolute -right-6 -top-6 w-24 h-24 bg-surface-container-low rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500 ease-out"></div>
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-secondary mb-2 relative z-10">
+<span class="font-headline-md text-headline-md font-bold tracking-tight">IG</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface relative z-10">Cambridge IGCSE</h3>
+<p class="font-body-md text-body-md text-text-secondary line-clamp-2 relative z-10">The world's most popular international qualification for 14 to 16 year olds.</p>
+<div class="mt-auto pt-4 flex items-center gap-1 text-primary font-label-caps text-label-caps uppercase relative z-10 group-hover:translate-x-1 transition-transform">
+<span>Explore Modules</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</article>
+<!-- CBSE Card -->
+<article class="bg-surface-card rounded-xl border border-border-subtle p-stack-md flex flex-col items-start gap-stack-sm relative overflow-hidden group cursor-pointer hover:border-primary/40 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.05)] transition-all duration-300">
+<div class="absolute -right-6 -top-6 w-24 h-24 bg-surface-container-low rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500 ease-out"></div>
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-accent-warning mb-2 relative z-10">
+<span class="font-headline-md text-headline-md font-bold tracking-tight">CB</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface relative z-10">CBSE</h3>
+<p class="font-body-md text-body-md text-text-secondary line-clamp-2 relative z-10">National level board of education in India for public and private schools.</p>
+<div class="mt-auto pt-4 flex items-center gap-1 text-primary font-label-caps text-label-caps uppercase relative z-10 group-hover:translate-x-1 transition-transform">
+<span>Explore Modules</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</article>
+<!-- AP Card -->
+<article class="bg-surface-card rounded-xl border border-border-subtle p-stack-md flex flex-col items-start gap-stack-sm relative overflow-hidden group cursor-pointer hover:border-primary/40 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.05)] transition-all duration-300">
+<div class="absolute -right-6 -top-6 w-24 h-24 bg-surface-container-low rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500 ease-out"></div>
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-tertiary mb-2 relative z-10">
+<span class="font-headline-md text-headline-md font-bold tracking-tight">AP</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface relative z-10">Advanced Placement</h3>
+<p class="font-body-md text-body-md text-text-secondary line-clamp-2 relative z-10">College-level curricula and examinations offered to high school students.</p>
+<div class="mt-auto pt-4 flex items-center gap-1 text-primary font-label-caps text-label-caps uppercase relative z-10 group-hover:translate-x-1 transition-transform">
+<span>Explore Modules</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</article>
+</section>
+<!-- Featured Content -->
+<section class="mt-stack-sm">
+<div class="flex justify-between items-end mb-stack-md">
+<h2 class="font-title-sm text-title-sm text-on-surface">Featured Content</h2>
+<button class="text-primary font-label-caps text-label-caps uppercase hover:underline">View All</button>
+</div>
+<div class="flex gap-gutter overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-2 -mx-margin-edge px-margin-edge">
+<!-- Featured Item 1 -->
+<div class="min-w-[280px] w-[280px] h-[160px] rounded-xl snap-start relative overflow-hidden shadow-sm flex flex-col justify-end p-stack-md group cursor-pointer">
+<!-- Background Image Element -->
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="A clean, modern digital composition representing high-level mathematics. The image features crisp, glowing geometric overlays on a deep corporate blue background. Subtle mathematical formulas float in the background with a soft light-mode aesthetic. The mood is academic, precise, and empowering, fitting a professional educational platform." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB-0z5iLkQwFBOtt57yuDYMTWwjlgfI9T8oYUAKvADMH9XsRznqxz88ZXT2eUHFV4jtXzeuww_icH92pZ_ejf6xbWahWu7cETv6acjMFOqyg0H1cB8mLNYlXdeeVg8pJooaERXaWO28OfFWZWWJ6ZGMhd5N7C2BPfq38ZUGhs-wsCxkN1jAfB9Rw-alG-pIc4YSnsprbFfIkmDpnAcJWRbk3k0YVyL90P1qXkkt8z88H-S3iduRc_DnkLXloQe3f8Vv2E5DEUL1_w');">
+</div>
+<!-- Gradient Overlay for text readability -->
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/90 via-on-surface/40 to-transparent"></div>
+<div class="relative z-10 text-surface-container-lowest">
+<span class="inline-block px-2 py-1 bg-accent-warning/90 text-surface-container-lowest font-label-caps text-[10px] uppercase rounded mb-2 backdrop-blur-sm">New Course</span>
+<h3 class="font-title-sm text-title-sm leading-tight mb-1">IB Math Analysis &amp; Approaches HL</h3>
+<p class="font-body-md text-[13px] opacity-90 line-clamp-1">Master calculus and abstract concepts.</p>
+</div>
+</div>
+<!-- Featured Item 2 -->
+<div class="min-w-[280px] w-[280px] h-[160px] rounded-xl snap-start relative overflow-hidden shadow-sm flex flex-col justify-end p-stack-md group cursor-pointer">
+<!-- Background Image Element -->
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="A macro shot of professional laboratory glassware filled with clear and vibrant cyan liquids. The scene is illuminated by pristine white, clinical lighting that creates sharp reflections and a modern, high-tech scientific aesthetic. The composition is sleek and minimal, emphasizing academic rigor and discovery. The overall color palette leans heavily into crisp whites and deep secondary greens." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDuiWgX2ltAVFfdTfe7mQ6Z67BDihvsbgGBoeYAljhdv2AZDZ7Q4WVpESzMJdaRN-OyCleb7FRiZ3WWHe7leIbWxceKU6LaAAxZ0GujQOavbmYVBRs6SVmtgfrrcfTPlbLW7kcnBzYcGIc3Z2gKLFQLZGJc34sUrRQVXNTfbjn8srTI3kcRmBvXOZWTl4uf6cnGth_va0oiowLcrSI5Gdp-DDcSWU7lAlZSA4McknvEmtw_9wryDvLKl-SGWiEsAQvwZeQGvMLJLg');">
+</div>
+<!-- Gradient Overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/90 via-on-surface/40 to-transparent"></div>
+<div class="relative z-10 text-surface-container-lowest">
+<span class="inline-block px-2 py-1 bg-secondary text-surface-container-lowest font-label-caps text-[10px] uppercase rounded mb-2 backdrop-blur-sm">Practice Hub</span>
+<h3 class="font-title-sm text-title-sm leading-tight mb-1">IGCSE Chemistry Essentials</h3>
+<p class="font-body-md text-[13px] opacity-90 line-clamp-1">Interactive past paper walk-throughs.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Hidden on Web per rules, visible on mobile) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-base py-stack-sm bg-surface-container/90 backdrop-blur-md rounded-t-xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.04)] md:hidden">
+<button aria-label="Home" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors rounded-lg p-2 w-16">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 0;">home</span>
+<span class="font-label-caps text-[10px]">Home</span>
+</button>
+<!-- Active Tab: Catalog -->
+<button aria-label="Catalog" class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-5 py-[6px] scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">import_contacts</span>
+<span class="font-label-caps text-[10px] font-bold">Catalog</span>
+</button>
+<button aria-label="Study" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors rounded-lg p-2 w-16">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 0;">play_circle</span>
+<span class="font-label-caps text-[10px]">Study</span>
+</button>
+<button aria-label="Results" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors rounded-lg p-2 w-16">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 0;">quiz</span>
+<span class="font-label-caps text-[10px]">Results</span>
+</button>
+<button aria-label="Profile" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors rounded-lg p-2 w-16">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 0;">person</span>
+<span class="font-label-caps text-[10px]">Profile</span>
+</button>
+</nav>
+</body></html>

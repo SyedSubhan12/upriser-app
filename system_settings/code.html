@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin System Settings - ExamsValley</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#f3f3fe",
+                        "on-tertiary": "#ffffff",
+                        "surface": "#faf8ff",
+                        "on-tertiary-container": "#f7edff",
+                        "inverse-surface": "#2e3039",
+                        "surface-background": "#F8FAFC",
+                        "on-tertiary-fixed-variant": "#5a00c6",
+                        "inverse-primary": "#b4c5ff",
+                        "surface-container-highest": "#e1e2ed",
+                        "surface-card": "#FFFFFF",
+                        "on-background": "#191b23",
+                        "inverse-on-surface": "#f0f0fb",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed-variant": "#005137",
+                        "text-secondary": "#475569",
+                        "on-primary": "#ffffff",
+                        "background": "#faf8ff",
+                        "primary-fixed": "#dbe1ff",
+                        "primary-container": "#2563eb",
+                        "accent-success": "#10B981",
+                        "accent-error": "#DC2626",
+                        "surface-tint": "#0053db",
+                        "secondary-fixed": "#85f8c4",
+                        "tertiary-fixed": "#eaddff",
+                        "outline-variant": "#c3c6d7",
+                        "outline": "#737686",
+                        "on-primary-fixed": "#00174b",
+                        "border-subtle": "#E2E8F0",
+                        "surface-container-high": "#e7e7f3",
+                        "on-secondary-container": "#00714e",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#191b23",
+                        "tertiary": "#6a1edb",
+                        "text-primary": "#0F172A",
+                        "secondary-container": "#82f5c1",
+                        "secondary": "#006c4a",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#68dba9",
+                        "surface-variant": "#e1e2ed",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "accent-warning": "#D97706",
+                        "on-secondary-fixed": "#002114",
+                        "tertiary-container": "#8343f4",
+                        "on-tertiary-fixed": "#25005a",
+                        "surface-dim": "#d9d9e5",
+                        "surface-container": "#ededf9",
+                        "on-error-container": "#93000a",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "on-primary-container": "#eeefff",
+                        "on-secondary": "#ffffff",
+                        "primary": "#004ac6",
+                        "on-surface-variant": "#434655",
+                        "tertiary-fixed-dim": "#d2bbff",
+                        "on-error": "#ffffff",
+                        "surface-bright": "#faf8ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-lg": "24px",
+                        "gutter": "12px",
+                        "stack-sm": "8px",
+                        "margin-edge": "16px",
+                        "base": "4px",
+                        "touch-target-min": "44px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "title-sm": ["Lexend"],
+                        "label-caps": ["Source Sans 3"],
+                        "body-md": ["Source Sans 3"],
+                        "headline-md": ["Lexend"],
+                        "display-lg": ["Lexend"],
+                        "body-lg": ["Source Sans 3"]
+                    },
+                    "fontSize": {
+                        "title-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "display-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Base styles to ensure consistency if Tailwind resets miss anything */
+        body { background-color: theme('colors.surface-background'); color: theme('colors.text-primary'); }
+        /* Custom toggle styles to align with brand */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: theme('colors.primary');
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: theme('colors.primary');
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background min-h-screen font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface border-b border-border-subtle shadow-sm">
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-full flex items-center justify-center h-10 w-10 opacity-80 hover:opacity-100">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu</span>
+</button>
+<div class="font-headline-md text-headline-md font-bold text-primary">ExamsValley</div>
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-full flex items-center justify-center h-10 w-10 opacity-80 hover:opacity-100">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-[calc(44px+32px)] px-margin-edge pb-stack-lg max-w-5xl mx-auto w-full">
+<!-- Page Header -->
+<div class="mb-stack-lg flex flex-col md:flex-row md:items-end justify-between gap-stack-sm">
+<div>
+<h1 class="font-display-lg text-display-lg text-text-primary">System Settings</h1>
+<p class="font-body-lg text-body-lg text-text-secondary mt-base">Configure core platform parameters, security, and integration hooks.</p>
+</div>
+<button class="bg-primary text-on-primary h-touch-target-min px-stack-md rounded-DEFAULT font-title-sm text-title-sm hover:bg-primary-fixed-variant transition-colors flex items-center justify-center shadow-sm">
+                Save Changes
+            </button>
+</div>
+<!-- Settings Bento Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-stack-lg">
+<!-- Card 1: System Status (Prominent, Top) -->
+<section class="lg:col-span-12 bg-surface-card rounded-xl border border-border-subtle shadow-sm overflow-hidden flex flex-col md:flex-row items-center justify-between p-stack-md gap-stack-md relative group">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-surface-variant group-hover:bg-accent-warning transition-colors"></div>
+<div class="flex items-center gap-stack-md w-full md:w-auto">
+<div class="h-12 w-12 rounded-full bg-error-container/30 text-accent-warning flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[28px]">warning</span>
+</div>
+<div>
+<h2 class="font-title-sm text-title-sm text-text-primary">Maintenance Mode</h2>
+<p class="font-body-md text-body-md text-text-secondary mt-base">Temporarily disable access for all non-admin users during updates.</p>
+</div>
+</div>
+<!-- Toggle -->
+<div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in flex-shrink-0">
+<input class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-surface-card border-4 border-surface-variant appearance-none cursor-pointer z-10 transition-transform duration-200 ease-in-out" id="maintenance_toggle" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-surface-variant cursor-pointer transition-colors duration-200 ease-in-out" for="maintenance_toggle"></label>
+</div>
+</section>
+<!-- Card 2: Authentication -->
+<section class="lg:col-span-6 bg-surface-card rounded-xl border border-border-subtle shadow-sm flex flex-col p-stack-md">
+<div class="flex items-center gap-gutter border-b border-border-subtle pb-stack-sm mb-stack-md">
+<span class="material-symbols-outlined text-primary">key</span>
+<h2 class="font-title-sm text-title-sm text-text-primary">Authentication</h2>
+</div>
+<div class="space-y-stack-md flex-grow">
+<!-- Input Group -->
+<div class="flex flex-col gap-base">
+<label class="font-label-caps text-label-caps text-text-secondary" for="session_timeout">Session Timeout (Minutes)</label>
+<input class="w-full bg-surface-background border border-border-subtle rounded-DEFAULT px-stack-sm h-touch-target-min font-body-md text-body-md text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-shadow" id="session_timeout" type="number" value="60"/>
+</div>
+<!-- Select Group -->
+<div class="flex flex-col gap-base">
+<label class="font-label-caps text-label-caps text-text-secondary" for="auth_method">Primary Auth Method</label>
+<div class="relative">
+<select class="w-full bg-surface-background border border-border-subtle rounded-DEFAULT px-stack-sm h-touch-target-min font-body-md text-body-md text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-none appearance-none cursor-pointer" id="auth_method">
+<option>Email &amp; Password</option>
+<option>SAML SSO</option>
+<option>OAuth 2.0</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Multi-toggle list -->
+<div class="pt-stack-sm flex flex-col gap-gutter">
+<label class="font-label-caps text-label-caps text-text-secondary">Enforce Policies</label>
+<label class="flex items-center gap-gutter cursor-pointer group">
+<input checked="" class="w-5 h-5 rounded border-outline text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+<span class="font-body-md text-body-md text-text-primary group-hover:text-primary transition-colors">Require Multi-Factor Authentication (MFA)</span>
+</label>
+<label class="flex items-center gap-gutter cursor-pointer group">
+<input checked="" class="w-5 h-5 rounded border-outline text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+<span class="font-body-md text-body-md text-text-primary group-hover:text-primary transition-colors">Enforce Complex Passwords</span>
+</label>
+</div>
+</div>
+</section>
+<!-- Column for API and Email Settings -->
+<div class="lg:col-span-6 flex flex-col gap-stack-lg">
+<!-- Card 3: API Configurations -->
+<section class="bg-surface-card rounded-xl border border-border-subtle shadow-sm flex flex-col p-stack-md">
+<div class="flex items-center gap-gutter border-b border-border-subtle pb-stack-sm mb-stack-md">
+<span class="material-symbols-outlined text-primary">api</span>
+<h2 class="font-title-sm text-title-sm text-text-primary">API Configurations</h2>
+</div>
+<div class="space-y-stack-md">
+<div class="flex flex-col gap-base">
+<label class="font-label-caps text-label-caps text-text-secondary">Global Webhook Endpoint</label>
+<div class="flex w-full">
+<input class="flex-grow bg-surface-background border border-border-subtle border-r-0 rounded-l-DEFAULT px-stack-sm h-[40px] font-body-md text-body-md text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-none" type="url" value="https://api.examsvalley.com/v1/webhook"/>
+<button class="bg-surface-variant hover:bg-surface-dim border border-border-subtle rounded-r-DEFAULT px-stack-sm h-[40px] flex items-center justify-center text-text-secondary transition-colors" title="Test Endpoint">
+<span class="material-symbols-outlined text-[20px]">sync</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col gap-base">
+<div class="flex justify-between items-center">
+<label class="font-label-caps text-label-caps text-text-secondary">Master API Key</label>
+<button class="text-primary font-label-caps text-label-caps hover:underline">Regenerate</button>
+</div>
+<div class="flex w-full">
+<input class="flex-grow bg-surface-background border border-border-subtle border-r-0 rounded-l-DEFAULT px-stack-sm h-[40px] font-body-md text-body-md text-text-secondary select-all" readonly="" type="password" value="sk_live_exV_8f92j3n4k5m6p7"/>
+<button class="bg-surface-container-highest hover:bg-outline-variant border border-border-subtle rounded-r-DEFAULT px-stack-sm h-[40px] flex items-center justify-center text-on-surface transition-colors" title="Copy to Clipboard">
+<span class="material-symbols-outlined text-[20px]">content_copy</span>
+</button>
+</div>
+<p class="font-body-md text-[12px] text-text-secondary mt-1">Store this key securely. It provides full administrative access.</p>
+</div>
+</div>
+</section>
+<!-- Card 4: Email Notifications -->
+<section class="bg-surface-card rounded-xl border border-border-subtle shadow-sm flex flex-col p-stack-md">
+<div class="flex items-center gap-gutter border-b border-border-subtle pb-stack-sm mb-stack-md">
+<span class="material-symbols-outlined text-primary">mail</span>
+<h2 class="font-title-sm text-title-sm text-text-primary">Email Notifications</h2>
+</div>
+<div class="flex flex-col gap-stack-sm">
+<!-- List Item 1 -->
+<div class="flex items-center justify-between py-2 border-b border-border-subtle border-opacity-50">
+<div>
+<h3 class="font-body-md text-body-md font-semibold text-text-primary">System Alerts</h3>
+<p class="font-body-md text-[12px] text-text-secondary">Critical errors and infrastructure updates.</p>
+</div>
+<div class="relative inline-block w-10 select-none transition duration-200 ease-in flex-shrink-0">
+<input checked="" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-surface-card border-4 border-primary appearance-none cursor-pointer z-10 transition-transform duration-200 ease-in-out right-0" id="toggle_alerts" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-primary cursor-pointer transition-colors duration-200 ease-in-out" for="toggle_alerts"></label>
+</div>
+</div>
+<!-- List Item 2 -->
+<div class="flex items-center justify-between py-2 border-b border-border-subtle border-opacity-50">
+<div>
+<h3 class="font-body-md text-body-md font-semibold text-text-primary">Weekly Digest</h3>
+<p class="font-body-md text-[12px] text-text-secondary">Summary of new users and completed exams.</p>
+</div>
+<div class="relative inline-block w-10 select-none transition duration-200 ease-in flex-shrink-0">
+<input class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-surface-card border-4 border-surface-variant appearance-none cursor-pointer z-10 transition-transform duration-200 ease-in-out" id="toggle_digest" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-surface-variant cursor-pointer transition-colors duration-200 ease-in-out" for="toggle_digest"></label>
+</div>
+</div>
+<!-- List Item 3 -->
+<div class="flex items-center justify-between py-2">
+<div>
+<h3 class="font-body-md text-body-md font-semibold text-text-primary">New User Welcome</h3>
+<p class="font-body-md text-[12px] text-text-secondary">Automated onboarding email for new registrations.</p>
+</div>
+<div class="relative inline-block w-10 select-none transition duration-200 ease-in flex-shrink-0">
+<input checked="" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-surface-card border-4 border-primary appearance-none cursor-pointer z-10 transition-transform duration-200 ease-in-out right-0" id="toggle_welcome" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-primary cursor-pointer transition-colors duration-200 ease-in-out" for="toggle_welcome"></label>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</body></html>

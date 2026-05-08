@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lesson Player - ExamsValley</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#f3f3fe",
+                    "on-error-container": "#93000a",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-card": "#FFFFFF",
+                    "surface": "#faf8ff",
+                    "surface-container-highest": "#e1e2ed",
+                    "surface-container": "#ededf9",
+                    "tertiary-container": "#8343f4",
+                    "surface-dim": "#d9d9e5",
+                    "tertiary": "#6a1edb",
+                    "secondary": "#006c4a",
+                    "on-tertiary-fixed-variant": "#5a00c6",
+                    "on-primary": "#ffffff",
+                    "outline": "#737686",
+                    "background": "#faf8ff",
+                    "primary-fixed": "#dbe1ff",
+                    "on-secondary-fixed": "#002114",
+                    "text-secondary": "#475569",
+                    "tertiary-fixed": "#eaddff",
+                    "primary-container": "#2563eb",
+                    "on-primary-fixed": "#00174b",
+                    "on-background": "#191b23",
+                    "border-subtle": "#E2E8F0",
+                    "on-surface": "#191b23",
+                    "on-error": "#ffffff",
+                    "primary-fixed-dim": "#b4c5ff",
+                    "surface-tint": "#0053db",
+                    "surface-bright": "#faf8ff",
+                    "on-primary-fixed-variant": "#003ea8",
+                    "secondary-container": "#82f5c1",
+                    "inverse-primary": "#b4c5ff",
+                    "surface-variant": "#e1e2ed",
+                    "on-surface-variant": "#434655",
+                    "outline-variant": "#c3c6d7",
+                    "secondary-fixed": "#85f8c4",
+                    "tertiary-fixed-dim": "#d2bbff",
+                    "on-tertiary-container": "#f7edff",
+                    "text-primary": "#0F172A",
+                    "on-secondary-container": "#00714e",
+                    "on-secondary-fixed-variant": "#005137",
+                    "on-tertiary-fixed": "#25005a",
+                    "accent-error": "#DC2626",
+                    "surface-background": "#F8FAFC",
+                    "on-primary-container": "#eeefff",
+                    "accent-warning": "#D97706",
+                    "accent-success": "#10B981",
+                    "error-container": "#ffdad6",
+                    "inverse-on-surface": "#f0f0fb",
+                    "on-secondary": "#ffffff",
+                    "surface-container-high": "#e7e7f3",
+                    "primary": "#004ac6",
+                    "secondary-fixed-dim": "#68dba9",
+                    "on-tertiary": "#ffffff",
+                    "inverse-surface": "#2e3039",
+                    "error": "#ba1a1a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-sm": "8px",
+                    "touch-target-min": "44px",
+                    "stack-md": "16px",
+                    "margin-edge": "16px",
+                    "base": "4px",
+                    "gutter": "12px",
+                    "stack-lg": "24px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Lexend"],
+                    "display-lg": ["Lexend"],
+                    "title-sm": ["Lexend"],
+                    "body-lg": ["Source Sans 3"],
+                    "body-md": ["Source Sans 3"],
+                    "label-caps": ["Source Sans 3"]
+            },
+            "fontSize": {
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "display-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "title-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-surface font-body-md antialiased pb-24">
+<!-- TopAppBar (Adapted for Sub-page context, back navigation) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface shadow-sm">
+<button aria-label="Go back" class="text-text-secondary hover:text-primary transition-colors flex items-center justify-center w-touch-target-min h-touch-target-min -ml-2">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary truncate px-4 flex-1 text-center">Module 2</h1>
+<div class="w-touch-target-min h-touch-target-min -mr-2"></div> <!-- Spacer for center alignment -->
+</header>
+<!-- Main Content Canvas -->
+<main class="mt-touch-target-min flex flex-col w-full max-w-3xl mx-auto">
+<!-- Video Player Section (16:9) -->
+<section class="w-full aspect-video relative bg-surface-container-highest overflow-hidden">
+<!-- Placeholder Image -->
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A clean, brightly lit modern educational recording studio. A laptop is open on a sleek wooden desk, displaying complex charts and diagrams. Soft, diffused lighting creates an inviting and focused learning environment, reflecting a high-quality academic aesthetic with subtle primary blue accents." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAZkxoeq4i0OvdJfcVbf-yXJH7jffs41n0vrU_KnIqtDsRA33Hzf-CamgPmv5hhI9YIq3rg-F6iwNFW1tnwFl5R3zogkmKtPZ7GgQ7wsLHixR1kTIejkowyKabTFSbNz18EVFXl2kFtpc0Osb4W9A5FDEEn4nXb6jDi34qPOLLl9UWh7ul7HW04eLYzLODPFKp0ehzZP3mP5MNhjE00g1ZA1X5LVJDoMj5TLfbU1VyvPFxLIqEjEQERiRlrpO0pUsNPCkjgmPiLaA');"></div>
+<!-- Gradient Overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+<!-- Play Button Overlay -->
+<button aria-label="Play Video" class="absolute inset-0 flex items-center justify-center group">
+<div class="w-16 h-16 rounded-full bg-primary/90 flex items-center justify-center backdrop-blur-sm shadow-lg group-hover:scale-105 transition-transform duration-200">
+<span class="material-symbols-outlined text-white text-[32px] ml-1" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</button>
+<!-- Video Controls (Decorative) -->
+<div class="absolute bottom-0 left-0 w-full p-2 flex items-center gap-2 text-white/90">
+<span class="material-symbols-outlined text-[20px]">pause</span>
+<div class="flex-1 h-1 bg-white/30 rounded-full overflow-hidden">
+<div class="h-full bg-primary w-1/3"></div>
+</div>
+<span class="font-label-caps text-[10px]">12:45 / 35:20</span>
+<span class="material-symbols-outlined text-[20px]">fullscreen</span>
+</div>
+</section>
+<!-- Lesson Meta Info -->
+<section class="px-margin-edge py-stack-lg flex flex-col gap-stack-sm bg-surface">
+<h2 class="font-display-lg text-display-lg text-text-primary leading-tight">Advanced Macroeconomic Theories</h2>
+<div class="flex items-center gap-4 text-text-secondary font-body-md mt-2">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+<span>35 mins</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">person</span>
+<span>Dr. Sarah Jenkins</span>
+</div>
+</div>
+</section>
+<!-- Navigation Tabs -->
+<nav class="flex border-b border-border-subtle bg-surface px-margin-edge sticky top-touch-target-min z-40">
+<button class="flex-1 py-stack-md text-center font-title-sm text-title-sm text-primary border-b-2 border-primary relative -mb-[1px]">
+                Overview
+            </button>
+<button class="flex-1 py-stack-md text-center font-title-sm text-title-sm text-text-secondary hover:text-primary transition-colors">
+                Resources (3)
+            </button>
+<button class="flex-1 py-stack-md text-center font-title-sm text-title-sm text-text-secondary hover:text-primary transition-colors">
+                Notes
+            </button>
+</nav>
+<!-- Tab Content Area -->
+<div class="p-margin-edge flex flex-col gap-stack-lg bg-surface-background">
+<!-- Description -->
+<div class="flex flex-col gap-stack-sm">
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                    In this lesson, we dive deep into the dynamic stochastic general equilibrium (DSGE) models. You'll learn how these models integrate microeconomic principles into macroeconomic analysis to better understand policy impacts during economic fluctuations.
+                </p>
+</div>
+<!-- Resources Bento Grid -->
+<div class="flex flex-col gap-stack-sm mt-stack-md">
+<h3 class="font-title-sm text-title-sm text-text-primary">Lesson Resources</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-stack-md">
+<!-- Resource Card 1 -->
+<a class="bg-surface-card border border-border-subtle rounded-lg p-stack-md flex items-center gap-stack-md shadow-sm hover:shadow-md hover:border-primary-fixed-dim transition-all group" href="#">
+<div class="w-10 h-10 rounded-full bg-error-container/20 flex items-center justify-center text-accent-error">
+<span class="material-symbols-outlined">picture_as_pdf</span>
+</div>
+<div class="flex-1 flex flex-col">
+<span class="font-title-sm text-[16px] text-text-primary group-hover:text-primary transition-colors">Lecture Slides (PDF)</span>
+<span class="font-label-caps text-label-caps text-text-secondary mt-1">2.4 MB • Essential</span>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">download</span>
+</a>
+<!-- Resource Card 2 -->
+<a class="bg-surface-card border border-border-subtle rounded-lg p-stack-md flex items-center gap-stack-md shadow-sm hover:shadow-md hover:border-primary-fixed-dim transition-all group" href="#">
+<div class="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">description</span>
+</div>
+<div class="flex-1 flex flex-col">
+<span class="font-title-sm text-[16px] text-text-primary group-hover:text-primary transition-colors">Case Study Handout</span>
+<span class="font-label-caps text-label-caps text-text-secondary mt-1">1.1 MB • Reading</span>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">download</span>
+</a>
+</div>
+</div>
+<!-- Key Takeaways (Glassmorphism inspired card) -->
+<div class="bg-surface-container-low border border-primary-fixed-dim/50 rounded-xl p-stack-lg mt-stack-md relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+<h3 class="font-title-sm text-title-sm text-primary mb-stack-md flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+                    Key Takeaways
+                </h3>
+<ul class="flex flex-col gap-3 font-body-md text-text-secondary">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[16px] mt-1">check_circle</span>
+<span>Understand the foundational equations of DSGE models.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[16px] mt-1">check_circle</span>
+<span>Analyze the impact of monetary policy shocks.</span>
+</li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Fixed Bottom Action Bar -->
+<footer class="fixed bottom-0 left-0 w-full bg-surface/95 backdrop-blur-md border-t border-border-subtle p-margin-edge z-50 flex justify-center pb-8 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.05)]">
+<div class="w-full max-w-3xl">
+<button class="w-full bg-primary text-on-primary h-[56px] rounded-full font-title-sm text-title-sm shadow-sm hover:shadow-md hover:bg-primary-fixed-variant transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                Mark as Complete
+            </button>
+</div>
+</footer>
+</body></html>

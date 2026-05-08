@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamsValley - Study Materials</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                            "inverse-surface": "#2e3039",
+                            "surface": "#faf8ff",
+                            "surface-variant": "#e1e2ed",
+                            "surface-container-lowest": "#ffffff",
+                            "error-container": "#ffdad6",
+                            "surface-container-high": "#e7e7f3",
+                            "surface-card": "#FFFFFF",
+                            "on-secondary-fixed-variant": "#005137",
+                            "text-secondary": "#475569",
+                            "on-error": "#ffffff",
+                            "accent-warning": "#D97706",
+                            "accent-error": "#DC2626",
+                            "border-subtle": "#E2E8F0",
+                            "on-primary-fixed": "#00174b",
+                            "primary-fixed": "#dbe1ff",
+                            "primary-container": "#2563eb",
+                            "inverse-on-surface": "#f0f0fb",
+                            "error": "#ba1a1a",
+                            "outline-variant": "#c3c6d7",
+                            "primary-fixed-dim": "#b4c5ff",
+                            "surface-container-low": "#f3f3fe",
+                            "surface-container-highest": "#e1e2ed",
+                            "surface-dim": "#d9d9e5",
+                            "on-surface-variant": "#434655",
+                            "accent-success": "#10B981",
+                            "on-tertiary-fixed": "#25005a",
+                            "on-surface": "#191b23",
+                            "tertiary-fixed-dim": "#d2bbff",
+                            "surface-bright": "#faf8ff",
+                            "outline": "#737686",
+                            "on-secondary-fixed": "#002114",
+                            "on-error-container": "#93000a",
+                            "on-tertiary-fixed-variant": "#5a00c6",
+                            "secondary-fixed-dim": "#68dba9",
+                            "on-secondary": "#ffffff",
+                            "surface-background": "#F8FAFC",
+                            "secondary": "#006c4a",
+                            "on-tertiary-container": "#f7edff",
+                            "secondary-fixed": "#85f8c4",
+                            "on-tertiary": "#ffffff",
+                            "on-primary-fixed-variant": "#003ea8",
+                            "text-primary": "#0F172A",
+                            "tertiary": "#6a1edb",
+                            "background": "#faf8ff",
+                            "inverse-primary": "#b4c5ff",
+                            "primary": "#004ac6",
+                            "surface-tint": "#0053db",
+                            "surface-container": "#ededf9",
+                            "on-secondary-container": "#00714e",
+                            "tertiary-fixed": "#eaddff",
+                            "on-primary": "#ffffff",
+                            "on-background": "#191b23",
+                            "secondary-container": "#82f5c1",
+                            "tertiary-container": "#8343f4",
+                            "on-primary-container": "#eeefff"
+                    },
+                    "borderRadius": {
+                            "DEFAULT": "0.25rem",
+                            "lg": "0.5rem",
+                            "xl": "0.75rem",
+                            "full": "9999px"
+                    },
+                    "spacing": {
+                            "touch-target-min": "44px",
+                            "stack-md": "16px",
+                            "margin-edge": "16px",
+                            "stack-sm": "8px",
+                            "stack-lg": "24px",
+                            "gutter": "12px",
+                            "base": "4px"
+                    },
+                    "fontFamily": {
+                            "title-sm": [
+                                    "Lexend"
+                            ],
+                            "display-lg": [
+                                    "Lexend"
+                            ],
+                            "label-caps": [
+                                    "Source Sans 3"
+                            ],
+                            "body-md": [
+                                    "Source Sans 3"
+                            ],
+                            "headline-md": [
+                                    "Lexend"
+                            ],
+                            "body-lg": [
+                                    "Source Sans 3"
+                            ]
+                    },
+                    "fontSize": {
+                            "title-sm": [
+                                    "18px",
+                                    {
+                                            "lineHeight": "24px",
+                                            "fontWeight": "600"
+                                    }
+                            ],
+                            "display-lg": [
+                                    "32px",
+                                    {
+                                            "lineHeight": "40px",
+                                            "letterSpacing": "-0.02em",
+                                            "fontWeight": "700"
+                                    }
+                            ],
+                            "label-caps": [
+                                    "12px",
+                                    {
+                                            "lineHeight": "16px",
+                                            "letterSpacing": "0.05em",
+                                            "fontWeight": "600"
+                                    }
+                            ],
+                            "body-md": [
+                                    "14px",
+                                    {
+                                            "lineHeight": "20px",
+                                            "fontWeight": "400"
+                                    }
+                            ],
+                            "headline-md": [
+                                    "24px",
+                                    {
+                                            "lineHeight": "32px",
+                                            "fontWeight": "600"
+                                    }
+                            ],
+                            "body-lg": [
+                                    "16px",
+                                    {
+                                            "lineHeight": "24px",
+                                            "fontWeight": "400"
+                                    }
+                            ]
+                    }
+            },
+                },
+            }
+    </script>
+<style>
+        body { background-color: #F8FAFC; } /* surface-background */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-surface pb-[80px] pt-[64px]">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface dark:bg-inverse-surface text-primary dark:text-primary-fixed-dim flat no shadows md:hidden">
+<button class="w-touch-target-min h-touch-target-min flex items-center justify-center hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full opacity-80 scale-95 transition-all duration-200 text-primary dark:text-primary-fixed-dim">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">ExamsValley</div>
+<button class="w-touch-target-min h-touch-target-min flex items-center justify-center hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full text-on-surface-variant dark:text-outline-variant">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+</header>
+<!-- Web Top Nav (Hidden on Mobile) -->
+<header class="hidden md:flex fixed top-0 left-0 w-full z-50 justify-between items-center px-stack-lg h-[72px] bg-surface dark:bg-inverse-surface border-b border-border-subtle">
+<div class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">ExamsValley</div>
+<nav class="flex space-x-8">
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors flex items-center gap-2" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="home">home</span> Home
+            </a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors flex items-center gap-2" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="import_contacts">import_contacts</span> Catalog
+            </a>
+<a class="font-body-md text-body-md text-primary font-bold flex items-center gap-2 border-b-2 border-primary pb-1" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="play_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">play_circle</span> Study
+            </a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors flex items-center gap-2" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="quiz">quiz</span> Results
+            </a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="w-touch-target-min h-touch-target-min flex items-center justify-center text-on-surface-variant hover:bg-surface-container rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="w-[40px] h-[40px] rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-title-sm text-title-sm">
+                JD
+             </button>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-margin-edge md:px-stack-lg py-stack-lg md:pt-[104px]">
+<!-- Header & Search -->
+<div class="mb-stack-lg">
+<h1 class="font-display-lg text-display-lg text-text-primary mb-stack-sm">Study Materials</h1>
+<p class="font-body-lg text-body-lg text-text-secondary mb-stack-lg">Browse and download resources to boost your preparation.</p>
+<div class="relative w-full max-w-2xl">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-outline" data-icon="search">search</span>
+</div>
+<input class="w-full pl-12 pr-4 py-3 bg-surface-card border border-border-subtle rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-sm transition-all" placeholder="Search notes, past papers, or topics..." type="text"/>
+<button class="absolute inset-y-0 right-2 my-auto h-[36px] px-4 bg-primary text-on-primary font-label-caps text-label-caps rounded-md hover:bg-surface-tint transition-colors">
+                    Search
+                </button>
+</div>
+</div>
+<!-- Filters (Chips) -->
+<div class="flex flex-wrap gap-gutter mb-stack-lg">
+<button class="px-4 py-2 bg-primary-container text-on-primary-container font-label-caps text-label-caps rounded-full border border-primary-container transition-colors">
+                All Resources
+            </button>
+<button class="px-4 py-2 bg-surface-card text-on-surface-variant font-label-caps text-label-caps rounded-full border border-border-subtle hover:bg-surface-container transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="description">description</span> Notes
+            </button>
+<button class="px-4 py-2 bg-surface-card text-on-surface-variant font-label-caps text-label-caps rounded-full border border-border-subtle hover:bg-surface-container transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="history_edu">history_edu</span> Past Papers
+            </button>
+<button class="px-4 py-2 bg-surface-card text-on-surface-variant font-label-caps text-label-caps rounded-full border border-border-subtle hover:bg-surface-container transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="smart_display">smart_display</span> Video Lessons
+            </button>
+<div class="flex-grow"></div>
+<button class="px-4 py-2 bg-surface-card text-on-surface-variant font-label-caps text-label-caps rounded-full border border-border-subtle hover:bg-surface-container transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="tune">tune</span> Filters
+            </button>
+</div>
+<!-- Materials Grid (Bento Style approach for variety) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-stack-md">
+<!-- Featured Card (Spans 2 cols on tablet+) -->
+<div class="md:col-span-2 bg-surface-card rounded-xl border border-border-subtle shadow-sm overflow-hidden flex flex-col md:flex-row hover:shadow-md transition-shadow">
+<div class="w-full md:w-2/5 h-48 md:h-auto bg-primary-fixed-dim relative">
+<img alt="Study Notes" class="w-full h-full object-cover opacity-80" data-alt="A student's desk viewed from above, featuring open notebooks filled with neat handwriting, a modern laptop partially visible, and a steaming cup of coffee. The lighting is bright and natural, coming from an unseen window, creating a focused, academic atmosphere suitable for a study materials platform. The color palette emphasizes warm whites, soft greys, and touches of primary blue." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqsIkdWkPMba16478-5XPdfebUjv-q0ZWO93J0iGUKxfMCOFtcfsX0frVB-6py7pFk8AY7UsA0558N9Vb4h2_tl_3iGJbpXAjJfwHn1WDSOdDjs5Y8y6EjUtZ6Z0-XiJfvZnRXp1d7VV_UwH9lB90F_kP81AbeWhPwuXvcuoBlTzgFpzDEHXyKQ606C4BwIyBy3WjqfNuJvBn6aSmrHcJ6c8u0S5oGGUw8_l9dZcu0203-BDgIMaI_tpRfi1GxmYu0qGxxQ9HtMw"/>
+<div class="absolute top-4 left-4 px-2 py-1 bg-surface-card/90 backdrop-blur-sm rounded font-label-caps text-label-caps text-primary shadow-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="star" data-weight="fill" style="font-variation-settings: 'FILL' 1;">star</span> Featured
+                    </div>
+</div>
+<div class="p-stack-md flex flex-col justify-between w-full md:w-3/5">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="px-2 py-1 bg-surface-container text-on-surface-variant font-label-caps text-label-caps rounded-md">Mathematics</span>
+<span class="font-label-caps text-label-caps text-text-secondary">PDF • 2.4 MB</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-text-primary mb-2">Advanced Calculus: Comprehensive Revision Guide</h3>
+<p class="font-body-md text-body-md text-text-secondary line-clamp-2">A complete breakdown of advanced calculus concepts including derivatives, integrals, and limits, specifically curated for final year examinations.</p>
+</div>
+<div class="flex items-center gap-4 mt-4 pt-4 border-t border-border-subtle">
+<button class="flex-1 h-touch-target-min bg-primary text-on-primary font-label-caps text-label-caps rounded-lg hover:bg-surface-tint transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="download">download</span> Download
+                        </button>
+<button class="w-touch-target-min h-touch-target-min border border-outline-variant text-on-surface-variant rounded-lg hover:bg-surface-container transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="preview">preview</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Standard Card 1 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle shadow-sm p-stack-md flex flex-col hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-surface-container-low rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="history_edu">history_edu</span>
+</div>
+<button class="text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="bookmark_add">bookmark_add</span>
+</button>
+</div>
+<span class="px-2 py-1 bg-surface-container w-max text-on-surface-variant font-label-caps text-label-caps rounded-md mb-2">Physics</span>
+<h3 class="font-title-sm text-title-sm text-text-primary mb-2 line-clamp-2 flex-grow">Quantum Mechanics 101 - Past Paper 2023</h3>
+<p class="font-label-caps text-label-caps text-text-secondary mb-4">Exam Board A • 45 mins read</p>
+<button class="w-full h-touch-target-min border border-outline-variant text-on-surface font-label-caps text-label-caps rounded-lg hover:bg-surface-container transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="download">download</span> Get Paper
+                </button>
+</div>
+<!-- Standard Card 2 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle shadow-sm p-stack-md flex flex-col hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-surface-container-low rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<div class="w-10 h-10 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="smart_display">smart_display</span>
+</div>
+<button class="text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="bookmark_add">bookmark_add</span>
+</button>
+</div>
+<span class="px-2 py-1 bg-surface-container w-max text-on-surface-variant font-label-caps text-label-caps rounded-md mb-2">Biology</span>
+<h3 class="font-title-sm text-title-sm text-text-primary mb-2 line-clamp-2 flex-grow">Cellular Respiration Breakdown</h3>
+<p class="font-label-caps text-label-caps text-text-secondary mb-4">Video • 12 mins</p>
+<button class="w-full h-touch-target-min bg-surface-container-high text-on-surface font-label-caps text-label-caps rounded-lg hover:bg-surface-dim transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="play_arrow">play_arrow</span> Watch Now
+                </button>
+</div>
+<!-- Standard Card 3 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle shadow-sm p-stack-md flex flex-col hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-surface-container-low rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<div class="w-10 h-10 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="description">description</span>
+</div>
+<button class="text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="bookmark" data-weight="fill" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+</button>
+</div>
+<span class="px-2 py-1 bg-surface-container w-max text-on-surface-variant font-label-caps text-label-caps rounded-md mb-2">Literature</span>
+<h3 class="font-title-sm text-title-sm text-text-primary mb-2 line-clamp-2 flex-grow">Shakespearean Motifs: Macbeth</h3>
+<p class="font-label-caps text-label-caps text-text-secondary mb-4">Summary • PDF • 1.2 MB</p>
+<button class="w-full h-touch-target-min border border-outline-variant text-on-surface font-label-caps text-label-caps rounded-lg hover:bg-surface-container transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="download">download</span> Get Notes
+                </button>
+</div>
+<!-- Standard Card 4 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle shadow-sm p-stack-md flex flex-col hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-surface-container-low rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="history_edu">history_edu</span>
+</div>
+<button class="text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="bookmark_add">bookmark_add</span>
+</button>
+</div>
+<span class="px-2 py-1 bg-surface-container w-max text-on-surface-variant font-label-caps text-label-caps rounded-md mb-2">Chemistry</span>
+<h3 class="font-title-sm text-title-sm text-text-primary mb-2 line-clamp-2 flex-grow">Organic Chemistry Mock Exam</h3>
+<p class="font-label-caps text-label-caps text-text-secondary mb-4">Mock Paper • 60 mins</p>
+<button class="w-full h-touch-target-min border border-outline-variant text-on-surface font-label-caps text-label-caps rounded-lg hover:bg-surface-container transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="download">download</span> Get Paper
+                </button>
+</div>
+</div>
+<!-- Pagination -->
+<div class="mt-stack-lg flex justify-center items-center gap-2">
+<button class="w-10 h-10 rounded-md border border-border-subtle flex items-center justify-center text-outline hover:bg-surface-container transition-colors" disabled="">
+<span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="w-10 h-10 rounded-md bg-primary text-on-primary font-body-md text-body-md flex items-center justify-center">1</button>
+<button class="w-10 h-10 rounded-md hover:bg-surface-container text-on-surface font-body-md text-body-md flex items-center justify-center transition-colors">2</button>
+<button class="w-10 h-10 rounded-md hover:bg-surface-container text-on-surface font-body-md text-body-md flex items-center justify-center transition-colors">3</button>
+<span class="text-outline">...</span>
+<button class="w-10 h-10 rounded-md hover:bg-surface-container text-on-surface font-body-md text-body-md flex items-center justify-center transition-colors">12</button>
+<button class="w-10 h-10 rounded-md border border-border-subtle flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-base py-stack-sm bg-surface-container/80 backdrop-blur-md shadow-sm docked full-width bottom-0 rounded-t-xl bg-surface-container dark:bg-inverse-surface text-primary dark:text-primary-fixed-dim shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.04)] md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-lg p-2 w-[64px]" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="home">home</span>
+<span class="font-label-caps text-label-caps">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-lg p-2 w-[64px]" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="import_contacts">import_contacts</span>
+<span class="font-label-caps text-label-caps">Catalog</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-full px-4 py-1 hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="play_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+<span class="font-label-caps text-label-caps">Study</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-lg p-2 w-[64px]" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="quiz">quiz</span>
+<span class="font-label-caps text-label-caps">Results</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-lg p-2 w-[64px]" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="person">person</span>
+<span class="font-label-caps text-label-caps">Profile</span>
+</a>
+</nav>
+</body></html>

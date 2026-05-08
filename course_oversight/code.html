@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamsValley - Course Oversight</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-fixed": "#002114",
+                      "tertiary": "#6a1edb",
+                      "surface-background": "#F8FAFC",
+                      "outline": "#737686",
+                      "surface": "#faf8ff",
+                      "surface-bright": "#faf8ff",
+                      "border-subtle": "#E2E8F0",
+                      "tertiary-fixed": "#eaddff",
+                      "inverse-surface": "#2e3039",
+                      "on-background": "#191b23",
+                      "secondary-container": "#82f5c1",
+                      "on-primary": "#ffffff",
+                      "surface-container-highest": "#e1e2ed",
+                      "secondary-fixed": "#85f8c4",
+                      "on-secondary-container": "#00714e",
+                      "on-primary-container": "#eeefff",
+                      "primary-fixed": "#dbe1ff",
+                      "on-tertiary": "#ffffff",
+                      "on-surface": "#191b23",
+                      "on-surface-variant": "#434655",
+                      "on-tertiary-fixed-variant": "#5a00c6",
+                      "surface-card": "#FFFFFF",
+                      "on-tertiary-fixed": "#25005a",
+                      "on-tertiary-container": "#f7edff",
+                      "accent-warning": "#D97706",
+                      "outline-variant": "#c3c6d7",
+                      "on-error-container": "#93000a",
+                      "inverse-primary": "#b4c5ff",
+                      "accent-success": "#10B981",
+                      "accent-error": "#DC2626",
+                      "background": "#faf8ff",
+                      "error-container": "#ffdad6",
+                      "on-primary-fixed-variant": "#003ea8",
+                      "tertiary-fixed-dim": "#d2bbff",
+                      "on-primary-fixed": "#00174b",
+                      "text-secondary": "#475569",
+                      "surface-tint": "#0053db",
+                      "surface-container": "#ededf9",
+                      "error": "#ba1a1a",
+                      "secondary": "#006c4a",
+                      "primary-fixed-dim": "#b4c5ff",
+                      "on-secondary-fixed-variant": "#005137",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-variant": "#e1e2ed",
+                      "text-primary": "#0F172A",
+                      "tertiary-container": "#8343f4",
+                      "secondary-fixed-dim": "#68dba9",
+                      "surface-dim": "#d9d9e5",
+                      "on-error": "#ffffff",
+                      "primary-container": "#2563eb",
+                      "on-secondary": "#ffffff",
+                      "surface-container-high": "#e7e7f3",
+                      "surface-container-low": "#f3f3fe",
+                      "inverse-on-surface": "#f0f0fb",
+                      "primary": "#004ac6"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-edge": "16px",
+                      "gutter": "12px",
+                      "stack-md": "16px",
+                      "stack-lg": "24px",
+                      "base": "4px",
+                      "touch-target-min": "44px",
+                      "stack-sm": "8px"
+              },
+              "fontFamily": {
+                      "body-lg": [
+                              "Source Sans 3"
+                      ],
+                      "body-md": [
+                              "Source Sans 3"
+                      ],
+                      "label-caps": [
+                              "Source Sans 3"
+                      ],
+                      "title-sm": [
+                              "Lexend"
+                      ],
+                      "headline-md": [
+                              "Lexend"
+                      ],
+                      "display-lg": [
+                              "Lexend"
+                      ]
+              },
+              "fontSize": {
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "title-sm": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined[data-weight="fill"] {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        /* Ambient shadow for level 1 */
+        .shadow-ambient {
+            box-shadow: 0 4px 4px -2px rgba(0, 0, 0, 0.04), 0 2px 2px -1px rgba(0, 0, 0, 0.02);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-background font-body-md min-h-screen pt-[60px] pb-[80px]">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface dark:bg-inverse-surface">
+<div class="flex items-center gap-4">
+<button class="flex items-center justify-center w-10 h-10 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-full">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">ExamsValley</h1>
+</div>
+<button class="flex items-center justify-center w-10 h-10 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-full">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+</header>
+<main class="max-w-7xl mx-auto px-margin-edge py-stack-lg">
+<!-- Header Section -->
+<div class="mb-stack-lg flex flex-col md:flex-row md:justify-between md:items-end gap-4">
+<div>
+<h2 class="font-display-lg text-display-lg text-text-primary">Course Oversight</h2>
+<p class="font-body-lg text-body-lg text-text-secondary mt-base">Manage platform content and review educator submissions.</p>
+</div>
+<div class="flex gap-2">
+<button class="h-touch-target-min px-4 bg-surface-card border border-border-subtle rounded-DEFAULT font-label-caps text-label-caps text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+                    Filter
+                </button>
+<button class="h-touch-target-min px-4 bg-primary text-on-primary rounded-DEFAULT font-label-caps text-label-caps hover:bg-on-primary-fixed-variant transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                    New Course
+                </button>
+</div>
+</div>
+<!-- Approval Queue Bento Card -->
+<div class="mb-stack-lg bg-surface-card rounded-xl border border-border-subtle shadow-ambient p-stack-md">
+<div class="flex justify-between items-center mb-stack-md border-b border-border-subtle pb-stack-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-accent-warning" data-icon="pending_actions">pending_actions</span>
+<h3 class="font-title-sm text-title-sm text-text-primary">Approval Queue</h3>
+</div>
+<span class="bg-error-container text-on-error-container font-label-caps text-label-caps px-2 py-1 rounded-full">Needs Review (3)</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Queue Item 1 -->
+<div class="bg-surface-container-low p-stack-md rounded-lg border border-border-subtle flex flex-col justify-between h-full">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-label-caps text-label-caps text-accent-warning bg-surface-card px-2 py-0.5 rounded border border-accent-warning/20">Pending</span>
+<span class="font-body-md text-body-md text-text-secondary">Submitted: 2h ago</span>
+</div>
+<h4 class="font-title-sm text-title-sm text-text-primary mb-1">Advanced Differential Equations</h4>
+<p class="font-body-md text-body-md text-text-secondary mb-3">Educator: Dr. Alan Turing</p>
+</div>
+<div class="flex gap-2 mt-auto">
+<button class="flex-1 h-10 bg-accent-success/10 text-accent-success font-label-caps text-label-caps rounded hover:bg-accent-success/20 transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle">check_circle</span> Approve
+                        </button>
+<button class="flex-1 h-10 bg-accent-error/10 text-accent-error font-label-caps text-label-caps rounded hover:bg-accent-error/20 transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[18px]" data-icon="cancel">cancel</span> Reject
+                        </button>
+</div>
+</div>
+<!-- Queue Item 2 -->
+<div class="bg-surface-container-low p-stack-md rounded-lg border border-border-subtle flex flex-col justify-between h-full">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-label-caps text-label-caps text-accent-warning bg-surface-card px-2 py-0.5 rounded border border-accent-warning/20">Pending</span>
+<span class="font-body-md text-body-md text-text-secondary">Submitted: 5h ago</span>
+</div>
+<h4 class="font-title-sm text-title-sm text-text-primary mb-1">Modern European History 101</h4>
+<p class="font-body-md text-body-md text-text-secondary mb-3">Educator: Sarah Jenkins</p>
+</div>
+<div class="flex gap-2 mt-auto">
+<button class="flex-1 h-10 bg-accent-success/10 text-accent-success font-label-caps text-label-caps rounded hover:bg-accent-success/20 transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle">check_circle</span> Approve
+                        </button>
+<button class="flex-1 h-10 bg-accent-error/10 text-accent-error font-label-caps text-label-caps rounded hover:bg-accent-error/20 transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[18px]" data-icon="cancel">cancel</span> Reject
+                        </button>
+</div>
+</div>
+<!-- Queue Item 3 -->
+<div class="bg-surface-container-low p-stack-md rounded-lg border border-border-subtle flex flex-col justify-between h-full hidden md:flex">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-label-caps text-label-caps text-accent-warning bg-surface-card px-2 py-0.5 rounded border border-accent-warning/20">Pending</span>
+<span class="font-body-md text-body-md text-text-secondary">Submitted: 1d ago</span>
+</div>
+<h4 class="font-title-sm text-title-sm text-text-primary mb-1">Intro to Python for Data Science</h4>
+<p class="font-body-md text-body-md text-text-secondary mb-3">Educator: Mike Chen</p>
+</div>
+<div class="flex gap-2 mt-auto">
+<button class="flex-1 h-10 bg-accent-success/10 text-accent-success font-label-caps text-label-caps rounded hover:bg-accent-success/20 transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle">check_circle</span> Approve
+                        </button>
+<button class="flex-1 h-10 bg-accent-error/10 text-accent-error font-label-caps text-label-caps rounded hover:bg-accent-error/20 transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[18px]" data-icon="cancel">cancel</span> Reject
+                        </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Course Inventory Tabs -->
+<div class="mb-stack-md border-b border-border-subtle flex gap-4 overflow-x-auto hide-scrollbar">
+<button class="font-label-caps text-label-caps text-primary border-b-2 border-primary pb-2 whitespace-nowrap">All Courses (142)</button>
+<button class="font-label-caps text-label-caps text-on-surface-variant hover:text-text-primary pb-2 whitespace-nowrap transition-colors">Live (118)</button>
+<button class="font-label-caps text-label-caps text-on-surface-variant hover:text-text-primary pb-2 whitespace-nowrap transition-colors">Drafts (21)</button>
+<button class="font-label-caps text-label-caps text-on-surface-variant hover:text-text-primary pb-2 whitespace-nowrap transition-colors">Archived (3)</button>
+</div>
+<!-- Course List (Glassmorphic Cards) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+<!-- Course Card 1 -->
+<div class="bg-surface-card rounded-lg border border-border-subtle shadow-ambient overflow-hidden flex flex-col group relative">
+<div class="h-32 bg-surface-container-high relative overflow-hidden">
+<img alt="Course thumbnail showing a computer screen with code" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="A modern, high-key photograph showing a sleek laptop screen displaying colorful lines of code in a dark IDE. The laptop sits on a clean, light-colored wooden desk in a bright, modern office setting. The lighting is soft and natural, emphasizing a professional, academic, and focused mood. The aesthetic aligns with a clean, corporate light-mode UI, using a neutral palette with subtle technical accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQjgG6LXXU5eG3ZHJrgQo0PXjj19QIj4hxKG22zrLaEVsBNG5cUWF64NpvR0X9hd3dVx2bzbkonfEdlpbMQcemO3ubnHD0heyzF3-2bGCr7-iWQ9DXMYgIKnI4hR9YK_vV9LKlUnpsHWK-NHUTci1XkJ-PVMbfOlXwpi5iCcaZ5E6sSkL7cnQRwtnkv56g8x8KKuXMo-nvuTkM-YPgE0LIJ7JKdeQbZzt8GqSQVbF2qSwm3U9qmjfIOvTnUrkQmTW53Bk7yoBJow"/>
+<div class="absolute top-2 right-2 bg-surface-card/90 backdrop-blur-sm px-2 py-1 rounded font-label-caps text-label-caps flex items-center gap-1 shadow-sm">
+<span class="w-2 h-2 rounded-full bg-accent-success"></span> Live
+                    </div>
+</div>
+<div class="p-stack-md flex-1 flex flex-col">
+<h4 class="font-title-sm text-title-sm text-text-primary line-clamp-2 mb-1">Full-Stack Web Development Bootcamp</h4>
+<p class="font-body-md text-body-md text-text-secondary mb-3">Elena Rodriguez</p>
+<div class="grid grid-cols-2 gap-2 mb-4 bg-surface-container-low p-2 rounded">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-text-secondary text-[10px]">Price</span>
+<span class="font-body-lg text-body-lg text-text-primary font-semibold">$199.00</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-text-secondary text-[10px]">Enrollment</span>
+<span class="font-body-lg text-body-lg text-text-primary font-semibold">1,204</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-auto pt-3 border-t border-border-subtle">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-accent-warning text-[18px]" data-icon="star" data-weight="fill">star</span>
+<span class="font-body-md text-body-md font-semibold text-text-primary">4.8</span>
+<span class="font-body-md text-body-md text-text-secondary text-xs">(342)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-caps text-label-caps text-text-secondary">Status</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Course Card 2 -->
+<div class="bg-surface-card rounded-lg border border-border-subtle shadow-ambient overflow-hidden flex flex-col group relative">
+<div class="h-32 bg-surface-container-high relative overflow-hidden">
+<img alt="Course thumbnail showing a chemistry setup" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="A bright, clear photograph of modern chemistry lab equipment, including glass beakers and flasks filled with vibrant, subtly colored liquids. The setting is a pristine, white laboratory bench under bright, clinical lighting. The mood is analytical, educational, and clean. The aesthetic matches a modern, academic light-mode design system with high contrast and sharp focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDruF0Am7V68YlrGd6Yq4JGML7Exr-65XLWzqqD1fsNnwT04q_So-psGBNCCHa-fR5SVRY4dBflHc5MdebG1F7YgDhC3KxBCYnXzbb3VAsgXdtj2hIjr9Wxr4Wd2N7dea3mXnhzTQafIOd1EiiLRKQaTwkyJmfEtMJUEd9Mh_2Za90TxXMEN49xHeChr0mpiH5bxjsAIejB8g1qL7I-ojJVNNSlKUg7bvQP_YaZaX25RfIc39mB3CpZKWfXSMqGL6pvJehVPVVukA"/>
+<div class="absolute top-2 right-2 bg-surface-card/90 backdrop-blur-sm px-2 py-1 rounded font-label-caps text-label-caps flex items-center gap-1 shadow-sm text-outline">
+<span class="w-2 h-2 rounded-full bg-outline"></span> Draft
+                    </div>
+</div>
+<div class="p-stack-md flex-1 flex flex-col">
+<h4 class="font-title-sm text-title-sm text-text-primary line-clamp-2 mb-1">Organic Chemistry Fundamentals</h4>
+<p class="font-body-md text-body-md text-text-secondary mb-3">Dr. James Chen</p>
+<div class="grid grid-cols-2 gap-2 mb-4 bg-surface-container-low p-2 rounded">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-text-secondary text-[10px]">Price</span>
+<span class="font-body-lg text-body-lg text-text-primary font-semibold">$89.00</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-text-secondary text-[10px]">Enrollment</span>
+<span class="font-body-lg text-body-lg text-text-primary font-semibold">--</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-auto pt-3 border-t border-border-subtle">
+<div class="flex items-center gap-1 text-text-secondary">
+<span class="material-symbols-outlined text-[18px]" data-icon="star_outline">star_outline</span>
+<span class="font-body-md text-body-md text-xs">No ratings</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-caps text-label-caps text-text-secondary">Status</span>
+<label class="relative inline-flex items-center cursor-not-allowed">
+<input class="sr-only peer" disabled="" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-surface-variant/50 rounded-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4"></div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Course Card 3 -->
+<div class="bg-surface-card rounded-lg border border-border-subtle shadow-ambient overflow-hidden flex flex-col group relative">
+<div class="h-32 bg-surface-container-high relative overflow-hidden">
+<img alt="Course thumbnail showing a business meeting" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-70" data-alt="A high-quality image of professional business colleagues analyzing charts and graphs on a modern tablet device in a bright, contemporary office space. The lighting is soft and airy, creating a positive, collaborative mood. The overall aesthetic is clean, corporate, and modern, fitting perfectly into a sophisticated light-mode application with soft neutral tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJOAIQcFZP63hQAWAEZLt0USjRa4EcIQieAdCrhBtP0egkgKaJYI6XWkZXE44pjCIGZm8wtDknjYH3ZSAX0hcx6ScHT6D9kE0Glc-sOMnFFq7ISlyVoXZqrtKTuQjr-Nw_eVUZCzdjUykwljuK70EBs0SErpFAtx5QIBsx9oEYIf8ptlNYMO0uhHbWEQIELy5_trfVs8OoYGRYasby0wm12-si2I5p-nFKKrqKyVxf9CcG7s6C1N3ssofEwOQEnwHqpdCl7ilp4Q"/>
+<div class="absolute top-2 right-2 bg-surface-card/90 backdrop-blur-sm px-2 py-1 rounded font-label-caps text-label-caps flex items-center gap-1 shadow-sm text-accent-warning">
+<span class="w-2 h-2 rounded-full bg-accent-warning"></span> Needs Review
+                    </div>
+</div>
+<div class="p-stack-md flex-1 flex flex-col">
+<h4 class="font-title-sm text-title-sm text-text-primary line-clamp-2 mb-1">Corporate Finance 2024</h4>
+<p class="font-body-md text-body-md text-text-secondary mb-3">Amanda Bates</p>
+<div class="grid grid-cols-2 gap-2 mb-4 bg-surface-container-low p-2 rounded">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-text-secondary text-[10px]">Price</span>
+<span class="font-body-lg text-body-lg text-text-primary font-semibold">$149.00</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-text-secondary text-[10px]">Enrollment</span>
+<span class="font-body-lg text-body-lg text-text-primary font-semibold">--</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-auto pt-3 border-t border-border-subtle">
+<div class="flex items-center gap-1 text-text-secondary">
+<span class="material-symbols-outlined text-[18px]" data-icon="update">update</span>
+<span class="font-body-md text-body-md text-xs">Updated 2d ago</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="text-primary font-label-caps text-label-caps hover:text-on-primary-fixed-variant">Review Now</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-base py-stack-sm bg-surface-container/80 backdrop-blur-md rounded-t-xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.04)] dark:bg-inverse-surface md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-caps text-label-caps mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-full px-4 py-1 scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="import_contacts">import_contacts</span>
+<span class="font-label-caps text-label-caps mt-1">Catalog</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="play_circle">play_circle</span>
+<span class="font-label-caps text-label-caps mt-1">Study</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="quiz">quiz</span>
+<span class="font-label-caps text-label-caps mt-1">Results</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-caps text-label-caps mt-1">Profile</span>
+</a>
+</nav>
+</body></html>

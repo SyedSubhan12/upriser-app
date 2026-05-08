@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamsValley - Biology Resource Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-low": "#f3f3fe",
+                      "on-tertiary": "#ffffff",
+                      "surface": "#faf8ff",
+                      "on-tertiary-container": "#f7edff",
+                      "inverse-surface": "#2e3039",
+                      "surface-background": "#F8FAFC",
+                      "on-tertiary-fixed-variant": "#5a00c6",
+                      "inverse-primary": "#b4c5ff",
+                      "surface-container-highest": "#e1e2ed",
+                      "surface-card": "#FFFFFF",
+                      "on-background": "#191b23",
+                      "inverse-on-surface": "#f0f0fb",
+                      "error-container": "#ffdad6",
+                      "on-secondary-fixed-variant": "#005137",
+                      "text-secondary": "#475569",
+                      "on-primary": "#ffffff",
+                      "background": "#faf8ff",
+                      "primary-fixed": "#dbe1ff",
+                      "primary-container": "#2563eb",
+                      "accent-success": "#10B981",
+                      "accent-error": "#DC2626",
+                      "surface-tint": "#0053db",
+                      "secondary-fixed": "#85f8c4",
+                      "tertiary-fixed": "#eaddff",
+                      "outline-variant": "#c3c6d7",
+                      "outline": "#737686",
+                      "on-primary-fixed": "#00174b",
+                      "border-subtle": "#E2E8F0",
+                      "surface-container-high": "#e7e7f3",
+                      "on-secondary-container": "#00714e",
+                      "surface-container-lowest": "#ffffff",
+                      "on-surface": "#191b23",
+                      "tertiary": "#6a1edb",
+                      "text-primary": "#0F172A",
+                      "secondary-container": "#82f5c1",
+                      "secondary": "#006c4a",
+                      "error": "#ba1a1a",
+                      "secondary-fixed-dim": "#68dba9",
+                      "surface-variant": "#e1e2ed",
+                      "on-primary-fixed-variant": "#003ea8",
+                      "accent-warning": "#D97706",
+                      "on-secondary-fixed": "#002114",
+                      "tertiary-container": "#8343f4",
+                      "on-tertiary-fixed": "#25005a",
+                      "surface-dim": "#d9d9e5",
+                      "surface-container": "#ededf9",
+                      "on-error-container": "#93000a",
+                      "primary-fixed-dim": "#b4c5ff",
+                      "on-primary-container": "#eeefff",
+                      "on-secondary": "#ffffff",
+                      "primary": "#004ac6",
+                      "on-surface-variant": "#434655",
+                      "tertiary-fixed-dim": "#d2bbff",
+                      "on-error": "#ffffff",
+                      "surface-bright": "#faf8ff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-lg": "24px",
+                      "gutter": "12px",
+                      "stack-sm": "8px",
+                      "margin-edge": "16px",
+                      "base": "4px",
+                      "touch-target-min": "44px",
+                      "stack-md": "16px"
+              },
+              "fontFamily": {
+                      "title-sm": [
+                              "Lexend"
+                      ],
+                      "label-caps": [
+                              "Source Sans 3"
+                      ],
+                      "body-md": [
+                              "Source Sans 3"
+                      ],
+                      "headline-md": [
+                              "Lexend"
+                      ],
+                      "display-lg": [
+                              "Lexend"
+                      ],
+                      "body-lg": [
+                              "Source Sans 3"
+                      ]
+              },
+              "fontSize": {
+                      "title-sm": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-background font-body-md min-h-screen pt-[60px] pb-[80px] md:pb-0">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface dark:bg-inverse-surface shadow-sm">
+<button class="text-primary dark:text-primary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full p-2 h-touch-target-min w-touch-target-min flex items-center justify-center opacity-80 scale-95 transition-all duration-200">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">ExamsValley</h1>
+<button class="text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full p-2 h-touch-target-min w-touch-target-min flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+</header>
+<main class="max-w-7xl mx-auto px-margin-edge pt-stack-lg space-y-stack-lg">
+<!-- Subject Hero Area -->
+<section class="relative bg-primary-container text-on-primary-container rounded-xl overflow-hidden shadow-sm">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-20 mix-blend-overlay" data-alt="A macro photograph of vibrant green leaves with dew drops reflecting bright, natural sunlight. The image conveys growth, nature, and the intricate details of biology. The overall aesthetic is fresh, clean, and aligns with a modern, optimistic educational platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtE3-x8Fs1lEkFVFBYAtJPihyauI4OCsOvhybe7Q-Ldji5_RRUoDAVkd5PHDnWRht43-qDnA51FatQLnmrPjCLKW8twwKa_OOncUsmxVib5JCeUD36rja0P1Lczxz04ndjJfRIDy4QGTH27PPa_3PxEXpPj5TGjSuHZt3WA3YwNtPNTd5SvDv-lWHJS_wowDDD_wiqeXWZhkxnrUabuGif_cJHCwihtLT0E27sf0WDJ1PMjQ5HwHQ29Pprtc3XFMQyOqZy6UcGcg"/>
+</div>
+<div class="relative z-10 p-stack-lg md:p-[48px] flex flex-col md:flex-row items-center gap-stack-lg">
+<div class="bg-surface-card rounded-full p-stack-md shadow-sm">
+<span class="material-symbols-outlined text-[64px] text-primary" data-icon="biotech">biotech</span>
+</div>
+<div class="text-center md:text-left flex-1">
+<h2 class="font-display-lg text-display-lg text-on-primary-container mb-stack-sm">Biology</h2>
+<p class="font-body-lg text-body-lg text-on-primary-container/80 max-w-2xl">
+                        Explore the intricate mechanisms of life. Access comprehensive notes, interactive video lessons, and challenging past papers to master cellular structures, genetics, and ecology.
+                    </p>
+</div>
+</div>
+</section>
+<!-- Stats Bento Grid -->
+<section class="grid grid-cols-2 md:grid-cols-4 gap-gutter">
+<div class="bg-surface-card border border-border-subtle rounded-lg p-stack-md shadow-sm flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-secondary text-[32px] mb-base" data-icon="library_books">library_books</span>
+<span class="font-headline-md text-headline-md text-text-primary">124</span>
+<span class="font-label-caps text-label-caps text-text-secondary uppercase">Study Notes</span>
+</div>
+<div class="bg-surface-card border border-border-subtle rounded-lg p-stack-md shadow-sm flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-tertiary text-[32px] mb-base" data-icon="smart_display">smart_display</span>
+<span class="font-headline-md text-headline-md text-text-primary">56</span>
+<span class="font-label-caps text-label-caps text-text-secondary uppercase">Video Lessons</span>
+</div>
+<div class="bg-surface-card border border-border-subtle rounded-lg p-stack-md shadow-sm flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-accent-warning text-[32px] mb-base" data-icon="quiz">quiz</span>
+<span class="font-headline-md text-headline-md text-text-primary">89</span>
+<span class="font-label-caps text-label-caps text-text-secondary uppercase">Past Papers</span>
+</div>
+<div class="bg-surface-card border border-border-subtle rounded-lg p-stack-md shadow-sm flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-accent-success text-[32px] mb-base" data-icon="trending_up">trending_up</span>
+<span class="font-headline-md text-headline-md text-text-primary">92%</span>
+<span class="font-label-caps text-label-caps text-text-secondary uppercase">Avg. Score</span>
+</div>
+</section>
+<!-- Resource Tabs & Content Area -->
+<section class="space-y-stack-md">
+<!-- Tabs -->
+<div class="flex space-x-gutter overflow-x-auto pb-base scrollbar-hide border-b border-border-subtle">
+<button class="px-stack-md py-stack-sm font-title-sm text-title-sm border-b-2 border-primary text-primary whitespace-nowrap">
+                    All Resources
+                </button>
+<button class="px-stack-md py-stack-sm font-body-md text-body-md border-b-2 border-transparent text-text-secondary hover:text-text-primary transition-colors whitespace-nowrap">
+                    Study Notes
+                </button>
+<button class="px-stack-md py-stack-sm font-body-md text-body-md border-b-2 border-transparent text-text-secondary hover:text-text-primary transition-colors whitespace-nowrap">
+                    Past Papers
+                </button>
+<button class="px-stack-md py-stack-sm font-body-md text-body-md border-b-2 border-transparent text-text-secondary hover:text-text-primary transition-colors whitespace-nowrap">
+                    Video Lessons
+                </button>
+</div>
+<!-- Content Grid (Glassmorphism/Cards) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-stack-md">
+<!-- Card 1 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle shadow-sm overflow-hidden hover:shadow-md transition-shadow group cursor-pointer flex flex-col">
+<div class="h-[120px] bg-secondary-container flex items-center justify-center relative overflow-hidden">
+<span class="material-symbols-outlined text-[48px] text-secondary relative z-10" data-icon="description">description</span>
+<div class="absolute inset-0 bg-white/20 group-hover:bg-white/10 transition-colors z-0"></div>
+</div>
+<div class="p-stack-md flex-1 flex flex-col">
+<div class="flex justify-between items-start mb-base">
+<span class="bg-surface-container-low text-text-secondary font-label-caps text-label-caps px-2 py-1 rounded-full uppercase border border-border-subtle">Notes</span>
+<span class="font-label-caps text-label-caps text-text-secondary">Added 2d ago</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-text-primary mb-base">Cellular Respiration Details</h3>
+<p class="font-body-md text-body-md text-text-secondary line-clamp-2 flex-1">Comprehensive breakdown of glycolysis, Krebs cycle, and electron transport chain.</p>
+<div class="mt-stack-sm flex items-center text-primary font-body-md text-body-md font-semibold">
+                            Read Notes <span class="material-symbols-outlined ml-1 text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle shadow-sm overflow-hidden hover:shadow-md transition-shadow group cursor-pointer flex flex-col">
+<div class="h-[120px] bg-tertiary-container flex items-center justify-center relative overflow-hidden">
+<span class="material-symbols-outlined text-[48px] text-on-tertiary-container relative z-10" data-icon="play_circle">play_circle</span>
+<div class="absolute inset-0 bg-white/20 group-hover:bg-white/10 transition-colors z-0"></div>
+</div>
+<div class="p-stack-md flex-1 flex flex-col">
+<div class="flex justify-between items-start mb-base">
+<span class="bg-surface-container-low text-text-secondary font-label-caps text-label-caps px-2 py-1 rounded-full uppercase border border-border-subtle">Video</span>
+<span class="font-label-caps text-label-caps text-text-secondary">Added 5d ago</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-text-primary mb-base">Mendelian Genetics Masterclass</h3>
+<p class="font-body-md text-body-md text-text-secondary line-clamp-2 flex-1">A deep dive into Punnett squares, dominant/recessive traits, and genetic probabilities.</p>
+<div class="mt-stack-sm flex items-center text-primary font-body-md text-body-md font-semibold">
+                            Watch Video <span class="material-symbols-outlined ml-1 text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle shadow-sm overflow-hidden hover:shadow-md transition-shadow group cursor-pointer flex flex-col">
+<div class="h-[120px] bg-error-container flex items-center justify-center relative overflow-hidden">
+<span class="material-symbols-outlined text-[48px] text-on-error-container relative z-10" data-icon="quiz">quiz</span>
+<div class="absolute inset-0 bg-white/20 group-hover:bg-white/10 transition-colors z-0"></div>
+</div>
+<div class="p-stack-md flex-1 flex flex-col">
+<div class="flex justify-between items-start mb-base">
+<span class="bg-surface-container-low text-text-secondary font-label-caps text-label-caps px-2 py-1 rounded-full uppercase border border-border-subtle">Past Paper</span>
+<span class="font-label-caps text-label-caps text-text-secondary">Added 1w ago</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-text-primary mb-base">2023 Final Mock Exam</h3>
+<p class="font-body-md text-body-md text-text-secondary line-clamp-2 flex-1">Full-length practice exam covering all major syllabus topics. Includes marking scheme.</p>
+<div class="mt-stack-sm flex items-center text-primary font-body-md text-body-md font-semibold">
+                            Start Exam <span class="material-symbols-outlined ml-1 text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-base py-stack-sm bg-surface-container/80 backdrop-blur-md shadow-sm rounded-t-xl md:hidden">
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-full p-2 h-touch-target-min w-[64px]">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-caps text-label-caps mt-1">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-full px-4 py-1 hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors h-touch-target-min scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined" data-icon="import_contacts">import_contacts</span>
+<span class="font-label-caps text-label-caps mt-1">Catalog</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-full p-2 h-touch-target-min w-[64px]">
+<span class="material-symbols-outlined" data-icon="play_circle">play_circle</span>
+<span class="font-label-caps text-label-caps mt-1">Study</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-full p-2 h-touch-target-min w-[64px]">
+<span class="material-symbols-outlined" data-icon="quiz">quiz</span>
+<span class="font-label-caps text-label-caps mt-1">Results</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-full p-2 h-touch-target-min w-[64px]">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-caps text-label-caps mt-1">Profile</span>
+</button>
+</nav>
+</body></html>

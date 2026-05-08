@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Quiz Attempt - ExamsValley</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary-fixed": "#85f8c4",
+                      "surface-container": "#ededf9",
+                      "accent-warning": "#D97706",
+                      "surface": "#faf8ff",
+                      "tertiary-fixed-dim": "#d2bbff",
+                      "inverse-surface": "#2e3039",
+                      "on-tertiary-container": "#f7edff",
+                      "surface-container-lowest": "#ffffff",
+                      "on-secondary-fixed": "#002114",
+                      "accent-error": "#DC2626",
+                      "tertiary-container": "#8343f4",
+                      "primary-fixed": "#dbe1ff",
+                      "on-secondary-container": "#00714e",
+                      "inverse-primary": "#b4c5ff",
+                      "primary-fixed-dim": "#b4c5ff",
+                      "on-surface": "#191b23",
+                      "surface-dim": "#d9d9e5",
+                      "secondary-container": "#82f5c1",
+                      "outline": "#737686",
+                      "surface-container-low": "#f3f3fe",
+                      "on-tertiary-fixed-variant": "#5a00c6",
+                      "on-secondary-fixed-variant": "#005137",
+                      "on-secondary": "#ffffff",
+                      "on-primary-fixed": "#00174b",
+                      "on-error-container": "#93000a",
+                      "inverse-on-surface": "#f0f0fb",
+                      "on-background": "#191b23",
+                      "on-tertiary": "#ffffff",
+                      "border-subtle": "#E2E8F0",
+                      "accent-success": "#10B981",
+                      "on-primary-fixed-variant": "#003ea8",
+                      "error": "#ba1a1a",
+                      "surface-bright": "#faf8ff",
+                      "tertiary": "#6a1edb",
+                      "outline-variant": "#c3c6d7",
+                      "text-secondary": "#475569",
+                      "on-surface-variant": "#434655",
+                      "on-primary-container": "#eeefff",
+                      "surface-container-high": "#e7e7f3",
+                      "surface-card": "#FFFFFF",
+                      "on-primary": "#ffffff",
+                      "on-error": "#ffffff",
+                      "surface-tint": "#0053db",
+                      "tertiary-fixed": "#eaddff",
+                      "primary": "#004ac6",
+                      "text-primary": "#0F172A",
+                      "surface-variant": "#e1e2ed",
+                      "background": "#faf8ff",
+                      "primary-container": "#2563eb",
+                      "on-tertiary-fixed": "#25005a",
+                      "surface-background": "#F8FAFC",
+                      "secondary": "#006c4a",
+                      "surface-container-highest": "#e1e2ed",
+                      "error-container": "#ffdad6",
+                      "secondary-fixed-dim": "#68dba9"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-edge": "16px",
+                      "gutter": "12px",
+                      "base": "4px",
+                      "stack-lg": "24px",
+                      "touch-target-min": "44px",
+                      "stack-sm": "8px",
+                      "stack-md": "16px"
+              },
+              "fontFamily": {
+                      "title-sm": [
+                              "Lexend"
+                      ],
+                      "display-lg": [
+                              "Lexend"
+                      ],
+                      "headline-md": [
+                              "Lexend"
+                      ],
+                      "label-caps": [
+                              "Source Sans 3"
+                      ],
+                      "body-lg": [
+                              "Source Sans 3"
+                      ],
+                      "body-md": [
+                              "Source Sans 3"
+                      ]
+              },
+              "fontSize": {
+                      "title-sm": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-background font-body-md min-h-screen flex flex-col pb-[120px]">
+<!-- Top Navigation Area - Adjusted for transactional task -->
+<header class="fixed top-0 left-0 w-full z-50 bg-surface dark:bg-inverse-surface shadow-sm px-margin-edge h-[64px] flex justify-between items-center">
+<div class="flex items-center gap-gutter">
+<button aria-label="Close Quiz" class="text-on-surface-variant flex items-center justify-center w-touch-target-min h-touch-target-min hover:bg-surface-container-high transition-colors rounded-full">
+<span class="material-symbols-outlined text-[24px]">close</span>
+</button>
+<div class="flex flex-col">
+<h1 class="font-title-sm text-title-sm text-primary truncate max-w-[180px]">Biology 101 Midterm</h1>
+<span class="font-label-caps text-label-caps text-text-secondary">Section 1: Cellular Biology</span>
+</div>
+</div>
+<div class="flex items-center bg-surface-container-high px-3 py-1.5 rounded-full border border-border-subtle shadow-[0_2px_4px_-1px_rgba(0,0,0,0.04)]">
+<span class="material-symbols-outlined text-[18px] text-accent-warning mr-1" style="font-variation-settings: 'FILL' 1;">timer</span>
+<span class="font-title-sm text-title-sm text-on-surface font-bold tracking-tight">42:15</span>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-[80px] px-margin-edge flex flex-col gap-stack-lg max-w-2xl mx-auto w-full">
+<!-- Progress Indicator -->
+<div class="flex flex-col gap-stack-sm pt-stack-sm">
+<div class="flex justify-between items-center">
+<span class="font-label-caps text-label-caps text-text-secondary">Question 5 of 20</span>
+<button class="text-primary text-body-md font-body-md flex items-center gap-1 hover:bg-surface-container px-2 py-1 rounded-md transition-colors">
+<span class="material-symbols-outlined text-[18px]">grid_view</span>
+                    Overview
+                </button>
+</div>
+<!-- Linear Progress -->
+<div class="h-2 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 25%;"></div>
+</div>
+</div>
+<!-- Question Container -->
+<div class="bg-surface-card rounded-xl p-stack-md border border-border-subtle shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)] flex flex-col gap-stack-lg">
+<!-- The Question -->
+<div>
+<p class="font-title-sm text-title-sm text-on-surface leading-relaxed">
+                    Which of the following organelles is primarily responsible for generating the cell's supply of adenosine triphosphate (ATP)?
+                </p>
+<div class="mt-4 rounded-lg overflow-hidden border border-border-subtle">
+<!-- Image block placeholder, removed image requirement for structural simplicity but keeping the div layout if needed. Using an illustration style placeholder -->
+<div class="h-32 bg-surface-container-high flex items-center justify-center relative overflow-hidden" data-alt="A stylized vector illustration of an animal cell cross-section, highlighting various organelles in a clean, modern educational diagram style. The color palette features a neutral white background with distinct primary blue and secondary green accents indicating key cellular structures. The lighting is flat and illustrative, creating a clear, high-contrast visual for studying biology.">
+<span class="material-symbols-outlined text-[48px] text-outline-variant">science</span>
+</div>
+</div>
+</div>
+<!-- Options -->
+<fieldset class="flex flex-col gap-stack-sm">
+<legend class="sr-only">Multiple Choice Options</legend>
+<!-- Option A - Selected state -->
+<label class="relative flex items-center p-stack-md cursor-pointer rounded-lg border-2 border-primary bg-primary-fixed/20 shadow-[0_2px_4px_-1px_rgba(0,0,0,0.06)] transition-all">
+<div class="flex items-center h-5">
+<input checked="" class="w-5 h-5 text-primary border-primary focus:ring-primary-container" name="biology_q5" type="radio" value="A"/>
+</div>
+<div class="ml-3 flex flex-col">
+<span class="font-body-lg text-body-lg text-on-surface">Mitochondria</span>
+</div>
+</label>
+<!-- Option B -->
+<label class="relative flex items-center p-stack-md cursor-pointer rounded-lg border border-border-subtle bg-surface-card hover:bg-surface-container transition-all">
+<div class="flex items-center h-5">
+<input class="w-5 h-5 text-primary border-outline focus:ring-primary-container" name="biology_q5" type="radio" value="B"/>
+</div>
+<div class="ml-3 flex flex-col">
+<span class="font-body-lg text-body-lg text-on-surface">Endoplasmic Reticulum</span>
+</div>
+</label>
+<!-- Option C -->
+<label class="relative flex items-center p-stack-md cursor-pointer rounded-lg border border-border-subtle bg-surface-card hover:bg-surface-container transition-all">
+<div class="flex items-center h-5">
+<input class="w-5 h-5 text-primary border-outline focus:ring-primary-container" name="biology_q5" type="radio" value="C"/>
+</div>
+<div class="ml-3 flex flex-col">
+<span class="font-body-lg text-body-lg text-on-surface">Golgi Apparatus</span>
+</div>
+</label>
+<!-- Option D -->
+<label class="relative flex items-center p-stack-md cursor-pointer rounded-lg border border-border-subtle bg-surface-card hover:bg-surface-container transition-all">
+<div class="flex items-center h-5">
+<input class="w-5 h-5 text-primary border-outline focus:ring-primary-container" name="biology_q5" type="radio" value="D"/>
+</div>
+<div class="ml-3 flex flex-col">
+<span class="font-body-lg text-body-lg text-on-surface">Lysosome</span>
+</div>
+</label>
+</fieldset>
+</div>
+</main>
+<!-- Custom Transactional Bottom Nav for Quiz -->
+<div class="fixed bottom-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge py-stack-md bg-surface-container/95 backdrop-blur-md rounded-t-xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.04)] h-[88px] pb-[calc(16px+env(safe-area-inset-bottom))]">
+<!-- Previous Button -->
+<button class="flex flex-col items-center justify-center text-text-secondary hover:text-on-surface transition-colors min-w-[64px] h-touch-target-min">
+<span class="material-symbols-outlined text-[24px] mb-1">arrow_back_ios_new</span>
+<span class="font-label-caps text-label-caps">Previous</span>
+</button>
+<!-- Mark for Review Action -->
+<button class="flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-outline-variant text-on-surface hover:bg-surface-variant transition-colors h-touch-target-min">
+<span class="material-symbols-outlined text-[20px]">flag</span>
+<span class="font-label-caps text-label-caps">Mark for Review</span>
+</button>
+<!-- Next Button -->
+<button class="flex flex-col items-center justify-center text-primary hover:text-primary-container transition-colors min-w-[64px] h-touch-target-min">
+<span class="material-symbols-outlined text-[24px] mb-1">arrow_forward_ios</span>
+<span class="font-label-caps text-label-caps">Next</span>
+</button>
+</div>
+</body></html>

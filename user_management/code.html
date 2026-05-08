@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamsValley - User Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#002114",
+                        "tertiary": "#6a1edb",
+                        "surface-background": "#F8FAFC",
+                        "outline": "#737686",
+                        "surface": "#faf8ff",
+                        "surface-bright": "#faf8ff",
+                        "border-subtle": "#E2E8F0",
+                        "tertiary-fixed": "#eaddff",
+                        "inverse-surface": "#2e3039",
+                        "on-background": "#191b23",
+                        "secondary-container": "#82f5c1",
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#e1e2ed",
+                        "secondary-fixed": "#85f8c4",
+                        "on-secondary-container": "#00714e",
+                        "on-primary-container": "#eeefff",
+                        "primary-fixed": "#dbe1ff",
+                        "on-tertiary": "#ffffff",
+                        "on-surface": "#191b23",
+                        "on-surface-variant": "#434655",
+                        "on-tertiary-fixed-variant": "#5a00c6",
+                        "surface-card": "#FFFFFF",
+                        "on-tertiary-fixed": "#25005a",
+                        "on-tertiary-container": "#f7edff",
+                        "accent-warning": "#D97706",
+                        "outline-variant": "#c3c6d7",
+                        "on-error-container": "#93000a",
+                        "inverse-primary": "#b4c5ff",
+                        "accent-success": "#10B981",
+                        "accent-error": "#DC2626",
+                        "background": "#faf8ff",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "tertiary-fixed-dim": "#d2bbff",
+                        "on-primary-fixed": "#00174b",
+                        "text-secondary": "#475569",
+                        "surface-tint": "#0053db",
+                        "surface-container": "#ededf9",
+                        "error": "#ba1a1a",
+                        "secondary": "#006c4a",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "on-secondary-fixed-variant": "#005137",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-variant": "#e1e2ed",
+                        "text-primary": "#0F172A",
+                        "tertiary-container": "#8343f4",
+                        "secondary-fixed-dim": "#68dba9",
+                        "surface-dim": "#d9d9e5",
+                        "on-error": "#ffffff",
+                        "primary-container": "#2563eb",
+                        "on-secondary": "#ffffff",
+                        "surface-container-high": "#e7e7f3",
+                        "surface-container-low": "#f3f3fe",
+                        "inverse-on-surface": "#f0f0fb",
+                        "primary": "#004ac6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-edge": "16px",
+                        "gutter": "12px",
+                        "stack-md": "16px",
+                        "stack-lg": "24px",
+                        "base": "4px",
+                        "touch-target-min": "44px",
+                        "stack-sm": "8px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Source Sans 3"],
+                        "body-md": ["Source Sans 3"],
+                        "label-caps": ["Source Sans 3"],
+                        "title-sm": ["Lexend"],
+                        "headline-md": ["Lexend"],
+                        "display-lg": ["Lexend"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-surface min-h-screen pb-[90px] pt-[70px] flex flex-col font-body-md">
+<!-- TopAppBar -->
+<header class="bg-surface fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min flat no shadows">
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="font-headline-md text-headline-md font-bold text-primary">
+            ExamsValley
+        </div>
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-grow px-margin-edge py-stack-lg max-w-5xl mx-auto w-full flex flex-col gap-stack-lg">
+<!-- Header & Stats -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-stack-md">
+<div>
+<h1 class="font-display-lg text-display-lg text-text-primary">User Management</h1>
+<p class="font-body-lg text-body-lg text-text-secondary mt-base">Manage platform access and roles.</p>
+</div>
+<div class="flex gap-gutter">
+<div class="bg-surface-card border border-border-subtle rounded-lg px-stack-md py-stack-sm flex flex-col items-center min-w-[100px] shadow-sm">
+<span class="font-title-sm text-title-sm text-text-primary">1,240</span>
+<span class="font-label-caps text-label-caps text-text-secondary">Total Users</span>
+</div>
+<div class="bg-surface-card border border-border-subtle rounded-lg px-stack-md py-stack-sm flex flex-col items-center min-w-[100px] shadow-sm">
+<span class="font-title-sm text-title-sm text-accent-success">18</span>
+<span class="font-label-caps text-label-caps text-text-secondary">Pending</span>
+</div>
+</div>
+</div>
+<!-- Search & Filters -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-md flex flex-col md:flex-row gap-stack-md items-center shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)]">
+<div class="relative w-full md:w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full bg-surface-background border border-border-subtle rounded-lg pl-10 pr-4 h-touch-target-min font-body-md text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="Search by name or email..." type="text"/>
+</div>
+<div class="flex flex-wrap gap-gutter w-full md:w-auto">
+<button class="bg-primary text-on-primary font-label-caps text-label-caps px-4 h-8 rounded-full flex items-center justify-center transition-colors">
+                    All Roles
+                </button>
+<button class="bg-surface-container text-on-surface hover:bg-surface-container-high font-label-caps text-label-caps px-4 h-8 rounded-full flex items-center justify-center transition-colors">
+                    Student
+                </button>
+<button class="bg-surface-container text-on-surface hover:bg-surface-container-high font-label-caps text-label-caps px-4 h-8 rounded-full flex items-center justify-center transition-colors">
+                    Educator
+                </button>
+<button class="bg-surface-container text-on-surface hover:bg-surface-container-high font-label-caps text-label-caps px-4 h-8 rounded-full flex items-center justify-center transition-colors">
+                    Admin
+                </button>
+</div>
+</div>
+<!-- User List (Grid) -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-stack-md">
+<!-- User Card 1 -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-md flex items-center gap-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)] hover:shadow-md transition-shadow relative overflow-hidden group">
+<img alt="Avatar" class="w-12 h-12 rounded-full object-cover border border-surface-variant" data-alt="A professional headshot of a young woman with a warm smile, wearing a dark corporate blazer over a light blouse. The lighting is soft, natural, and bright, creating a welcoming and reliable modern corporate aesthetic suitable for an educational platform. The background is a slightly out-of-focus, neutral light grey to ensure the subject stands out clearly." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA34wA4BYQWrE5GNh_ouUxG-FOA4KBMas-IK-DfPk9SQdiLeZKs6YJ6ANEsbBqhmJ_ibpbiRh7EiFz8Jr8-9oSQ-PihMrOckQqN5OvkFCX9l4zK9ERLhNsl__8-G-q4RrTzbQY9NEvIUCUsIz8q_8h6EagJSw1ppRjpbqsxsZTIKd7A-cumNCdRy457mYkpn0ZJ-JP9gatUju7tHjp5g5zPZu9y4m8ylcsdIyGSDidQogFnek0Zl-7wRufG1doISdZm9maDiOxzrQ"/>
+<div class="flex-grow">
+<div class="flex items-center gap-2">
+<h3 class="font-title-sm text-title-sm text-text-primary">Sarah Jenkins</h3>
+<span class="bg-secondary-container text-on-secondary-container font-label-caps text-label-caps px-2 py-0.5 rounded-full">Active</span>
+</div>
+<p class="font-body-md text-body-md text-text-secondary">sarah.j@university.edu</p>
+<div class="mt-1 flex gap-2">
+<span class="text-[10px] uppercase font-semibold text-primary bg-primary-fixed px-1.5 py-0.5 rounded">Educator</span>
+</div>
+</div>
+<button class="text-outline hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<!-- User Card 2 -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-md flex items-center gap-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)] hover:shadow-md transition-shadow relative overflow-hidden group">
+<img alt="Avatar" class="w-12 h-12 rounded-full object-cover border border-surface-variant" data-alt="A crisp, professional portrait of a man in his thirties with neat, short dark hair, wearing a casual but smart button-down shirt. The image exudes a sense of clarity and approachability, aligning perfectly with a modern academic empowerment theme. The lighting is balanced and high-key against a subtle, clean off-white background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeQOAJ482usxp_5ZOVWRLNZvP6blJfpn5fj7Z0Do_HCZAYI9ji0UDwB58OorUP_DpB0Iw2obAOEzJZQqUMDVy4R3YUYj5rSePKnHWe89_E_PhRGZ0U66gETZv_VmgXS1KL8xcaDPOXxqvzdqesQtYS2wnuH3eJRkoxT8dBx9tJcZPYWE9DXqFkUw6UdxsKTClX1gwkFcJhllIXFIaPJbwvBBSgeWPpQpTS_lOEFKf9DzRO_t6FOAo9Tzf5Mh2-77ZCQuQdDaG0mA"/>
+<div class="flex-grow">
+<div class="flex items-center gap-2">
+<h3 class="font-title-sm text-title-sm text-text-primary">David Chen</h3>
+<span class="bg-error-container text-on-error-container font-label-caps text-label-caps px-2 py-0.5 rounded-full">Suspended</span>
+</div>
+<p class="font-body-md text-body-md text-text-secondary">d.chen@student.exam.org</p>
+<div class="mt-1 flex gap-2">
+<span class="text-[10px] uppercase font-semibold text-outline-variant bg-surface-container px-1.5 py-0.5 rounded text-on-surface-variant">Student</span>
+</div>
+</div>
+<button class="text-outline hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<!-- User Card 3 -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-md flex items-center gap-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)] hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="w-12 h-12 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed font-title-sm text-title-sm border border-tertiary-fixed-dim">
+                    EL
+                </div>
+<div class="flex-grow">
+<div class="flex items-center gap-2">
+<h3 class="font-title-sm text-title-sm text-text-primary">Elena Rodriguez</h3>
+<span class="bg-surface-variant text-on-surface-variant font-label-caps text-label-caps px-2 py-0.5 rounded-full">Pending</span>
+</div>
+<p class="font-body-md text-body-md text-text-secondary">elena.rodriguez@admin.org</p>
+<div class="mt-1 flex gap-2">
+<span class="text-[10px] uppercase font-semibold text-tertiary bg-tertiary-fixed px-1.5 py-0.5 rounded">Admin</span>
+</div>
+</div>
+<button class="text-outline hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<!-- User Card 4 -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-md flex items-center gap-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)] hover:shadow-md transition-shadow relative overflow-hidden group">
+<img alt="Avatar" class="w-12 h-12 rounded-full object-cover border border-surface-variant" data-alt="A modern profile shot of a young man with glasses and a light beard, looking directly at the camera with a confident expression. The style is bright and clean, emphasizing reliability and a high signal-to-noise ratio suitable for an educational interface. The color palette is composed of natural skin tones and a soft blue shirt against a stark white backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHiFr480MyrN1fUC5VHFJYAJ3XcqNbtCRiKNeB9OHq6WLeOvk_y1BvEr9TUK3be33BRj-REw3YmSpz4muVUPQW-Ztm6e-YLk5FnXo4S7xJcjfFuwjfn03p_UtVOlCNLExLSXXTaBK_PWgQYDfLodah9dADGe7bQyPbNJ7osRvSM47m5lfSF3b1PRz8mcvCsBlfQc0iHgF-d0_IzN_MqhpDL9xIPmGcF92JqMR0fsnCKBus6knsAcFUPQnN6GHf46IdgKgMwEmyIQ"/>
+<div class="flex-grow">
+<div class="flex items-center gap-2">
+<h3 class="font-title-sm text-title-sm text-text-primary">Michael Scott</h3>
+<span class="bg-secondary-container text-on-secondary-container font-label-caps text-label-caps px-2 py-0.5 rounded-full">Active</span>
+</div>
+<p class="font-body-md text-body-md text-text-secondary">m.scott@student.exam.org</p>
+<div class="mt-1 flex gap-2">
+<span class="text-[10px] uppercase font-semibold text-outline-variant bg-surface-container px-1.5 py-0.5 rounded text-on-surface-variant">Student</span>
+</div>
+</div>
+<button class="text-outline hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Floating Action Button -->
+<button class="fixed bottom-24 right-margin-edge md:right-8 bg-primary text-on-primary h-14 px-6 rounded-full flex items-center gap-2 shadow-[0_8px_16px_-4px_rgba(0,74,198,0.3)] hover:bg-surface-tint hover:scale-105 transition-all z-40">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person_add</span>
+<span class="font-title-sm text-title-sm">Invite New Admin</span>
+</button>
+<!-- BottomNavBar -->
+<nav class="bg-surface-container shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.04)] fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-base py-stack-sm bg-surface-container/80 backdrop-blur-md docked full-width bottom-0 rounded-t-xl md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors w-[64px] rounded-lg py-1" href="#">
+<span class="material-symbols-outlined mb-1">home</span>
+<span class="font-label-caps text-label-caps">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors w-[64px] rounded-lg py-1" href="#">
+<span class="material-symbols-outlined mb-1">import_contacts</span>
+<span class="font-label-caps text-label-caps">Catalog</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors w-[64px] rounded-lg py-1" href="#">
+<span class="material-symbols-outlined mb-1">play_circle</span>
+<span class="font-label-caps text-label-caps">Study</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors w-[64px] rounded-lg py-1" href="#">
+<span class="material-symbols-outlined mb-1">quiz</span>
+<span class="font-label-caps text-label-caps">Results</span>
+</a>
+<!-- Active State for Admin/User Management context mapping -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 scale-95 transition-transform duration-150 w-[80px]" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-label-caps text-label-caps">Profile</span>
+</a>
+</nav>
+</body></html>

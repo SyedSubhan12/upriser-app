@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Teacher Approval</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary-fixed": "#85f8c4",
+                      "surface-container": "#ededf9",
+                      "accent-warning": "#D97706",
+                      "surface": "#faf8ff",
+                      "tertiary-fixed-dim": "#d2bbff",
+                      "inverse-surface": "#2e3039",
+                      "on-tertiary-container": "#f7edff",
+                      "surface-container-lowest": "#ffffff",
+                      "on-secondary-fixed": "#002114",
+                      "accent-error": "#DC2626",
+                      "tertiary-container": "#8343f4",
+                      "primary-fixed": "#dbe1ff",
+                      "on-secondary-container": "#00714e",
+                      "inverse-primary": "#b4c5ff",
+                      "primary-fixed-dim": "#b4c5ff",
+                      "on-surface": "#191b23",
+                      "surface-dim": "#d9d9e5",
+                      "secondary-container": "#82f5c1",
+                      "outline": "#737686",
+                      "surface-container-low": "#f3f3fe",
+                      "on-tertiary-fixed-variant": "#5a00c6",
+                      "on-secondary-fixed-variant": "#005137",
+                      "on-secondary": "#ffffff",
+                      "on-primary-fixed": "#00174b",
+                      "on-error-container": "#93000a",
+                      "inverse-on-surface": "#f0f0fb",
+                      "on-background": "#191b23",
+                      "on-tertiary": "#ffffff",
+                      "border-subtle": "#E2E8F0",
+                      "accent-success": "#10B981",
+                      "on-primary-fixed-variant": "#003ea8",
+                      "error": "#ba1a1a",
+                      "surface-bright": "#faf8ff",
+                      "tertiary": "#6a1edb",
+                      "outline-variant": "#c3c6d7",
+                      "text-secondary": "#475569",
+                      "on-surface-variant": "#434655",
+                      "on-primary-container": "#eeefff",
+                      "surface-container-high": "#e7e7f3",
+                      "surface-card": "#FFFFFF",
+                      "on-primary": "#ffffff",
+                      "on-error": "#ffffff",
+                      "surface-tint": "#0053db",
+                      "tertiary-fixed": "#eaddff",
+                      "primary": "#004ac6",
+                      "text-primary": "#0F172A",
+                      "surface-variant": "#e1e2ed",
+                      "background": "#faf8ff",
+                      "primary-container": "#2563eb",
+                      "on-tertiary-fixed": "#25005a",
+                      "surface-background": "#F8FAFC",
+                      "secondary": "#006c4a",
+                      "surface-container-highest": "#e1e2ed",
+                      "error-container": "#ffdad6",
+                      "secondary-fixed-dim": "#68dba9"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-edge": "16px",
+                      "gutter": "12px",
+                      "base": "4px",
+                      "stack-lg": "24px",
+                      "touch-target-min": "44px",
+                      "stack-sm": "8px",
+                      "stack-md": "16px"
+              },
+              "fontFamily": {
+                      "title-sm": [
+                              "Lexend"
+                      ],
+                      "display-lg": [
+                              "Lexend"
+                      ],
+                      "headline-md": [
+                              "Lexend"
+                      ],
+                      "label-caps": [
+                              "Source Sans 3"
+                      ],
+                      "body-lg": [
+                              "Source Sans 3"
+                      ],
+                      "body-md": [
+                              "Source Sans 3"
+                      ]
+              },
+              "fontSize": {
+                      "title-sm": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body {
+            background-color: #faf8ff;
+        }
+      </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface dark:bg-inverse-surface shadow-sm">
+<div class="flex items-center gap-4">
+<button aria-label="Menu" class="flex items-center justify-center w-10 h-10 rounded-full text-primary dark:text-primary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">ExamsValley</h1>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="Notifications" class="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-[calc(var(--spacing-touch-target-min)+var(--spacing-stack-md))] pb-[calc(var(--spacing-touch-target-min)+var(--spacing-stack-lg)*2)] px-margin-edge md:px-stack-lg max-w-7xl mx-auto w-full">
+<div class="mb-stack-md flex items-center justify-between">
+<h2 class="font-title-sm text-title-sm text-text-primary">Pending Approvals</h2>
+<div class="flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-full border border-border-subtle">
+<span class="material-symbols-outlined text-text-secondary text-[18px]">filter_list</span>
+<span class="font-label-caps text-label-caps text-text-secondary">Filter</span>
+</div>
+</div>
+<!-- Applicant Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+<!-- Applicant Card 1 -->
+<article class="bg-surface-card rounded-xl border border-border-subtle shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col hover:shadow-md transition-shadow">
+<div class="p-stack-md flex-grow">
+<div class="flex justify-between items-start mb-stack-sm">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-title-sm text-title-sm overflow-hidden border-2 border-surface-card">
+<img alt="Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a female educator looking directly at the camera with a warm, confident smile. She has dark hair tied back and is wearing a neat white blouse. The lighting is soft and natural, suggesting a bright office environment. The overall mood is approachable and academic, fitting a corporate educational platform in light mode." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTB8zqCDkRiYOuFCaaUSSFZYsalAiwvF8YFyVTZHXg4hzWcu1_5sdZdp_9VKp7DeSpBVrZOofB14OvTdMUA9o8LthMQ9CPNVWpRr1lNjQU9wet2Lkq1UVoAJWP5Uz7l6SYCpEOwlA1lsQOr7OQQu4cqtlcfbcbUjESEWlCRVGnYobiZt6E0-8eCRYUNEXqUFGTdBA0Ioi1uUdWwLkkeX0yydTP6LBWgfXQZQxkFOGJ0eYYOyaNmgE7_9cd2RnACI1u_EfeABGcyA"/>
+</div>
+<div>
+<h3 class="font-title-sm text-title-sm text-text-primary">Sarah Jenkins</h3>
+<p class="font-body-md text-body-md text-text-secondary">Mathematics &amp; Physics</p>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-label-caps border border-border-subtle">
+                            Pending
+                        </span>
+</div>
+<div class="space-y-2 mb-stack-md">
+<div class="flex items-center gap-2 text-text-secondary">
+<span class="material-symbols-outlined text-[16px]">school</span>
+<span class="font-body-md text-body-md">MSc Applied Mathematics, MIT</span>
+</div>
+<div class="flex items-center gap-2 text-text-secondary">
+<span class="material-symbols-outlined text-[16px]">work_history</span>
+<span class="font-body-md text-body-md">5 Years Exp. (High School)</span>
+</div>
+<div class="flex items-center gap-2 text-text-secondary">
+<span class="material-symbols-outlined text-[16px]">description</span>
+<span class="font-body-md text-body-md">3 Documents Uploaded</span>
+</div>
+</div>
+</div>
+<div class="p-stack-md border-t border-border-subtle bg-surface-background flex gap-2">
+<button class="flex-1 bg-primary text-on-primary font-label-caps text-label-caps py-2.5 rounded-lg flex items-center justify-center gap-2 hover:bg-primary-container transition-colors min-h-[48px]">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+                        Review
+                    </button>
+</div>
+</article>
+<!-- Applicant Card 2 (Expanded State Example) -->
+<article class="bg-surface-card rounded-xl border-2 border-primary-fixed shadow-md overflow-hidden flex flex-col relative z-10">
+<div class="absolute top-0 left-0 w-full h-1 bg-primary"></div>
+<div class="p-stack-md flex-grow">
+<div class="flex justify-between items-start mb-stack-sm">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-title-sm text-title-sm overflow-hidden border-2 border-surface-card">
+<img alt="Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a male teacher wearing a casual blue button-down shirt. He has short hair and a neat beard, looking thoughtfully off-camera. The background is a slightly blurred modern classroom or library setting with bright, diffused daylight. The aesthetic is clean, modern, and serious yet welcoming, suitable for a light-mode educational app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHKlosD4WsnxDC6vIal_n9gMlHvzGgs2R44Jac6KtCRCvFGOTB-Cmv57ugZYcQk3zcViwcDTZdOcCk6uvZewAw9BgMoJoYmVfW4k-u-Vm1RKo7MLDuf0IQMWy-v1CdPUqvXAKCHV4hjBIf-hcs82f2b_N0COvP2xH6uzxbsjRAM-2b1Azh7HAOuVrIoAJCe_HwkY6kbAV-CCYD2uUOItcD3MMuLlhqLmYbUDSZiJdDi1cIczG-aIeWv5lei0l-P7cOXXGRoshPkg"/>
+</div>
+<div>
+<h3 class="font-title-sm text-title-sm text-text-primary">David Chen</h3>
+<p class="font-body-md text-body-md text-text-secondary">Computer Science</p>
+</div>
+</div>
+<button class="w-8 h-8 flex items-center justify-center text-text-secondary hover:bg-surface-container rounded-full">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="space-y-4 mb-stack-md">
+<!-- Details Section -->
+<div class="bg-surface-container-low p-3 rounded-lg border border-border-subtle">
+<h4 class="font-label-caps text-label-caps text-text-secondary mb-2 uppercase">Credentials</h4>
+<ul class="space-y-2">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-text-primary">BSc Computer Science, Stanford</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-text-primary">AWS Certified Educator</span>
+</li>
+</ul>
+</div>
+<!-- Documents Section -->
+<div>
+<h4 class="font-label-caps text-label-caps text-text-secondary mb-2 uppercase">Documents (2)</h4>
+<div class="space-y-2">
+<div class="flex items-center justify-between p-2 border border-border-subtle rounded-md bg-surface-background">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-accent-warning text-[20px]">picture_as_pdf</span>
+<span class="font-body-md text-body-md text-text-primary truncate max-w-[150px]">Resume_DChen_2023.pdf</span>
+</div>
+<button class="text-primary hover:text-primary-container text-label-caps font-label-caps">View</button>
+</div>
+<div class="flex items-center justify-between p-2 border border-border-subtle rounded-md bg-surface-background">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-accent-warning text-[20px]">picture_as_pdf</span>
+<span class="font-body-md text-body-md text-text-primary truncate max-w-[150px]">Teaching_Cert_CA.pdf</span>
+</div>
+<button class="text-primary hover:text-primary-container text-label-caps font-label-caps">View</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="p-stack-md border-t border-border-subtle bg-surface-background flex flex-col gap-2">
+<div class="flex gap-2">
+<button class="flex-1 bg-accent-success text-white font-label-caps text-label-caps py-2.5 rounded-lg flex items-center justify-center gap-2 hover:bg-emerald-600 transition-colors min-h-[48px]">
+<span class="material-symbols-outlined text-[18px]">check</span>
+                            Approve
+                        </button>
+<button class="flex-1 bg-surface-card text-accent-error border border-accent-error font-label-caps text-label-caps py-2.5 rounded-lg flex items-center justify-center gap-2 hover:bg-error-container transition-colors min-h-[48px]">
+<span class="material-symbols-outlined text-[18px]">close</span>
+                            Reject
+                        </button>
+</div>
+<button class="w-full bg-surface text-text-secondary border border-border-subtle font-label-caps text-label-caps py-2.5 rounded-lg flex items-center justify-center gap-2 hover:bg-surface-container transition-colors min-h-[48px]">
+<span class="material-symbols-outlined text-[18px]">info</span>
+                        Request More Info
+                    </button>
+</div>
+</article>
+<!-- Applicant Card 3 -->
+<article class="bg-surface-card rounded-xl border border-border-subtle shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col hover:shadow-md transition-shadow">
+<div class="p-stack-md flex-grow">
+<div class="flex justify-between items-start mb-stack-sm">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center font-title-sm text-title-sm overflow-hidden border-2 border-surface-card">
+                                EM
+                            </div>
+<div>
+<h3 class="font-title-sm text-title-sm text-text-primary">Elena Martinez</h3>
+<p class="font-body-md text-body-md text-text-secondary">Spanish Literature</p>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-accent-warning/10 text-accent-warning font-label-caps text-label-caps border border-accent-warning/20">
+                            Action Rqd
+                        </span>
+</div>
+<div class="space-y-2 mb-stack-md">
+<div class="flex items-center gap-2 text-text-secondary">
+<span class="material-symbols-outlined text-[16px]">school</span>
+<span class="font-body-md text-body-md">BA Education, Univ. of Madrid</span>
+</div>
+<div class="flex items-center gap-2 text-text-secondary">
+<span class="material-symbols-outlined text-[16px]">work_history</span>
+<span class="font-body-md text-body-md">8 Years Exp.</span>
+</div>
+<div class="flex items-center gap-2 text-text-secondary">
+<span class="material-symbols-outlined text-[16px]">description</span>
+<span class="font-body-md text-body-md">1 Document Pending</span>
+</div>
+</div>
+</div>
+<div class="p-stack-md border-t border-border-subtle bg-surface-background flex gap-2">
+<button class="flex-1 bg-primary text-on-primary font-label-caps text-label-caps py-2.5 rounded-lg flex items-center justify-center gap-2 hover:bg-primary-container transition-colors min-h-[48px]">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+                        Review
+                    </button>
+</div>
+</article>
+</div>
+</main>
+<!-- BottomNavBar (Hidden on md+, visible on mobile) -->
+<!-- Suppressed based on rule: "Automatic Suppression: You MUST exclude the navigation shell if the page intent is: ... Task-Focused: Any sub-page featuring a "Close" or "Back" action that implies a temporary departure from the main navigation flow." 
+    Admin approval review is a specific administrative task, not a primary student navigation destination like Home, Catalog, Study, Results, Profile. -->
+</body></html>

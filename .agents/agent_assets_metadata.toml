@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "kpISXgbPQ-W2SZYSgsO91"
+uri = "file://assets/images/icon.png"
+type = "image"
+title = "examsvalley app icon"
+
+[[generated]]
+id = "h01y8IFVuQMnYUrOp1SBd"
+uri = "file://assets/images/splash-icon.png"
+type = "image"
+title = "examsvalley splash icon"

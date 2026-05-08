@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>ExamsValley - Catalog</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-low": "#f3f3fe",
+                      "on-error-container": "#93000a",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-card": "#FFFFFF",
+                      "surface": "#faf8ff",
+                      "surface-container-highest": "#e1e2ed",
+                      "surface-container": "#ededf9",
+                      "tertiary-container": "#8343f4",
+                      "surface-dim": "#d9d9e5",
+                      "tertiary": "#6a1edb",
+                      "secondary": "#006c4a",
+                      "on-tertiary-fixed-variant": "#5a00c6",
+                      "on-primary": "#ffffff",
+                      "outline": "#737686",
+                      "background": "#faf8ff",
+                      "primary-fixed": "#dbe1ff",
+                      "on-secondary-fixed": "#002114",
+                      "text-secondary": "#475569",
+                      "tertiary-fixed": "#eaddff",
+                      "primary-container": "#2563eb",
+                      "on-primary-fixed": "#00174b",
+                      "on-background": "#191b23",
+                      "border-subtle": "#E2E8F0",
+                      "on-surface": "#191b23",
+                      "on-error": "#ffffff",
+                      "primary-fixed-dim": "#b4c5ff",
+                      "surface-tint": "#0053db",
+                      "surface-bright": "#faf8ff",
+                      "on-primary-fixed-variant": "#003ea8",
+                      "secondary-container": "#82f5c1",
+                      "inverse-primary": "#b4c5ff",
+                      "surface-variant": "#e1e2ed",
+                      "on-surface-variant": "#434655",
+                      "outline-variant": "#c3c6d7",
+                      "secondary-fixed": "#85f8c4",
+                      "tertiary-fixed-dim": "#d2bbff",
+                      "on-tertiary-container": "#f7edff",
+                      "text-primary": "#0F172A",
+                      "on-secondary-container": "#00714e",
+                      "on-secondary-fixed-variant": "#005137",
+                      "on-tertiary-fixed": "#25005a",
+                      "accent-error": "#DC2626",
+                      "surface-background": "#F8FAFC",
+                      "on-primary-container": "#eeefff",
+                      "accent-warning": "#D97706",
+                      "accent-success": "#10B981",
+                      "error-container": "#ffdad6",
+                      "inverse-on-surface": "#f0f0fb",
+                      "on-secondary": "#ffffff",
+                      "surface-container-high": "#e7e7f3",
+                      "primary": "#004ac6",
+                      "secondary-fixed-dim": "#68dba9",
+                      "on-tertiary": "#ffffff",
+                      "inverse-surface": "#2e3039",
+                      "error": "#ba1a1a"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-sm": "8px",
+                      "touch-target-min": "44px",
+                      "stack-md": "16px",
+                      "margin-edge": "16px",
+                      "base": "4px",
+                      "gutter": "12px",
+                      "stack-lg": "24px"
+              },
+              "fontFamily": {
+                      "headline-md": [
+                              "Lexend"
+                      ],
+                      "display-lg": [
+                              "Lexend"
+                      ],
+                      "title-sm": [
+                              "Lexend"
+                      ],
+                      "body-lg": [
+                              "Source Sans 3"
+                      ],
+                      "body-md": [
+                              "Source Sans 3"
+                      ],
+                      "label-caps": [
+                              "Source Sans 3"
+                      ]
+              },
+              "fontSize": {
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "title-sm": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-background antialiased min-h-screen pb-[100px] pt-[76px] md:pt-[76px] md:pb-0">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-[76px] bg-surface dark:bg-inverse-surface shadow-sm md:hidden">
+<button aria-label="Menu" class="w-touch-target-min h-touch-target-min flex items-center justify-center text-primary dark:text-primary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">ExamsValley</h1>
+<button aria-label="Notifications" class="w-touch-target-min h-touch-target-min flex items-center justify-center text-primary dark:text-primary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<!-- Web Navigation (Hidden on Mobile) -->
+<header class="hidden md:flex fixed top-0 left-0 w-full z-50 justify-between items-center px-margin-edge h-[76px] bg-surface shadow-sm">
+<div class="flex items-center gap-stack-md">
+<h1 class="font-headline-md text-headline-md font-bold text-primary">ExamsValley</h1>
+<nav class="ml-stack-lg flex gap-stack-md">
+<a class="font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-high px-stack-sm py-base rounded-md transition-colors" href="#">Home</a>
+<a class="font-body-md text-body-md text-primary font-semibold border-b-2 border-primary px-stack-sm py-base" href="#">Catalog</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-high px-stack-sm py-base rounded-md transition-colors" href="#">Study</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-high px-stack-sm py-base rounded-md transition-colors" href="#">Results</a>
+</nav>
+</div>
+<div class="flex items-center gap-stack-sm">
+<button aria-label="Notifications" class="w-touch-target-min h-touch-target-min flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-full">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="flex items-center gap-stack-sm bg-surface-container hover:bg-surface-container-high transition-colors px-stack-md py-stack-sm rounded-full">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-caps text-label-caps">Profile</span>
+</button>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-margin-edge pt-stack-lg">
+<!-- Search Section -->
+<section class="mb-stack-lg">
+<div class="relative w-full max-w-2xl mx-auto md:mx-0">
+<div class="absolute inset-y-0 left-0 pl-stack-md flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-outline">search</span>
+</div>
+<input class="block w-full pl-[48px] pr-stack-md py-stack-md border border-subtle rounded-xl bg-surface-card font-body-lg text-body-lg text-on-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all shadow-sm" placeholder="Search courses, exams, or topics..." type="text"/>
+</div>
+</section>
+<!-- Filter Chips -->
+<section class="mb-stack-lg overflow-x-auto hide-scrollbar">
+<div class="flex gap-stack-sm min-w-max pb-base">
+<button class="px-stack-md py-stack-sm rounded-full bg-primary-container text-on-primary-container font-label-caps text-label-caps shadow-sm">All Courses</button>
+<button class="px-stack-md py-stack-sm rounded-full bg-surface-card border border-subtle text-text-secondary hover:bg-surface-container-low transition-colors font-label-caps text-label-caps shadow-sm">Popular</button>
+<button class="px-stack-md py-stack-sm rounded-full bg-surface-card border border-subtle text-text-secondary hover:bg-surface-container-low transition-colors font-label-caps text-label-caps shadow-sm">New Arrivals</button>
+<button class="px-stack-md py-stack-sm rounded-full bg-surface-card border border-subtle text-text-secondary hover:bg-surface-container-low transition-colors font-label-caps text-label-caps shadow-sm">Free</button>
+<button class="px-stack-md py-stack-sm rounded-full bg-surface-card border border-subtle text-text-secondary hover:bg-surface-container-low transition-colors font-label-caps text-label-caps shadow-sm">Certification</button>
+</div>
+</section>
+<!-- Catalog Grid -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-stack-md md:gap-stack-lg">
+<!-- Course Card 1 -->
+<article class="bg-surface-card rounded-xl border border-subtle shadow-sm overflow-hidden hover:shadow-md transition-shadow flex flex-col h-full">
+<div class="relative h-48 w-full">
+<img alt="Advanced Mathematics Exam Prep" class="w-full h-full object-cover" data-alt="A clean, brightly lit modern classroom setting with abstract mathematical symbols lightly overlaying the scene. The lighting is soft and professional, emphasizing an academic empowerment aesthetic. Colors are composed of pristine whites, subtle blues, and soft greys, creating a calm and focused environment. The overall mood is structured and reliable, fitting a high-end corporate education platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeiKzO3lVhizOqr4yYiLBUrOkcLk1IpB4pKzr2mf9YFzB-UGx_JYzhfubhGHAbdB2zc_s6JSAxRyeFe9d7ujJcLu4BOrJmSldxHYiP2U1I78A7RiYAUvARUSJQVPTyFWyccoGq6FNpjlOf4ogQTVX1oX5flpTWD88T671dg89jeO6Kp_JgNL7ws5H0FjJXbNzxLXkB7PT5TVFyoWTnoRt8KKGj3R_xpU4NVD1LD_Q8UouMzJL2UXEe-TtPqjRKikeyyL6suhXkTQ"/>
+<div class="absolute top-stack-sm right-stack-sm bg-surface-card/90 backdrop-blur-sm px-stack-sm py-base rounded-md flex items-center gap-base">
+<span class="material-symbols-outlined text-accent-warning text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-caps text-label-caps text-on-surface">4.8</span>
+</div>
+</div>
+<div class="p-stack-md flex flex-col flex-grow">
+<div class="flex items-center gap-stack-sm mb-stack-sm">
+<span class="bg-secondary-container text-on-secondary-container px-2 py-1 rounded-sm font-label-caps text-label-caps text-[10px]">PREMIUM</span>
+<span class="text-text-secondary font-body-md text-body-md text-[12px]">Mathematics</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface mb-base line-clamp-2">Advanced Calculus &amp; Linear Algebra Mastery</h3>
+<p class="font-body-md text-body-md text-text-secondary mb-stack-md">By Dr. Sarah Jenkins</p>
+<div class="mt-auto flex items-center justify-between pt-stack-sm border-t border-subtle">
+<div class="font-title-sm text-title-sm text-primary">$49.99</div>
+<button class="bg-primary text-on-primary hover:bg-on-primary-fixed-variant transition-colors px-stack-md py-stack-sm rounded-lg font-label-caps text-label-caps min-h-[44px] flex items-center justify-center">
+                            Enroll Now
+                        </button>
+</div>
+</div>
+</article>
+<!-- Course Card 2 -->
+<article class="bg-surface-card rounded-xl border border-subtle shadow-sm overflow-hidden hover:shadow-md transition-shadow flex flex-col h-full">
+<div class="relative h-48 w-full">
+<img alt="Computer Science Fundamentals" class="w-full h-full object-cover" data-alt="A sleek, modern desk setup featuring a glowing laptop screen displaying lines of clean code. The scene is illuminated by cool, ambient light, creating a bright and focused modern corporate aesthetic. Subtle geometric shapes in soft blues and whites float in the background. The mood is analytical, clear, and highly professional, designed to reduce anxiety and promote learning." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDp_1bn51KFDOp2KA5zce260KK3ogKAnLMdcEs_wMQ2EvFhfTJ0-3JHdp4bEw8_fSawozXcZpBQbLpS6px9hRI0ajU5S4wMN_HUM8J4RM_iu6wQsIf6KeXFXgheiak70k3U-D2GrZPVvHm67zZw9-3KEoxtlJHuHczGstCi9qywh2gM04fYKO8zruAAhWIYSVUmYLkTds0lu_ZYMM9M72ajLJuZBaB51EiAtv_F2g40M5szcdil0iEkbFx27Q5t5OtdBmYXgI0MDQ"/>
+<div class="absolute top-stack-sm right-stack-sm bg-surface-card/90 backdrop-blur-sm px-stack-sm py-base rounded-md flex items-center gap-base">
+<span class="material-symbols-outlined text-accent-warning text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-caps text-label-caps text-on-surface">4.9</span>
+</div>
+</div>
+<div class="p-stack-md flex flex-col flex-grow">
+<div class="flex items-center gap-stack-sm mb-stack-sm">
+<span class="bg-surface-container-high text-on-surface px-2 py-1 rounded-sm font-label-caps text-label-caps text-[10px]">FREE</span>
+<span class="text-text-secondary font-body-md text-body-md text-[12px]">Computer Science</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface mb-base line-clamp-2">Introduction to Data Structures</h3>
+<p class="font-body-md text-body-md text-text-secondary mb-stack-md">By Prof. Alan Turing</p>
+<div class="mt-auto flex items-center justify-between pt-stack-sm border-t border-subtle">
+<div class="font-title-sm text-title-sm text-accent-success">Free</div>
+<button class="bg-primary text-on-primary hover:bg-on-primary-fixed-variant transition-colors px-stack-md py-stack-sm rounded-lg font-label-caps text-label-caps min-h-[44px] flex items-center justify-center">
+                            Start Learning
+                        </button>
+</div>
+</div>
+</article>
+<!-- Course Card 3 -->
+<article class="bg-surface-card rounded-xl border border-subtle shadow-sm overflow-hidden hover:shadow-md transition-shadow flex flex-col h-full">
+<div class="relative h-48 w-full">
+<img alt="Medical Terminology" class="w-full h-full object-cover" data-alt="A pristine, brightly lit medical study environment featuring abstract representations of human anatomy and medical tools. The color palette is composed of sterile whites, soft greys, and calming blues, adhering to a modern corporate light-mode style. The lighting is even and shadowless, promoting clarity and focus. The overall atmosphere is structured, reliable, and academically empowering." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZ-dbIWv9Pt5SD_JgtT5WvCoSazzHTb0ZM_qb9v7yjDPZdakUpDVhufDjvrEKBkp5fKky8iSqVbT59KDq-P6Qusnjb9xE5CGfNmKb-5vuRfWfoDpnA7VJe2ucZ3AWi-pxsiv2DF_AfNMhfP5WMrPH3lnvRTSLQfSz-L0ohegy65NvWEHTzucFKbNWK77rqLR65yjBgKPews6fSWVxw6VIq-ZGxO8JKbioher7BueEI5yi9toPHQbWjsaBwiFaUR_8nBm0J8BfRfw"/>
+<div class="absolute top-stack-sm right-stack-sm bg-surface-card/90 backdrop-blur-sm px-stack-sm py-base rounded-md flex items-center gap-base">
+<span class="material-symbols-outlined text-accent-warning text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-caps text-label-caps text-on-surface">4.7</span>
+</div>
+</div>
+<div class="p-stack-md flex flex-col flex-grow">
+<div class="flex items-center gap-stack-sm mb-stack-sm">
+<span class="bg-secondary-container text-on-secondary-container px-2 py-1 rounded-sm font-label-caps text-label-caps text-[10px]">NEW</span>
+<span class="text-text-secondary font-body-md text-body-md text-[12px]">Healthcare</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface mb-base line-clamp-2">Comprehensive Medical Terminology 101</h3>
+<p class="font-body-md text-body-md text-text-secondary mb-stack-md">By Dr. Emily Chen</p>
+<div class="mt-auto flex items-center justify-between pt-stack-sm border-t border-subtle">
+<div class="font-title-sm text-title-sm text-primary">$29.99</div>
+<button class="bg-primary text-on-primary hover:bg-on-primary-fixed-variant transition-colors px-stack-md py-stack-sm rounded-lg font-label-caps text-label-caps min-h-[44px] flex items-center justify-center">
+                            Enroll Now
+                        </button>
+</div>
+</div>
+</article>
+<!-- Course Card 4 -->
+<article class="bg-surface-card rounded-xl border border-subtle shadow-sm overflow-hidden hover:shadow-md transition-shadow flex flex-col h-full">
+<div class="relative h-48 w-full">
+<img alt="Business Administration" class="w-full h-full object-cover" data-alt="A clean, minimalist composition of business charts and financial graphs rendered in soft, translucent materials. The scene is brightly lit with a light-mode aesthetic, utilizing a palette of whites, subtle greys, and touches of primary blue. The mood is professional, clear, and highly organized, reflecting a modern corporate educational platform that empowers academic success." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQYqq2cxkPPFkmynFHBbv2XLwKY_oLDvLgoEfRsSoLRUaXDu75cYFJ3sszAR5Z8B0TYXLxh-_vSwMxJVSBvdVw9QzP7iY6bwhCLCeEIyQ-2B1n38YAQTQoVZDgAUbvPpwBWN9-wRqF7dykE55EpulYe3-a7r_bl7bGXUz4IVXJ9bp_wTgndEbKCPwI1zaYzkA0p9FKPemfNM3TrxgbSx8bcO_nD0QBCRTFjKpEBMLO7_74C9uXWFQNX0lDQPdDYVO5-nB6U21RbA"/>
+<div class="absolute top-stack-sm right-stack-sm bg-surface-card/90 backdrop-blur-sm px-stack-sm py-base rounded-md flex items-center gap-base">
+<span class="material-symbols-outlined text-accent-warning text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-caps text-label-caps text-on-surface">4.6</span>
+</div>
+</div>
+<div class="p-stack-md flex flex-col flex-grow">
+<div class="flex items-center gap-stack-sm mb-stack-sm">
+<span class="text-text-secondary font-body-md text-body-md text-[12px]">Business</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface mb-base line-clamp-2">Corporate Finance &amp; Valuation</h3>
+<p class="font-body-md text-body-md text-text-secondary mb-stack-md">By Mark Stevenson, MBA</p>
+<div class="mt-auto flex items-center justify-between pt-stack-sm border-t border-subtle">
+<div class="font-title-sm text-title-sm text-primary">$79.00</div>
+<button class="bg-primary text-on-primary hover:bg-on-primary-fixed-variant transition-colors px-stack-md py-stack-sm rounded-lg font-label-caps text-label-caps min-h-[44px] flex items-center justify-center">
+                            Enroll Now
+                        </button>
+</div>
+</div>
+</article>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-base py-stack-sm bg-surface-container/80 backdrop-blur-md rounded-t-xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.04)] md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-lg px-2 py-1 min-w-[64px] min-h-[44px]" href="#">
+<span class="material-symbols-outlined mb-1">home</span>
+<span class="font-label-caps text-[10px]">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-full px-4 py-1 hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors scale-95 duration-150 min-w-[64px] min-h-[44px]" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">import_contacts</span>
+<span class="font-label-caps text-[10px]">Catalog</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-lg px-2 py-1 min-w-[64px] min-h-[44px]" href="#">
+<span class="material-symbols-outlined mb-1">play_circle</span>
+<span class="font-label-caps text-[10px]">Study</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-lg px-2 py-1 min-w-[64px] min-h-[44px]" href="#">
+<span class="material-symbols-outlined mb-1">quiz</span>
+<span class="font-label-caps text-[10px]">Results</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-lg px-2 py-1 min-w-[64px] min-h-[44px]" href="#">
+<span class="material-symbols-outlined mb-1">person</span>
+<span class="font-label-caps text-[10px]">Profile</span>
+</a>
+</nav>
+</body></html>

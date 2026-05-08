@@ -1,0 +1,112 @@
+# Product Requirements Document (PRD)
+## Upriser
+
+**Document Version:** 1.0  
+**Last Updated:** 2026-05-08  
+**Author:** SyedSubhan12
+
+---
+
+## Executive Summary
+
+Upriser is a TypeScript-based application designed to empower users with innovative solutions. This PRD outlines the product vision, objectives, key features, and technical requirements for the Upriser platform.
+
+---
+
+## 1. Product Overview
+
+### 1.1 Vision Statement
+Upriser aims to deliver a modern, performant web application built with TypeScript that provides a seamless user experience.
+
+### 1.2 Product Description
+Upriser is a full-stack TypeScript application that combines a robust backend with an interactive frontend interface. The application leverages modern web technologies to deliver value to its users.
+
+### 1.3 Problem Statement
+[Define the specific problem(s) Upriser solves for its target users]
+
+---
+
+## 2. Target Users & Personas
+
+### 2.1 Primary Audience
+- **User Type:** [Define primary user segment]
+- **Demographics:** [Age, location, technical proficiency]
+- **Use Case:** [Primary use case]
+
+### 2.2 Secondary Audience
+- [Additional user segments]
+
+---
+
+## 3. Goals & Objectives
+
+### 3.1 Business Goals
+- [ ] Achieve [X]% user adoption within [timeframe]
+- [ ] Generate [revenue/impact metric]
+- [ ] Establish market presence in [market segment]
+
+### 3.2 User Goals
+- [ ] Enable users to [primary user goal]
+- [ ] Provide [key benefit]
+- [ ] Reduce [pain point] by [X]%
+
+### 3.3 Technical Objectives
+- [ ] Build scalable TypeScript architecture
+- [ ] Achieve [performance metric]
+- [ ] Ensure [reliability/uptime target]
+
+---
+
+## 4. Core Features
+
+### 4.1 MVP (Minimum Viable Product) Features
+1. **Feature 1: [Feature Name]**
+   - Description: [What it does]
+   - Priority: Must Have
+   - Acceptance Criteria:
+     - [ ] Criterion 1
+     - [ ] Criterion 2
+
+2. **Feature 2: [Feature Name]**
+   - Description: [What it does]
+   - Priority: Must Have
+   - Acceptance Criteria:
+     - [ ] Criterion 1
+     - [ ] Criterion 2
+
+3. **Feature 3: [Feature Name]**
+   - Description: [What it does]
+   - Priority: Must Have
+   - Acceptance Criteria:
+     - [ ] Criterion 1
+     - [ ] Criterion 2
+
+### 4.2 Phase 2 Features (Nice to Have)
+1. **Feature 4: [Feature Name]**
+   - Description: [What it does]
+   - Priority: Should Have
+   - Estimated Effort: [T-shirt size: S/M/L/XL]
+
+2. **Feature 5: [Feature Name]**
+   - Description: [What it does]
+   - Priority: Should Have
+   - Estimated Effort: [T-shirt size: S/M/L/XL]
+
+---
+
+## 5. Technical Architecture
+
+### 5.1 Technology Stack
+- **Frontend:** TypeScript, [Framework: React/Vue/Svelte, etc.]
+- **Backend:** TypeScript, [Node.js, Express, NestJS, etc.]
+- **Database:** [PostgreSQL/MongoDB/etc.]
+- **Styling:** CSS, [CSS Framework/Preprocessor]
+- **Other:** [Testing framework, build tools, etc.]
+
+### 5.2 Language Composition
+- **TypeScript:** 96.7%
+- **JavaScript:** 2.0%
+- **CSS:** 1.2%
+- **HTML:** 0.1%
+
+### 5.3 Architecture Diagram

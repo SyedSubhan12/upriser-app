@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamsValley - Create Account</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#f3f3fe",
+                    "on-error-container": "#93000a",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-card": "#FFFFFF",
+                    "surface": "#faf8ff",
+                    "surface-container-highest": "#e1e2ed",
+                    "surface-container": "#ededf9",
+                    "tertiary-container": "#8343f4",
+                    "surface-dim": "#d9d9e5",
+                    "tertiary": "#6a1edb",
+                    "secondary": "#006c4a",
+                    "on-tertiary-fixed-variant": "#5a00c6",
+                    "on-primary": "#ffffff",
+                    "outline": "#737686",
+                    "background": "#faf8ff",
+                    "primary-fixed": "#dbe1ff",
+                    "on-secondary-fixed": "#002114",
+                    "text-secondary": "#475569",
+                    "tertiary-fixed": "#eaddff",
+                    "primary-container": "#2563eb",
+                    "on-primary-fixed": "#00174b",
+                    "on-background": "#191b23",
+                    "border-subtle": "#E2E8F0",
+                    "on-surface": "#191b23",
+                    "on-error": "#ffffff",
+                    "primary-fixed-dim": "#b4c5ff",
+                    "surface-tint": "#0053db",
+                    "surface-bright": "#faf8ff",
+                    "on-primary-fixed-variant": "#003ea8",
+                    "secondary-container": "#82f5c1",
+                    "inverse-primary": "#b4c5ff",
+                    "surface-variant": "#e1e2ed",
+                    "on-surface-variant": "#434655",
+                    "outline-variant": "#c3c6d7",
+                    "secondary-fixed": "#85f8c4",
+                    "tertiary-fixed-dim": "#d2bbff",
+                    "on-tertiary-container": "#f7edff",
+                    "text-primary": "#0F172A",
+                    "on-secondary-container": "#00714e",
+                    "on-secondary-fixed-variant": "#005137",
+                    "on-tertiary-fixed": "#25005a",
+                    "accent-error": "#DC2626",
+                    "surface-background": "#F8FAFC",
+                    "on-primary-container": "#eeefff",
+                    "accent-warning": "#D97706",
+                    "accent-success": "#10B981",
+                    "error-container": "#ffdad6",
+                    "inverse-on-surface": "#f0f0fb",
+                    "on-secondary": "#ffffff",
+                    "surface-container-high": "#e7e7f3",
+                    "primary": "#004ac6",
+                    "secondary-fixed-dim": "#68dba9",
+                    "on-tertiary": "#ffffff",
+                    "inverse-surface": "#2e3039",
+                    "error": "#ba1a1a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-sm": "8px",
+                    "touch-target-min": "44px",
+                    "stack-md": "16px",
+                    "margin-edge": "16px",
+                    "base": "4px",
+                    "gutter": "12px",
+                    "stack-lg": "24px"
+            },
+            "fontFamily": {
+                    "headline-md": [
+                            "Lexend"
+                    ],
+                    "display-lg": [
+                            "Lexend"
+                    ],
+                    "title-sm": [
+                            "Lexend"
+                    ],
+                    "body-lg": [
+                            "Source Sans 3"
+                    ],
+                    "body-md": [
+                            "Source Sans 3"
+                    ],
+                    "label-caps": [
+                            "Source Sans 3"
+                    ]
+            },
+            "fontSize": {
+                    "headline-md": [
+                            "24px",
+                            {
+                                    "lineHeight": "32px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "display-lg": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "title-sm": [
+                            "18px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-lg": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "body-md": [
+                            "14px",
+                            {
+                                    "lineHeight": "20px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "label-caps": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "letterSpacing": "0.05em",
+                                    "fontWeight": "600"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background min-h-screen font-body-md text-on-surface antialiased flex flex-col items-center justify-center p-margin-edge">
+<div class="w-full max-w-md bg-surface-card rounded-xl shadow-sm border border-border-subtle overflow-hidden">
+<!-- Header Section -->
+<div class="px-stack-lg pt-stack-lg pb-stack-md text-center">
+<h1 class="font-headline-md text-headline-md text-text-primary mb-base">ExamsValley</h1>
+<p class="font-body-md text-body-md text-text-secondary">Create an account to begin your journey.</p>
+</div>
+<!-- Form Section -->
+<div class="px-stack-lg pb-stack-lg">
+<form action="#" class="space-y-stack-md" method="POST">
+<!-- Full Name Field -->
+<div>
+<label class="block font-label-caps text-label-caps text-on-surface-variant mb-base" for="fullName">Full Name</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute inset-y-0 left-0 pl-3 flex items-center text-outline pointer-events-none" style="font-variation-settings: 'FILL' 0;">person</span>
+<input class="block w-full pl-10 pr-3 py-3 border border-border-subtle rounded-lg bg-surface-card text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors min-h-[44px]" id="fullName" name="fullName" placeholder="John Doe" required="" type="text"/>
+</div>
+</div>
+<!-- Email Field -->
+<div>
+<label class="block font-label-caps text-label-caps text-on-surface-variant mb-base" for="email">Email Address</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute inset-y-0 left-0 pl-3 flex items-center text-outline pointer-events-none" style="font-variation-settings: 'FILL' 0;">mail</span>
+<input class="block w-full pl-10 pr-3 py-3 border border-border-subtle rounded-lg bg-surface-card text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors min-h-[44px]" id="email" name="email" placeholder="you@example.com" required="" type="email"/>
+</div>
+</div>
+<!-- Phone Number Field -->
+<div>
+<label class="block font-label-caps text-label-caps text-on-surface-variant mb-base" for="phone">Phone Number</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute inset-y-0 left-0 pl-3 flex items-center text-outline pointer-events-none" style="font-variation-settings: 'FILL' 0;">call</span>
+<input class="block w-full pl-10 pr-3 py-3 border border-border-subtle rounded-lg bg-surface-card text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors min-h-[44px]" id="phone" name="phone" placeholder="+1 (555) 000-0000" type="tel"/>
+</div>
+</div>
+<!-- Password Field -->
+<div>
+<label class="block font-label-caps text-label-caps text-on-surface-variant mb-base" for="password">Password</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute inset-y-0 left-0 pl-3 flex items-center text-outline pointer-events-none" style="font-variation-settings: 'FILL' 0;">lock</span>
+<input class="block w-full pl-10 pr-3 py-3 border border-border-subtle rounded-lg bg-surface-card text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors min-h-[44px]" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+</div>
+</div>
+<!-- Terms & Conditions Checkbox -->
+<div class="flex items-start mt-stack-md">
+<div class="flex items-center h-5">
+<input class="w-4 h-4 text-primary bg-surface-card border-border-subtle rounded focus:ring-primary focus:ring-2" id="terms" name="terms" required="" type="checkbox"/>
+</div>
+<div class="ml-3 text-sm">
+<label class="font-body-md text-body-md text-text-secondary" for="terms">I agree to the <a class="text-primary hover:underline font-semibold" href="#">Terms &amp; Conditions</a> and <a class="text-primary hover:underline font-semibold" href="#">Privacy Policy</a>.</label>
+</div>
+</div>
+<!-- Submit Button -->
+<div class="pt-stack-sm">
+<button class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-on-primary bg-primary hover:bg-on-primary-fixed-variant focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary font-title-sm text-title-sm transition-colors min-h-[48px]" type="submit">
+                        Create Account
+                    </button>
+</div>
+<!-- Login Link -->
+<div class="text-center mt-stack-sm">
+<p class="font-body-md text-body-md text-text-secondary">
+                        Already have an account? <a class="text-primary font-semibold hover:underline" href="#">Log in</a>
+</p>
+</div>
+</form>
+</div>
+</div>
+</body></html>

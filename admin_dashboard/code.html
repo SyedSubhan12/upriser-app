@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamsValley - Admin Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Lexend:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#002114",
+                        "tertiary": "#6a1edb",
+                        "surface-background": "#F8FAFC",
+                        "outline": "#737686",
+                        "surface": "#faf8ff",
+                        "surface-bright": "#faf8ff",
+                        "border-subtle": "#E2E8F0",
+                        "tertiary-fixed": "#eaddff",
+                        "inverse-surface": "#2e3039",
+                        "on-background": "#191b23",
+                        "secondary-container": "#82f5c1",
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#e1e2ed",
+                        "secondary-fixed": "#85f8c4",
+                        "on-secondary-container": "#00714e",
+                        "on-primary-container": "#eeefff",
+                        "primary-fixed": "#dbe1ff",
+                        "on-tertiary": "#ffffff",
+                        "on-surface": "#191b23",
+                        "on-surface-variant": "#434655",
+                        "on-tertiary-fixed-variant": "#5a00c6",
+                        "surface-card": "#FFFFFF",
+                        "on-tertiary-fixed": "#25005a",
+                        "on-tertiary-container": "#f7edff",
+                        "accent-warning": "#D97706",
+                        "outline-variant": "#c3c6d7",
+                        "on-error-container": "#93000a",
+                        "inverse-primary": "#b4c5ff",
+                        "accent-success": "#10B981",
+                        "accent-error": "#DC2626",
+                        "background": "#faf8ff",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "tertiary-fixed-dim": "#d2bbff",
+                        "on-primary-fixed": "#00174b",
+                        "text-secondary": "#475569",
+                        "surface-tint": "#0053db",
+                        "surface-container": "#ededf9",
+                        "error": "#ba1a1a",
+                        "secondary": "#006c4a",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "on-secondary-fixed-variant": "#005137",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-variant": "#e1e2ed",
+                        "text-primary": "#0F172A",
+                        "tertiary-container": "#8343f4",
+                        "secondary-fixed-dim": "#68dba9",
+                        "surface-dim": "#d9d9e5",
+                        "on-error": "#ffffff",
+                        "primary-container": "#2563eb",
+                        "on-secondary": "#ffffff",
+                        "surface-container-high": "#e7e7f3",
+                        "surface-container-low": "#f3f3fe",
+                        "inverse-on-surface": "#f0f0fb",
+                        "primary": "#004ac6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-edge": "16px",
+                        "gutter": "12px",
+                        "stack-md": "16px",
+                        "stack-lg": "24px",
+                        "base": "4px",
+                        "touch-target-min": "44px",
+                        "stack-sm": "8px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Source Sans 3"],
+                        "body-md": ["Source Sans 3"],
+                        "label-caps": ["Source Sans 3"],
+                        "title-sm": ["Lexend"],
+                        "headline-md": ["Lexend"],
+                        "display-lg": ["Lexend"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: theme('colors.surface-background'); color: theme('colors.on-background'); }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen pb-[80px] pt-[60px] md:pt-[70px] bg-surface-background">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface dark:bg-inverse-surface flat no shadows">
+<button class="w-touch-target-min h-touch-target-min flex items-center justify-center text-primary dark:text-primary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full opacity-80 scale-95 transition-all duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim text-center flex-1">ExamsValley</h1>
+<button class="w-touch-target-min h-touch-target-min flex items-center justify-center text-primary dark:text-primary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full opacity-80 scale-95 transition-all duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+</header>
+<main class="max-w-7xl mx-auto px-margin-edge py-stack-lg flex flex-col gap-stack-lg">
+<!-- Welcome Section -->
+<div class="flex flex-col gap-stack-sm md:flex-row md:justify-between md:items-end">
+<div>
+<h2 class="font-display-lg text-display-lg text-text-primary">Admin Overview</h2>
+<p class="font-body-lg text-body-lg text-text-secondary">Platform performance and recent activity.</p>
+</div>
+<div class="flex gap-gutter mt-stack-md md:mt-0">
+<button class="h-touch-target-min px-stack-md flex items-center gap-stack-sm rounded-lg border border-border-subtle bg-surface-card hover:bg-surface-container-low transition-colors text-primary font-body-lg font-bold">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">manage_accounts</span>
+                    Manage Users
+                </button>
+<button class="h-touch-target-min px-stack-md flex items-center gap-stack-sm rounded-lg bg-error-container hover:bg-error/10 transition-colors text-error font-body-lg font-bold">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">flag</span>
+                    Review Flagged
+                </button>
+</div>
+</div>
+<!-- KPI Grid (Bento Style) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Total Users Card -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md flex flex-col gap-stack-sm shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="absolute top-0 right-0 p-stack-md opacity-10">
+<span class="material-symbols-outlined text-[80px]" style="font-variation-settings: 'FILL' 1;">group</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-text-primary z-10">Total Users</h3>
+<p class="font-display-lg text-display-lg text-primary z-10">42,501</p>
+<div class="flex justify-between items-center z-10">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-text-secondary uppercase">Students</span>
+<span class="font-body-md text-body-md text-text-primary font-bold">38,102</span>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-label-caps text-label-caps text-text-secondary uppercase">Educators</span>
+<span class="font-body-md text-body-md text-text-primary font-bold">4,399</span>
+</div>
+</div>
+</div>
+<!-- Active Courses Card -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md flex flex-col gap-stack-sm shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="absolute top-0 right-0 p-stack-md opacity-10 text-secondary">
+<span class="material-symbols-outlined text-[80px]" style="font-variation-settings: 'FILL' 1;">import_contacts</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-text-primary z-10">Active Courses</h3>
+<p class="font-display-lg text-display-lg text-secondary z-10">1,204</p>
+<div class="flex items-center gap-base text-accent-success font-body-md text-body-md mt-auto z-10">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">arrow_upward</span>
+<span>12% from last month</span>
+</div>
+</div>
+<!-- Revenue Card -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md flex flex-col gap-stack-sm shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="absolute top-0 right-0 p-stack-md opacity-10 text-tertiary">
+<span class="material-symbols-outlined text-[80px]" style="font-variation-settings: 'FILL' 1;">payments</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-text-primary z-10">Total Revenue</h3>
+<p class="font-display-lg text-display-lg text-tertiary z-10">$128.4K</p>
+<div class="flex items-center gap-base text-accent-success font-body-md text-body-md mt-auto z-10">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">arrow_upward</span>
+<span>8% from last month</span>
+</div>
+</div>
+</div>
+<!-- Main Content Area: Chart & Activity -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-stack-md">
+<!-- Platform Health Chart -->
+<div class="lg:col-span-2 bg-surface-card rounded-xl border border-border-subtle p-stack-md shadow-sm flex flex-col">
+<div class="flex justify-between items-center mb-stack-lg">
+<div>
+<h3 class="font-title-sm text-title-sm text-text-primary">Platform Health (DAU)</h3>
+<p class="font-body-md text-body-md text-text-secondary">Daily Active Users over the last 7 days</p>
+</div>
+<button class="p-base rounded-full hover:bg-surface-container-low transition-colors text-text-secondary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">more_vert</span>
+</button>
+</div>
+<!-- Mock Chart Area (Visual representation using grid/flex) -->
+<div class="flex-1 flex items-end gap-stack-sm min-h-[250px] relative">
+<!-- Y Axis Lines -->
+<div class="absolute inset-0 flex flex-col justify-between border-l border-border-subtle pl-stack-sm text-text-secondary font-label-caps text-label-caps">
+<span>10k</span>
+<span>7.5k</span>
+<span>5k</span>
+<span>2.5k</span>
+<span>0</span>
+</div>
+<!-- Chart Bars/Lines mock -->
+<div class="w-full flex justify-around items-end h-full pl-8 pb-6">
+<div class="w-8 bg-primary/20 rounded-t-sm h-[40%] relative group">
+<div class="absolute inset-0 bg-primary/80 rounded-t-sm w-full h-full transform scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform"></div>
+</div>
+<div class="w-8 bg-primary/20 rounded-t-sm h-[55%] relative group">
+<div class="absolute inset-0 bg-primary/80 rounded-t-sm w-full h-full transform scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform"></div>
+</div>
+<div class="w-8 bg-primary/20 rounded-t-sm h-[80%] relative group">
+<div class="absolute inset-0 bg-primary/80 rounded-t-sm w-full h-full transform scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform"></div>
+</div>
+<div class="w-8 bg-primary/20 rounded-t-sm h-[60%] relative group">
+<div class="absolute inset-0 bg-primary/80 rounded-t-sm w-full h-full transform scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform"></div>
+</div>
+<div class="w-8 bg-primary/20 rounded-t-sm h-[90%] relative group">
+<div class="absolute inset-0 bg-primary/80 rounded-t-sm w-full h-full transform scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform"></div>
+</div>
+<div class="w-8 bg-primary/20 rounded-t-sm h-[75%] relative group">
+<div class="absolute inset-0 bg-primary/80 rounded-t-sm w-full h-full transform scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform"></div>
+</div>
+<div class="w-8 bg-primary/20 rounded-t-sm h-[95%] relative group">
+<div class="absolute inset-0 bg-primary/80 rounded-t-sm w-full h-full transform scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform"></div>
+</div>
+</div>
+<!-- X Axis Labels -->
+<div class="absolute bottom-0 w-full flex justify-around pl-8 font-label-caps text-label-caps text-text-secondary">
+<span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+</div>
+</div>
+</div>
+<!-- Recent Activity Feed -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md shadow-sm flex flex-col h-full">
+<div class="flex justify-between items-center mb-stack-lg">
+<h3 class="font-title-sm text-title-sm text-text-primary">Recent Activity</h3>
+</div>
+<div class="flex flex-col gap-stack-md flex-1 overflow-y-auto">
+<!-- Activity Item 1 -->
+<div class="flex gap-gutter items-start">
+<div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person_add</span>
+</div>
+<div>
+<p class="font-body-md text-body-md text-text-primary"><span class="font-bold">New Educator</span> signup: Dr. Sarah Jenkins</p>
+<span class="font-label-caps text-label-caps text-text-secondary">2 mins ago</span>
+</div>
+</div>
+<!-- Activity Item 2 -->
+<div class="flex gap-gutter items-start">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<div>
+<p class="font-body-md text-body-md text-text-primary"><span class="font-bold">Course Approved:</span> Advanced Calculus 101</p>
+<span class="font-label-caps text-label-caps text-text-secondary">15 mins ago</span>
+</div>
+</div>
+<!-- Activity Item 3 -->
+<div class="flex gap-gutter items-start">
+<div class="w-10 h-10 rounded-full bg-error-container text-on-error-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+<div>
+<p class="font-body-md text-body-md text-text-primary"><span class="font-bold">Content Flagged:</span> Issue in Physics Module 4</p>
+<span class="font-label-caps text-label-caps text-text-secondary">1 hour ago</span>
+</div>
+</div>
+<!-- Activity Item 4 -->
+<div class="flex gap-gutter items-start">
+<div class="w-10 h-10 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">payments</span>
+</div>
+<div>
+<p class="font-body-md text-body-md text-text-primary"><span class="font-bold">Payout Processed:</span> Batch #492</p>
+<span class="font-label-caps text-label-caps text-text-secondary">3 hours ago</span>
+</div>
+</div>
+</div>
+<button class="mt-stack-md font-label-caps text-label-caps text-primary hover:underline text-center w-full">View All Activity</button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-base py-stack-sm bg-surface-container/80 backdrop-blur-md shadow-sm rounded-t-xl md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform" style="font-variation-settings: 'FILL' 0;">home</span>
+<span class="font-label-caps text-label-caps mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform" style="font-variation-settings: 'FILL' 0;">import_contacts</span>
+<span class="font-label-caps text-label-caps mt-1">Catalog</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-full px-4 py-1 scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+<span class="font-label-caps text-label-caps mt-1">Study</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform" style="font-variation-settings: 'FILL' 0;">quiz</span>
+<span class="font-label-caps text-label-caps mt-1">Results</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform" style="font-variation-settings: 'FILL' 0;">person</span>
+<span class="font-label-caps text-label-caps mt-1">Profile</span>
+</a>
+</nav>
+</body></html>

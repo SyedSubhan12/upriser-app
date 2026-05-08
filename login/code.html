@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamsValley - Login</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400..800&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#f3f3fe",
+                        "on-error-container": "#93000a",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-card": "#FFFFFF",
+                        "surface": "#faf8ff",
+                        "surface-container-highest": "#e1e2ed",
+                        "surface-container": "#ededf9",
+                        "tertiary-container": "#8343f4",
+                        "surface-dim": "#d9d9e5",
+                        "tertiary": "#6a1edb",
+                        "secondary": "#006c4a",
+                        "on-tertiary-fixed-variant": "#5a00c6",
+                        "on-primary": "#ffffff",
+                        "outline": "#737686",
+                        "background": "#faf8ff",
+                        "primary-fixed": "#dbe1ff",
+                        "on-secondary-fixed": "#002114",
+                        "text-secondary": "#475569",
+                        "tertiary-fixed": "#eaddff",
+                        "primary-container": "#2563eb",
+                        "on-primary-fixed": "#00174b",
+                        "on-background": "#191b23",
+                        "border-subtle": "#E2E8F0",
+                        "on-surface": "#191b23",
+                        "on-error": "#ffffff",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "surface-tint": "#0053db",
+                        "surface-bright": "#faf8ff",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "secondary-container": "#82f5c1",
+                        "inverse-primary": "#b4c5ff",
+                        "surface-variant": "#e1e2ed",
+                        "on-surface-variant": "#434655",
+                        "outline-variant": "#c3c6d7",
+                        "secondary-fixed": "#85f8c4",
+                        "tertiary-fixed-dim": "#d2bbff",
+                        "on-tertiary-container": "#f7edff",
+                        "text-primary": "#0F172A",
+                        "on-secondary-container": "#00714e",
+                        "on-secondary-fixed-variant": "#005137",
+                        "on-tertiary-fixed": "#25005a",
+                        "accent-error": "#DC2626",
+                        "surface-background": "#F8FAFC",
+                        "on-primary-container": "#eeefff",
+                        "accent-warning": "#D97706",
+                        "accent-success": "#10B981",
+                        "error-container": "#ffdad6",
+                        "inverse-on-surface": "#f0f0fb",
+                        "on-secondary": "#ffffff",
+                        "surface-container-high": "#e7e7f3",
+                        "primary": "#004ac6",
+                        "secondary-fixed-dim": "#68dba9",
+                        "on-tertiary": "#ffffff",
+                        "inverse-surface": "#2e3039",
+                        "error": "#ba1a1a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "touch-target-min": "44px",
+                        "stack-md": "16px",
+                        "margin-edge": "16px",
+                        "base": "4px",
+                        "gutter": "12px",
+                        "stack-lg": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Lexend"],
+                        "display-lg": ["Lexend"],
+                        "title-sm": ["Lexend"],
+                        "body-lg": ["Source Sans 3"],
+                        "body-md": ["Source Sans 3"],
+                        "label-caps": ["Source Sans 3"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-surface min-h-screen flex flex-col items-center justify-center p-margin-edge font-body-md text-body-md">
+<!-- Login Container -->
+<main class="w-full max-w-md bg-surface-card rounded-xl shadow-sm border border-border-subtle p-stack-lg flex flex-col gap-stack-lg relative overflow-hidden">
+<!-- Decorative Header Background (Optional, adds a touch of the modern corporate feel) -->
+<div class="absolute top-0 left-0 w-full h-24 bg-gradient-to-br from-surface-container-low to-surface-container opacity-50 -z-10"></div>
+<!-- Header / Logo -->
+<header class="flex flex-col items-center text-center mt-stack-sm mb-stack-sm">
+<h1 class="font-display-lg text-display-lg text-primary mb-stack-sm">ExamsValley</h1>
+<p class="font-body-lg text-body-lg text-text-secondary">Welcome back. Please log in to continue.</p>
+</header>
+<!-- Login Form -->
+<form action="#" class="flex flex-col gap-stack-md" method="POST">
+<!-- Email Field -->
+<div class="flex flex-col gap-stack-sm">
+<label class="font-label-caps text-label-caps text-text-secondary" for="email">Email Address</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-gutter top-1/2 -translate-y-1/2 text-outline">mail</span>
+<input class="w-full bg-surface-card border border-border-subtle rounded-lg py-3 pl-10 pr-4 text-on-surface font-body-md text-body-md focus:border-primary focus:ring-2 focus:ring-primary-fixed focus:outline-none transition-colors h-touch-target-min" id="email" name="email" placeholder="student@example.com" required="" type="email"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="flex flex-col gap-stack-sm">
+<div class="flex justify-between items-center">
+<label class="font-label-caps text-label-caps text-text-secondary" for="password">Password</label>
+<a class="font-body-md text-body-md text-primary hover:text-on-primary-fixed-variant transition-colors" href="#">Forgot Password?</a>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-gutter top-1/2 -translate-y-1/2 text-outline">lock</span>
+<input class="w-full bg-surface-card border border-border-subtle rounded-lg py-3 pl-10 pr-10 text-on-surface font-body-md text-body-md focus:border-primary focus:ring-2 focus:ring-primary-fixed focus:outline-none transition-colors h-touch-target-min" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+<button class="absolute right-gutter top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors focus:outline-none" type="button">
+<span class="material-symbols-outlined">visibility_off</span>
+</button>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex flex-col gap-stack-sm mt-stack-sm">
+<button class="w-full bg-primary text-on-primary font-title-sm text-title-sm rounded-lg h-touch-target-min flex items-center justify-center hover:bg-on-primary-fixed-variant transition-colors shadow-sm" type="submit">
+                    Login
+                </button>
+<div class="text-center mt-stack-md">
+<p class="font-body-md text-body-md text-text-secondary">
+                        Don't have an account? 
+                        <a class="text-primary font-title-sm text-title-sm hover:underline" href="#">Sign up</a>
+</p>
+</div>
+</div>
+</form>
+</main>
+</body></html>

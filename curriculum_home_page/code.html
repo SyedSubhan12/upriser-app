@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>ExamsValley - Curriculum Home</title>
+<!-- Google Fonts: Lexend & Source Sans 3 -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed-variant": "#005137",
+                    "on-secondary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#b4c5ff",
+                    "accent-success": "#10B981",
+                    "tertiary": "#6a1edb",
+                    "on-primary-fixed": "#00174b",
+                    "on-tertiary": "#ffffff",
+                    "surface-tint": "#0053db",
+                    "surface-variant": "#e1e2ed",
+                    "error-container": "#ffdad6",
+                    "on-error": "#ffffff",
+                    "inverse-surface": "#2e3039",
+                    "inverse-on-surface": "#f0f0fb",
+                    "on-primary": "#ffffff",
+                    "on-secondary-container": "#00714e",
+                    "on-surface-variant": "#434655",
+                    "secondary-container": "#82f5c1",
+                    "primary-fixed-dim": "#b4c5ff",
+                    "on-surface": "#191b23",
+                    "error": "#ba1a1a",
+                    "secondary-fixed": "#85f8c4",
+                    "tertiary-fixed-dim": "#d2bbff",
+                    "outline": "#737686",
+                    "on-primary-container": "#eeefff",
+                    "surface-bright": "#faf8ff",
+                    "tertiary-fixed": "#eaddff",
+                    "secondary": "#006c4a",
+                    "surface-background": "#F8FAFC",
+                    "surface": "#faf8ff",
+                    "primary-fixed": "#dbe1ff",
+                    "primary": "#004ac6",
+                    "on-tertiary-container": "#f7edff",
+                    "on-secondary-fixed": "#002114",
+                    "text-secondary": "#475569",
+                    "border-subtle": "#E2E8F0",
+                    "secondary-fixed-dim": "#68dba9",
+                    "surface-card": "#FFFFFF",
+                    "on-tertiary-fixed-variant": "#5a00c6",
+                    "surface-container-lowest": "#ffffff",
+                    "text-primary": "#0F172A",
+                    "outline-variant": "#c3c6d7",
+                    "on-primary-fixed-variant": "#003ea8",
+                    "accent-error": "#DC2626",
+                    "on-background": "#191b23",
+                    "tertiary-container": "#8343f4",
+                    "accent-warning": "#D97706",
+                    "primary-container": "#2563eb",
+                    "on-tertiary-fixed": "#25005a",
+                    "surface-container-high": "#e7e7f3",
+                    "background": "#faf8ff",
+                    "surface-container-low": "#f3f3fe",
+                    "surface-container-highest": "#e1e2ed",
+                    "surface-container": "#ededf9",
+                    "surface-dim": "#d9d9e5"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-md": "16px",
+                    "touch-target-min": "44px",
+                    "stack-lg": "24px",
+                    "gutter": "12px",
+                    "stack-sm": "8px",
+                    "margin-edge": "16px",
+                    "base": "4px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Lexend", "sans-serif"],
+                    "body-lg": ["Source Sans 3", "sans-serif"],
+                    "body-md": ["Source Sans 3", "sans-serif"],
+                    "label-caps": ["Source Sans 3", "sans-serif"],
+                    "title-sm": ["Lexend", "sans-serif"],
+                    "display-lg": ["Lexend", "sans-serif"]
+            },
+            "fontSize": {
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "title-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "display-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Utility to hide scrollbar for horizontal scrolling sections */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-surface font-body-md text-body-md antialiased pt-[60px] pb-[90px] min-h-screen">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface">
+<button aria-label="Menu" class="text-on-surface-variant flex items-center justify-center w-touch-target-min h-touch-target-min rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">ExamsValley</h1>
+<button aria-label="Notifications" class="text-on-surface-variant flex items-center justify-center w-touch-target-min h-touch-target-min rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<main class="flex flex-col gap-stack-lg px-margin-edge mt-stack-md pb-stack-lg max-w-2xl mx-auto">
+<!-- Search & Greeting Section -->
+<section class="flex flex-col gap-stack-sm">
+<h2 class="font-display-lg text-display-lg text-text-primary">Ready to excel?</h2>
+<p class="font-body-lg text-body-lg text-text-secondary">Find your board, subject, or course.</p>
+<div class="mt-stack-sm relative flex items-center w-full h-[48px] bg-surface-card border border-border-subtle rounded-xl shadow-sm focus-within:border-primary focus-within:ring-1 focus-within:ring-primary overflow-hidden transition-all">
+<span class="material-symbols-outlined text-outline ml-4">search</span>
+<input class="w-full h-full bg-transparent border-none focus:ring-0 text-text-primary font-body-md text-body-md px-3 outline-none" placeholder="Search curriculum..." type="text"/>
+<button class="mr-2 w-8 h-8 bg-primary text-on-primary rounded-lg flex items-center justify-center hover:bg-primary-fixed-variant transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1; font-size: 18px;">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- Board Selection (Bento Grid) -->
+<section class="flex flex-col gap-stack-md">
+<div class="flex justify-between items-end">
+<h3 class="font-title-sm text-title-sm text-text-primary">Curriculum Boards</h3>
+<button class="font-label-caps text-label-caps text-primary hover:text-primary-fixed-variant transition-colors uppercase">View All</button>
+</div>
+<div class="grid grid-cols-2 gap-gutter">
+<!-- Card 1: IB -->
+<button class="bg-surface-card border border-border-subtle rounded-xl p-stack-md shadow-sm flex flex-col items-start justify-between min-h-[120px] relative overflow-hidden group text-left hover:shadow-md transition-shadow">
+<div class="absolute top-0 right-0 w-16 h-16 bg-primary-container rounded-bl-full opacity-30 transition-transform group-hover:scale-110"></div>
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-primary mb-2 shadow-sm">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">public</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-text-primary">IB</span>
+<span class="font-label-caps text-label-caps text-text-secondary mt-1">Intl. Baccalaureate</span>
+</div>
+</button>
+<!-- Card 2: Cambridge -->
+<button class="bg-surface-card border border-border-subtle rounded-xl p-stack-md shadow-sm flex flex-col items-start justify-between min-h-[120px] relative overflow-hidden group text-left hover:shadow-md transition-shadow">
+<div class="absolute top-0 right-0 w-16 h-16 bg-tertiary-container rounded-bl-full opacity-20 transition-transform group-hover:scale-110"></div>
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-tertiary mb-2 shadow-sm">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-text-primary">Cambridge</span>
+<span class="font-label-caps text-label-caps text-text-secondary mt-1">IGCSE &amp; A-Level</span>
+</div>
+</button>
+<!-- Card 3: CBSE -->
+<button class="bg-surface-card border border-border-subtle rounded-xl p-stack-md shadow-sm flex flex-col items-start justify-between min-h-[120px] relative overflow-hidden group text-left hover:shadow-md transition-shadow">
+<div class="absolute top-0 right-0 w-16 h-16 bg-secondary-container rounded-bl-full opacity-30 transition-transform group-hover:scale-110"></div>
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary mb-2 shadow-sm">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">school</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-text-primary">CBSE</span>
+<span class="font-label-caps text-label-caps text-text-secondary mt-1">Central Board</span>
+</div>
+</button>
+<!-- Card 4: AP -->
+<button class="bg-surface-card border border-border-subtle rounded-xl p-stack-md shadow-sm flex flex-col items-start justify-between min-h-[120px] relative overflow-hidden group text-left hover:shadow-md transition-shadow">
+<div class="absolute top-0 right-0 w-16 h-16 bg-error-container rounded-bl-full opacity-30 transition-transform group-hover:scale-110"></div>
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-error mb-2 shadow-sm">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-text-primary">AP</span>
+<span class="font-label-caps text-label-caps text-text-secondary mt-1">Advanced Placement</span>
+</div>
+</button>
+</div>
+</section>
+<!-- Popular Subjects (Horizontal Chips) -->
+<section class="flex flex-col gap-stack-md">
+<h3 class="font-title-sm text-title-sm text-text-primary">Popular Subjects</h3>
+<div class="flex overflow-x-auto pb-2 -mx-margin-edge px-margin-edge gap-gutter snap-x hide-scrollbar">
+<button class="flex items-center gap-2 bg-surface-card border border-border-subtle px-4 py-2 rounded-full whitespace-nowrap snap-start shadow-sm hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary text-[18px]">calculate</span>
+<span class="font-label-caps text-label-caps text-text-primary">Mathematics</span>
+</button>
+<button class="flex items-center gap-2 bg-surface-card border border-border-subtle px-4 py-2 rounded-full whitespace-nowrap snap-start shadow-sm hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-tertiary text-[18px]">science</span>
+<span class="font-label-caps text-label-caps text-text-primary">Physics</span>
+</button>
+<button class="flex items-center gap-2 bg-surface-card border border-border-subtle px-4 py-2 rounded-full whitespace-nowrap snap-start shadow-sm hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-secondary text-[18px]">biotech</span>
+<span class="font-label-caps text-label-caps text-text-primary">Biology</span>
+</button>
+<button class="flex items-center gap-2 bg-surface-card border border-border-subtle px-4 py-2 rounded-full whitespace-nowrap snap-start shadow-sm hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-accent-warning text-[18px]">language</span>
+<span class="font-label-caps text-label-caps text-text-primary">English Lit</span>
+</button>
+</div>
+</section>
+<!-- Featured Content -->
+<section class="flex flex-col gap-stack-md">
+<div class="flex justify-between items-end">
+<h3 class="font-title-sm text-title-sm text-text-primary">Featured Courses</h3>
+</div>
+<div class="flex flex-col gap-stack-md">
+<!-- Course 1 -->
+<article class="bg-surface-card border border-border-subtle rounded-xl overflow-hidden shadow-sm flex flex-col group cursor-pointer hover:shadow-md transition-shadow">
+<div class="h-[140px] w-full bg-surface-variant relative overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A modern, high-key photograph showing complex mathematical equations and geometric diagrams drawn in bright white chalk on a clean, dark blue chalkboard. The lighting is soft and diffused, creating a premium educational aesthetic fitting for an advanced mathematics course. The overall mood is focused, intellectual, and clearly academic, adhering to a modern corporate learning app style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxei7dKOdTI5znGyi0Y8pLiQ4UE4QW83hhsTuwoYPN4Ay1Nb9Ha6kkE4S7DLgLq6WpYbHK-oV1xTc_1Oa7AquNow_dMZMZR2syoUOWKR_3oN1VXh_vH6vNuS0-gpL3bRfr6WD2LtA00e3NbX9gngEb1C1vSn8x9c7GaeVrDZsPBx-tpXI3v2_MWPZLQ96GTcBNlimgtiI5NVHZFEKsc3KCZG-KTQQk7m4PcMwls4ie_17GpFySAbTJkzamtrn7Dn7qvgnUSIiTKw"/>
+<div class="absolute top-3 left-3 bg-surface-card/95 backdrop-blur-sm px-2 py-1 rounded text-primary font-label-caps text-label-caps flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">local_fire_department</span> High Demand
+                        </div>
+</div>
+<div class="p-stack-md flex flex-col gap-2">
+<div class="flex justify-between items-start">
+<div>
+<div class="font-label-caps text-label-caps text-text-secondary mb-1">IB Diploma Program</div>
+<h4 class="font-title-sm text-title-sm text-text-primary">Math Analysis &amp; Approaches HL</h4>
+</div>
+<button aria-label="Save Course" class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-text-secondary hover:text-primary transition-colors">
+<span class="material-symbols-outlined" style="font-size: 20px;">bookmark_add</span>
+</button>
+</div>
+<div class="flex items-center gap-4 mt-2">
+<div class="flex items-center gap-1 text-text-secondary font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[16px]">view_module</span> 12 Modules
+                            </div>
+<div class="flex items-center gap-1 text-text-secondary font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 45 Hours
+                            </div>
+</div>
+</div>
+</article>
+<!-- Course 2 -->
+<article class="bg-surface-card border border-border-subtle rounded-xl overflow-hidden shadow-sm flex flex-col group cursor-pointer hover:shadow-md transition-shadow">
+<div class="h-[140px] w-full bg-surface-variant relative overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A macro shot of vibrant chemical liquids inside clear glass beakers and test tubes resting on a pristine white laboratory counter. The lighting is bright and clinical, emphasizing clarity and modern science. Subtle reflections and clean lines create a highly professional, academic aesthetic perfectly suited for an IGCSE chemistry module within a mobile learning application." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDL4t5Z0dHivI3rHLMyTKxCBLDzOAyLCwqNq3CHBwdqda8tJmUVKEKevk0rF2ncZUMYIbav9xDPC1MNHJuyHcXfpfmnky-A2cz0EpjJrDG3blKAGazgKwnBKXXo2Rj7fCNHOKjqBPBs3Lg3RSVAk7VjJTIbNFGHK3dzsG9F1XLgupLf5q1sE3w_vihSHDLQFuSt93glkRoeHuuxdku93mH4pQ9smRfgt9Zc_3d_-Xp_o5E0c_GAOw4IpJmaEhRPAi4jSU9J4fVRjg"/>
+<div class="absolute top-3 left-3 bg-surface-card/95 backdrop-blur-sm px-2 py-1 rounded text-secondary font-label-caps text-label-caps flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">new_releases</span> New Syllabus
+                        </div>
+</div>
+<div class="p-stack-md flex flex-col gap-2">
+<div class="flex justify-between items-start">
+<div>
+<div class="font-label-caps text-label-caps text-text-secondary mb-1">Cambridge IGCSE</div>
+<h4 class="font-title-sm text-title-sm text-text-primary">Chemistry Essentials 0620</h4>
+</div>
+<button aria-label="Save Course" class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-text-secondary hover:text-primary transition-colors">
+<span class="material-symbols-outlined" style="font-size: 20px;">bookmark_add</span>
+</button>
+</div>
+<div class="flex items-center gap-4 mt-2">
+<div class="flex items-center gap-1 text-text-secondary font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[16px]">view_module</span> 8 Modules
+                            </div>
+<div class="flex items-center gap-1 text-text-secondary font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 32 Hours
+                            </div>
+</div>
+</div>
+</article>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-base py-stack-sm bg-surface-container/90 backdrop-blur-md rounded-t-xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.04)] pb-[calc(8px+env(safe-area-inset-bottom))]">
+<!-- Active Tab: Home -->
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-caps text-label-caps mt-1">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors px-4 py-1 rounded-full">
+<span class="material-symbols-outlined">import_contacts</span>
+<span class="font-label-caps text-label-caps mt-1">Catalog</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors px-4 py-1 rounded-full">
+<span class="material-symbols-outlined">play_circle</span>
+<span class="font-label-caps text-label-caps mt-1">Study</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors px-4 py-1 rounded-full">
+<span class="material-symbols-outlined">quiz</span>
+<span class="font-label-caps text-label-caps mt-1">Results</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors px-4 py-1 rounded-full">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-caps text-label-caps mt-1">Profile</span>
+</button>
+</nav>
+</body></html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamsValley - Results &amp; Analytics</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#002114",
+                        "primary-fixed": "#dbe1ff",
+                        "background": "#faf8ff",
+                        "on-primary": "#ffffff",
+                        "outline": "#737686",
+                        "secondary": "#006c4a",
+                        "tertiary": "#6a1edb",
+                        "on-tertiary-fixed-variant": "#5a00c6",
+                        "tertiary-container": "#8343f4",
+                        "surface-container-highest": "#e1e2ed",
+                        "surface-container": "#ededf9",
+                        "surface-dim": "#d9d9e5",
+                        "surface": "#faf8ff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-card": "#FFFFFF",
+                        "surface-container-low": "#f3f3fe",
+                        "on-error-container": "#93000a",
+                        "surface-tint": "#0053db",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "on-surface": "#191b23",
+                        "on-error": "#ffffff",
+                        "border-subtle": "#E2E8F0",
+                        "on-primary-fixed": "#00174b",
+                        "on-background": "#191b23",
+                        "tertiary-fixed": "#eaddff",
+                        "text-secondary": "#475569",
+                        "primary-container": "#2563eb",
+                        "text-primary": "#0F172A",
+                        "tertiary-fixed-dim": "#d2bbff",
+                        "on-tertiary-container": "#f7edff",
+                        "secondary-fixed": "#85f8c4",
+                        "outline-variant": "#c3c6d7",
+                        "secondary-container": "#82f5c1",
+                        "inverse-primary": "#b4c5ff",
+                        "surface-variant": "#e1e2ed",
+                        "on-surface-variant": "#434655",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "surface-bright": "#faf8ff",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#68dba9",
+                        "on-tertiary": "#ffffff",
+                        "inverse-surface": "#2e3039",
+                        "on-secondary": "#ffffff",
+                        "primary": "#004ac6",
+                        "surface-container-high": "#e7e7f3",
+                        "error-container": "#ffdad6",
+                        "on-primary-container": "#eeefff",
+                        "accent-warning": "#D97706",
+                        "accent-success": "#10B981",
+                        "inverse-on-surface": "#f0f0fb",
+                        "accent-error": "#DC2626",
+                        "on-tertiary-fixed": "#25005a",
+                        "surface-background": "#F8FAFC",
+                        "on-secondary-fixed-variant": "#005137",
+                        "on-secondary-container": "#00714e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "12px",
+                        "stack-lg": "24px",
+                        "stack-sm": "8px",
+                        "margin-edge": "16px",
+                        "base": "4px",
+                        "touch-target-min": "44px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Source Sans 3"],
+                        "label-caps": ["Source Sans 3"],
+                        "title-sm": ["Lexend"],
+                        "body-lg": ["Source Sans 3"],
+                        "headline-md": ["Lexend"],
+                        "display-lg": ["Lexend"]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-background text-on-background min-h-screen pb-[88px] pt-[60px] md:pb-0 font-body-md">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target-min bg-surface dark:bg-inverse-surface transition-all duration-200 flat no shadows">
+<button class="flex items-center justify-center w-touch-target-min h-touch-target-min text-primary dark:text-primary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full opacity-80 scale-95 transition-all duration-200">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">ExamsValley</h1>
+<button class="flex items-center justify-center w-touch-target-min h-touch-target-min text-primary dark:text-primary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="max-w-7xl mx-auto px-margin-edge py-stack-lg space-y-stack-lg">
+<!-- Header Section -->
+<section class="flex flex-col gap-stack-sm">
+<h2 class="font-display-lg text-display-lg text-text-primary">Performance Overview</h2>
+<p class="font-body-lg text-body-lg text-text-secondary">Track your academic progress and recent results.</p>
+</section>
+<!-- Key Metrics Bento Grid -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Overall Score Card -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)] flex flex-col justify-between relative overflow-hidden">
+<div class="absolute top-0 right-0 p-stack-sm opacity-10">
+<span class="material-symbols-outlined text-[64px]" data-icon="school">school</span>
+</div>
+<div class="z-10">
+<p class="font-label-caps text-label-caps text-text-secondary mb-base uppercase">Average Score</p>
+<div class="flex items-baseline gap-base">
+<span class="font-display-lg text-display-lg text-primary">87</span>
+<span class="font-body-md text-body-md text-text-secondary">%</span>
+</div>
+</div>
+<div class="mt-stack-md flex items-center gap-base text-accent-success z-10">
+<span class="material-symbols-outlined text-sm" data-icon="trending_up">trending_up</span>
+<span class="font-label-caps text-label-caps">+4.2% from last month</span>
+</div>
+</div>
+<!-- Modules Completed Card -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+<div>
+<p class="font-label-caps text-label-caps text-text-secondary mb-base uppercase">Modules Completed</p>
+<div class="flex items-baseline gap-base">
+<span class="font-display-lg text-display-lg text-tertiary">24</span>
+<span class="font-body-md text-body-md text-text-secondary">/ 30</span>
+</div>
+</div>
+<div class="mt-stack-md">
+<div class="w-full bg-surface-dim rounded-full h-2">
+<div class="bg-tertiary h-2 rounded-full" style="width: 80%"></div>
+</div>
+<p class="font-label-caps text-label-caps text-text-secondary mt-base text-right">80%</p>
+</div>
+</div>
+<!-- Time Spent Card -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+<div>
+<p class="font-label-caps text-label-caps text-text-secondary mb-base uppercase">Study Hours</p>
+<div class="flex items-baseline gap-base">
+<span class="font-display-lg text-display-lg text-secondary">142</span>
+<span class="font-body-md text-body-md text-text-secondary">hrs</span>
+</div>
+</div>
+<div class="mt-stack-md flex items-center gap-base text-text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="schedule">schedule</span>
+<span class="font-label-caps text-label-caps">Consistent pace</span>
+</div>
+</div>
+</section>
+<!-- Main Analytics Section (Two Columns on Desktop) -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-stack-lg">
+<!-- Left Column: Chart and Subjects -->
+<div class="lg:col-span-2 space-y-stack-lg">
+<!-- Trend Chart Placeholder -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)]">
+<h3 class="font-title-sm text-title-sm text-text-primary mb-stack-md">Score Trend</h3>
+<div class="h-[250px] w-full flex items-end gap-2 relative border-b border-l border-border-subtle px-2 pt-2">
+<!-- Y-Axis Labels -->
+<div class="absolute left-[-24px] bottom-0 h-full flex flex-col justify-between text-[10px] text-text-secondary py-2">
+<span>100</span>
+<span>75</span>
+<span>50</span>
+<span>25</span>
+<span>0</span>
+</div>
+<!-- Mock Chart Bars -->
+<div class="flex-1 bg-primary/20 rounded-t-md relative group h-[60%]">
+<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block bg-inverse-surface text-on-primary text-xs py-1 px-2 rounded">60%</div>
+</div>
+<div class="flex-1 bg-primary/40 rounded-t-md relative group h-[70%]">
+<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block bg-inverse-surface text-on-primary text-xs py-1 px-2 rounded">70%</div>
+</div>
+<div class="flex-1 bg-primary/60 rounded-t-md relative group h-[65%]">
+<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block bg-inverse-surface text-on-primary text-xs py-1 px-2 rounded">65%</div>
+</div>
+<div class="flex-1 bg-primary/80 rounded-t-md relative group h-[85%]">
+<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block bg-inverse-surface text-on-primary text-xs py-1 px-2 rounded">85%</div>
+</div>
+<div class="flex-1 bg-primary rounded-t-md relative group h-[92%]">
+<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block bg-inverse-surface text-on-primary text-xs py-1 px-2 rounded">92%</div>
+</div>
+</div>
+<div class="flex justify-between mt-2 px-2 text-[10px] text-text-secondary uppercase">
+<span>Jan</span>
+<span>Feb</span>
+<span>Mar</span>
+<span>Apr</span>
+<span>May</span>
+</div>
+</div>
+<!-- Subject Breakdown -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)]">
+<h3 class="font-title-sm text-title-sm text-text-primary mb-stack-md">Subject Breakdown</h3>
+<div class="space-y-stack-sm">
+<!-- Subject 1 -->
+<div>
+<div class="flex justify-between mb-base">
+<span class="font-body-md text-body-md text-text-primary">Advanced Mathematics</span>
+<span class="font-label-caps text-label-caps text-secondary">92%</span>
+</div>
+<div class="w-full bg-surface-dim rounded-full h-2">
+<div class="bg-secondary h-2 rounded-full" style="width: 92%"></div>
+</div>
+</div>
+<!-- Subject 2 -->
+<div>
+<div class="flex justify-between mb-base">
+<span class="font-body-md text-body-md text-text-primary">Physics 101</span>
+<span class="font-label-caps text-label-caps text-primary">85%</span>
+</div>
+<div class="w-full bg-surface-dim rounded-full h-2">
+<div class="bg-primary h-2 rounded-full" style="width: 85%"></div>
+</div>
+</div>
+<!-- Subject 3 -->
+<div>
+<div class="flex justify-between mb-base">
+<span class="font-body-md text-body-md text-text-primary">Computer Science</span>
+<span class="font-label-caps text-label-caps text-tertiary">78%</span>
+</div>
+<div class="w-full bg-surface-dim rounded-full h-2">
+<div class="bg-tertiary h-2 rounded-full" style="width: 78%"></div>
+</div>
+</div>
+<!-- Subject 4 -->
+<div>
+<div class="flex justify-between mb-base">
+<span class="font-body-md text-body-md text-text-primary">Literature History</span>
+<span class="font-label-caps text-label-caps text-accent-warning">64%</span>
+</div>
+<div class="w-full bg-surface-dim rounded-full h-2">
+<div class="bg-accent-warning h-2 rounded-full" style="width: 64%"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Recent Quizzes & Recommendations -->
+<div class="space-y-stack-lg">
+<!-- Recent Quizzes -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)]">
+<h3 class="font-title-sm text-title-sm text-text-primary mb-stack-md">Recent Quizzes</h3>
+<ul class="space-y-stack-sm">
+<li class="flex items-center justify-between p-stack-sm bg-surface-container-low rounded-lg border border-border-subtle">
+<div class="flex items-center gap-stack-sm">
+<div class="w-8 h-8 rounded-full bg-secondary/10 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-sm" data-icon="check">check</span>
+</div>
+<div>
+<p class="font-body-md text-body-md text-text-primary font-semibold">Calculus Midterm</p>
+<p class="font-label-caps text-label-caps text-text-secondary">Math • May 12</p>
+</div>
+</div>
+<span class="font-title-sm text-title-sm text-text-primary">94%</span>
+</li>
+<li class="flex items-center justify-between p-stack-sm bg-surface-container-low rounded-lg border border-border-subtle">
+<div class="flex items-center gap-stack-sm">
+<div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-sm" data-icon="check">check</span>
+</div>
+<div>
+<p class="font-body-md text-body-md text-text-primary font-semibold">Kinematics Quiz</p>
+<p class="font-label-caps text-label-caps text-text-secondary">Physics • May 08</p>
+</div>
+</div>
+<span class="font-title-sm text-title-sm text-text-primary">88%</span>
+</li>
+<li class="flex items-center justify-between p-stack-sm bg-surface-container-low rounded-lg border border-border-subtle">
+<div class="flex items-center gap-stack-sm">
+<div class="w-8 h-8 rounded-full bg-accent-warning/10 text-accent-warning flex items-center justify-center">
+<span class="material-symbols-outlined text-sm" data-icon="warning">warning</span>
+</div>
+<div>
+<p class="font-body-md text-body-md text-text-primary font-semibold">Poetry Analysis</p>
+<p class="font-label-caps text-label-caps text-text-secondary">Literature • May 02</p>
+</div>
+</div>
+<span class="font-title-sm text-title-sm text-text-primary">62%</span>
+</li>
+</ul>
+<button class="w-full mt-stack-md py-2 text-primary font-label-caps text-label-caps hover:bg-surface-container rounded transition-colors uppercase">View All Results</button>
+</div>
+<!-- Recommendations -->
+<div class="bg-surface-card rounded-xl border border-border-subtle p-stack-md shadow-[0_4px_6px_-1px_rgba(0,0,0,0.04)] bg-gradient-to-br from-surface-card to-surface-container-low">
+<h3 class="font-title-sm text-title-sm text-text-primary mb-stack-md flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary" data-icon="tips_and_updates">tips_and_updates</span>
+                        Focus Areas
+                    </h3>
+<p class="font-body-md text-body-md text-text-secondary mb-stack-md">Based on recent performance, we recommend focusing on the following areas to improve your overall score.</p>
+<div class="space-y-stack-sm">
+<div class="p-stack-sm bg-surface-card rounded-lg border border-border-subtle flex gap-stack-sm items-start shadow-sm">
+<span class="material-symbols-outlined text-accent-warning mt-1" data-icon="menu_book">menu_book</span>
+<div>
+<p class="font-body-md text-body-md text-text-primary font-semibold">Review 19th Century Literature</p>
+<p class="font-label-caps text-label-caps text-text-secondary mt-1">Scores are consistently below 70% in this module.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-base py-stack-sm bg-surface-container/80 backdrop-blur-md rounded-t-xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.04)] border-none">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-full px-4 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-caps text-label-caps mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-full px-4 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="import_contacts">import_contacts</span>
+<span class="font-label-caps text-label-caps mt-1">Catalog</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-full px-4 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="play_circle">play_circle</span>
+<span class="font-label-caps text-label-caps mt-1">Study</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-full px-4 py-1 scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined fill" data-icon="quiz">quiz</span>
+<span class="font-label-caps text-label-caps mt-1">Results</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-full px-4 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-caps text-label-caps mt-1">Profile</span>
+</a>
+</nav>
+</body></html>
