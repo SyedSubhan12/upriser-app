@@ -36,14 +36,15 @@ outputType = "webview"
 [[workflows.workflow]]
 name = "Start Backend"
 author = "agent"
-
-[workflows.workflow.metadata]
-outputType = "console"
+mode = "parallel"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "cd backend_extracted/backend && DATABASE_URL=$SUPABASE_DATABASE_URL PORT=3001 NODE_ENV=production npx tsx server/index.ts"
 waitForPort = 3001
+
+[workflows.workflow.metadata]
+outputType = "console"
 
 [[ports]]
 localPort = 3001
@@ -59,3 +60,7 @@ timeoutMs = 180000
 
 [deployment]
 deploymentTarget = "cloudrun"
+
+[userenv]
+
+[userenv.shared]
