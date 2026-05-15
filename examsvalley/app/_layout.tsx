@@ -36,6 +36,10 @@ function RootLayoutNav() {
       <Stack.Screen name="quiz/mcq" options={{ presentation: 'modal' }} />
       <Stack.Screen name="quiz/mcq-session" options={{ presentation: 'fullScreenModal' }} />
       <Stack.Screen name="announcements" />
+      <Stack.Screen name="curriculum/[boardKey]" />
+      <Stack.Screen name="curriculum/subjects/[qualId]" />
+      <Stack.Screen name="curriculum/subject/[subjectId]" />
+      <Stack.Screen name="curriculum/browse/[subjectId]/[resourceKey]" />
     </Stack>
   );
 }

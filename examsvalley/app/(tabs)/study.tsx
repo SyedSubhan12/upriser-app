@@ -235,8 +235,7 @@ export default function StudyScreen() {
                       style={styles.courseCard}
                       activeOpacity={0.85}
                       onPress={() => {
-                        setSelectedSubject(subject.id);
-                        setActiveTab('materials');
+                        router.push(`/curriculum/subject/${subject.id}?subjectName=${encodeURIComponent(subject.subjectName || subject.name || '')}`);
                       }}
                     >
                       <View style={styles.courseCardTop}>

@@ -212,3 +212,94 @@ export interface Submission {
   grade?: number;
   feedback?: string;
 }
+
+export interface CurriculumBoard {
+  id: string;
+  boardKey: string;
+  displayName: string;
+  fullName: string;
+  description?: string;
+  logoUrl?: string;
+  sortOrder: number;
+  isEnabled: boolean;
+}
+
+export interface Qualification {
+  id: string;
+  boardId: string;
+  qualKey: string;
+  displayName: string;
+  hasBranching: boolean;
+  sortOrder: number;
+}
+
+export interface Branch {
+  id: string;
+  qualId: string;
+  branchKey: string;
+  displayName: string;
+}
+
+export interface CurriculumSubject {
+  id: string;
+  boardId: string;
+  qualId: string;
+  branchId?: string;
+  subjectName: string;
+  subjectCode?: string;
+  versionTag?: string;
+  slug: string;
+  sortKey: string;
+  description?: string;
+  icon?: string;
+  isActive: boolean;
+}
+
+export interface ResourceCategory {
+  id: string;
+  resourceKey: string;
+  displayName: string;
+  icon: string;
+  sortOrder: number;
+}
+
+export interface ResourceNode {
+  id: string;
+  subjectId: string;
+  resourceKey: string;
+  parentNodeId?: string;
+  title: string;
+  nodeType: string;
+  meta?: Record<string, unknown>;
+  sortOrder: number;
+}
+
+export interface FileAsset {
+  id: string;
+  subjectId: string;
+  resourceKey: string;
+  nodeId: string;
+  title: string;
+  fileName: string;
+  mimeType: string;
+  fileSize?: number;
+  fileType: string;
+  year?: number;
+  session?: string;
+  paper?: number;
+  variant?: number;
+  objectKey?: string;
+  url?: string;
+  isPublic: boolean;
+  downloadCount: number;
+}
+
+export interface Topic {
+  id: string;
+  name: string;
+  subjectId: string;
+  parentId?: string;
+  order: number;
+  description?: string;
+  isActive: boolean;
+}
