@@ -7,7 +7,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
-import * as WebBrowser from 'expo-web-browser';
+import { Linking } from 'react-native';
 import type { ComponentProps } from 'react';
 import { Colors } from '@/constants/colors';
 import { curriculumApi, ResourceNode, FileAsset } from '@/lib/api';
@@ -16,11 +16,6 @@ import { FileCard, FILE_TYPE_LABELS } from '@/components/curriculum/FileCard';
 
 type IoniconsName = ComponentProps<typeof Ionicons>['name'];
 type ViewMode = 'list' | 'grid';
-
-async function openFile(file: FileAsset) {
-  const url = curriculumApi.getFileRawUrl(file.id);
-  await WebBrowser.openBrowserAsync(url, { toolbarColor: Colors.primary });
-}
 
 interface FolderNodeProps {
   node: ResourceNode;
@@ -166,8 +161,16 @@ export default function ResourceBrowserScreen() {
   });
 
   const handleFilePress = useCallback((file: FileAsset) => {
-    openFile(file);
-  }, []);
+    const url = curriculumApi.getFileRawUrl(file.id);
+    if (Platform.OS === 'web') {
+      Linking.openURL(url);
+    } else {
+      router.push({
+        pathname: '/curriculum/pdf-viewer',
+        params: { url, title: file.title },
+      });
+    }
+  }, [router]);
 
   const clearFilters = () => {
     setSearchQuery('');
