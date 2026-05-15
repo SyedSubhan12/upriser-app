@@ -303,3 +303,45 @@ export interface Topic {
   description?: string;
   isActive: boolean;
 }
+
+export const curriculumApi = {
+  getBoards: (): Promise<CurriculumBoard[]> =>
+    api.get<CurriculumBoard[]>('/api/curriculum/boards'),
+
+  getQualifications: (boardKey: string): Promise<Qualification[]> =>
+    api.get<Qualification[]>(`/api/curriculum/boards/${boardKey}/qualifications`),
+
+  getBranches: (qualId: string): Promise<Branch[]> =>
+    api.get<Branch[]>(`/api/curriculum/qualifications/${qualId}/branches`),
+
+  getSubjects: (qualId: string, branchId?: string): Promise<CurriculumSubject[]> => {
+    const qs = branchId ? `?branchId=${encodeURIComponent(branchId)}` : '';
+    return api.get<CurriculumSubject[]>(`/api/curriculum/qualifications/${qualId}/subjects${qs}`);
+  },
+
+  getResourceCategories: (): Promise<ResourceCategory[]> =>
+    api.get<ResourceCategory[]>('/api/curriculum/resource-categories'),
+
+  getResourceNodes: (
+    subjectId: string,
+    resourceKey: string,
+    parentNodeId: string | null
+  ): Promise<ResourceNode[]> => {
+    const qs = parentNodeId ? `?parentNodeId=${encodeURIComponent(parentNodeId)}` : '';
+    return api.get<ResourceNode[]>(
+      `/api/curriculum/subjects/${subjectId}/resource/${resourceKey}/nodes${qs}`
+    );
+  },
+
+  getNodeFiles: (nodeId: string): Promise<FileAsset[]> =>
+    api.get<FileAsset[]>(`/api/curriculum/nodes/${nodeId}/files`),
+
+  getAllFiles: (subjectId: string, resourceKey: string): Promise<FileAsset[]> =>
+    api.get<FileAsset[]>(`/api/curriculum/subjects/${subjectId}/resource/${resourceKey}/files`),
+
+  getTopics: (subjectId: string): Promise<Topic[]> =>
+    api.get<Topic[]>(`/api/curriculum/topics?subjectId=${encodeURIComponent(subjectId)}`),
+
+  getFileRawUrl: (fileId: string): string =>
+    `${API_BASE}/api/curriculum/files/${fileId}/raw`,
+};

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { Colors } from '@/constants/colors';
-import { api, CurriculumBoard, Qualification } from '@/lib/api';
+import { curriculumApi, CurriculumBoard, Qualification } from '@/lib/api';
 
 const QUAL_COLORS = [Colors.primary, Colors.secondary, Colors.tertiary, Colors.accentWarning, Colors.accentError];
 
@@ -18,7 +18,7 @@ export default function QualificationsScreen() {
 
   const { data: boards = [] } = useQuery<CurriculumBoard[]>({
     queryKey: ['curriculum-boards'],
-    queryFn: () => api.get<CurriculumBoard[]>('/api/curriculum/boards'),
+    queryFn: curriculumApi.getBoards,
     staleTime: 10 * 60 * 1000,
   });
 
@@ -26,7 +26,7 @@ export default function QualificationsScreen() {
 
   const { data: quals = [], isLoading, isError, refetch } = useQuery<Qualification[]>({
     queryKey: ['curriculum-quals', boardKey],
-    queryFn: () => api.get<Qualification[]>(`/api/curriculum/boards/${boardKey}/qualifications`),
+    queryFn: () => curriculumApi.getQualifications(boardKey),
     staleTime: 10 * 60 * 1000,
     enabled: !!boardKey,
   });
@@ -55,6 +55,7 @@ export default function QualificationsScreen() {
           <View style={styles.emptyState}>
             <Ionicons name="cloud-offline-outline" size={48} color={Colors.outlineVariant} />
             <Text style={styles.emptyTitle}>Couldn't Load Qualifications</Text>
+            <Text style={styles.emptyDesc}>Check your connection and try again.</Text>
             <TouchableOpacity style={styles.retryBtn} onPress={() => refetch()}>
               <Ionicons name="refresh-outline" size={14} color={Colors.onPrimary} />
               <Text style={styles.retryBtnText}>Retry</Text>
@@ -75,7 +76,9 @@ export default function QualificationsScreen() {
                   key={qual.id}
                   style={styles.qualCard}
                   activeOpacity={0.82}
-                  onPress={() => router.push(`/curriculum/subjects/${qual.id}?qualName=${encodeURIComponent(qual.displayName)}&boardKey=${boardKey}`)}
+                  onPress={() => router.push(
+                    `/curriculum/${boardKey}/${qual.id}?qualName=${encodeURIComponent(qual.displayName)}&boardName=${encodeURIComponent(board?.displayName || boardKey || '')}`
+                  )}
                 >
                   <View style={[styles.qualIconWrap, { backgroundColor: color + '15' }]}>
                     <Ionicons name="ribbon-outline" size={26} color={color} />
@@ -104,21 +107,12 @@ export default function QualificationsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.surfaceBackground },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 12,
-    backgroundColor: Colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.borderSubtle,
+    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 12,
+    backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.borderSubtle,
   },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerTitle: {
-    flex: 1,
-    fontSize: 18,
-    fontFamily: 'Lexend_700Bold',
-    color: Colors.textPrimary,
-    textAlign: 'center',
+    flex: 1, fontSize: 18, fontFamily: 'Lexend_700Bold', color: Colors.textPrimary, textAlign: 'center',
   },
   iconBtn: { width: 44 },
   hero: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16 },
@@ -126,65 +120,34 @@ const styles = StyleSheet.create({
   heroSubtitle: { fontSize: 14, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary },
   qualList: { paddingHorizontal: 16, gap: 10, marginBottom: 24 },
   qualCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.surfaceCard,
-    borderRadius: Colors.radiusLg,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.borderSubtle,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
-    gap: 14,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: Colors.surfaceCard, borderRadius: Colors.radiusLg,
+    padding: 16, borderWidth: 1, borderColor: Colors.borderSubtle,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04, shadowRadius: 6, elevation: 2, gap: 14,
   },
   qualIconWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
   },
   qualInfo: { flex: 1 },
   qualName: { fontSize: 16, fontFamily: 'Lexend_600SemiBold', color: Colors.textPrimary, marginBottom: 2 },
   qualKey: {
-    fontSize: 12,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 4,
+    fontSize: 12, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary,
+    textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4,
   },
   branchBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    alignSelf: 'flex-start',
-    backgroundColor: Colors.borderSubtle,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
+    backgroundColor: Colors.borderSubtle, paddingHorizontal: 8, paddingVertical: 2,
     borderRadius: Colors.radiusFull,
   },
   branchBadgeText: { fontSize: 11, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary },
   emptyState: { alignItems: 'center', paddingVertical: 60, paddingHorizontal: 32, gap: 8 },
   emptyTitle: { fontSize: 17, fontFamily: 'Lexend_600SemiBold', color: Colors.textPrimary },
-  emptyDesc: {
-    fontSize: 14,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.textSecondary,
-    textAlign: 'center',
-  },
+  emptyDesc: { fontSize: 14, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary, textAlign: 'center' },
   retryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: Colors.radiusFull,
-    marginTop: 8,
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: Colors.primary, paddingHorizontal: 20, paddingVertical: 10,
+    borderRadius: Colors.radiusFull, marginTop: 8,
   },
   retryBtnText: { fontSize: 14, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onPrimary },
 });

@@ -6,8 +6,11 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
+import type { ComponentProps } from 'react';
 import { Colors } from '@/constants/colors';
-import { api, CurriculumBoard } from '@/lib/api';
+import { curriculumApi, CurriculumBoard } from '@/lib/api';
+
+type IoniconsName = ComponentProps<typeof Ionicons>['name'];
 
 const BOARD_COLORS: Record<string, string> = {
   caie: Colors.primary,
@@ -18,6 +21,15 @@ const BOARD_COLORS: Record<string, string> = {
   edexcel: Colors.secondary,
 };
 
+const BOARD_ICONS: Record<string, IoniconsName> = {
+  ib: 'globe-outline',
+  pearson: 'school-outline',
+  edexcel: 'school-outline',
+  aqa: 'ribbon-outline',
+  ocr: 'ribbon-outline',
+  caie: 'library-outline',
+};
+
 function getBoardColor(key: string): string {
   const lower = (key || '').toLowerCase();
   for (const k of Object.keys(BOARD_COLORS)) {
@@ -26,13 +38,22 @@ function getBoardColor(key: string): string {
   return Colors.primary;
 }
 
-function getBoardIcon(key: string): string {
+function getBoardIcon(key: string): IoniconsName {
   const lower = (key || '').toLowerCase();
-  if (lower.includes('ib')) return 'globe-outline';
-  if (lower.includes('pearson') || lower.includes('edexcel')) return 'school-outline';
-  if (lower.includes('aqa') || lower.includes('ocr')) return 'ribbon-outline';
+  for (const k of Object.keys(BOARD_ICONS)) {
+    if (lower.includes(k)) return BOARD_ICONS[k];
+  }
   return 'library-outline';
 }
+
+const RESOURCE_TYPE_ITEMS: { label: string; icon: IoniconsName; color: string }[] = [
+  { label: 'Past Papers', icon: 'document-text-outline', color: Colors.primary },
+  { label: 'Mark Schemes', icon: 'checkmark-circle-outline', color: Colors.secondary },
+  { label: 'Grade Thresholds', icon: 'bar-chart-outline', color: Colors.accentWarning },
+  { label: "Examiner's Reports", icon: 'clipboard-outline', color: Colors.tertiary },
+  { label: 'Notes & Resources', icon: 'book-outline', color: Colors.accentSuccess },
+  { label: 'Inserts', icon: 'documents-outline', color: Colors.accentError },
+];
 
 export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
@@ -40,7 +61,7 @@ export default function LibraryScreen() {
 
   const { data: boards = [], isLoading, isError, refetch } = useQuery<CurriculumBoard[]>({
     queryKey: ['curriculum-boards'],
-    queryFn: () => api.get<CurriculumBoard[]>('/api/curriculum/boards'),
+    queryFn: curriculumApi.getBoards,
     staleTime: 10 * 60 * 1000,
   });
 
@@ -101,7 +122,7 @@ export default function LibraryScreen() {
                   onPress={() => router.push(`/curriculum/${board.boardKey}`)}
                 >
                   <View style={[styles.boardIconWrap, { backgroundColor: color + '15' }]}>
-                    <Ionicons name={icon as any} size={28} color={color} />
+                    <Ionicons name={icon} size={28} color={color} />
                   </View>
                   <Text style={styles.boardShortName}>{board.displayName}</Text>
                   <Text style={styles.boardFullName} numberOfLines={2}>{board.fullName}</Text>
@@ -121,17 +142,10 @@ export default function LibraryScreen() {
         <View style={styles.resourceTypesSection}>
           <Text style={styles.sectionTitle}>Resource Types</Text>
           <View style={styles.resourceTypeGrid}>
-            {[
-              { label: 'Past Papers', icon: 'document-text-outline', color: Colors.primary },
-              { label: 'Mark Schemes', icon: 'checkmark-circle-outline', color: Colors.secondary },
-              { label: 'Grade Thresholds', icon: 'bar-chart-outline', color: Colors.accentWarning },
-              { label: 'Examiner Reports', icon: 'clipboard-outline', color: Colors.tertiary },
-              { label: 'Notes & Resources', icon: 'book-outline', color: Colors.accentSuccess },
-              { label: 'Inserts', icon: 'documents-outline', color: Colors.accentError },
-            ].map(rt => (
+            {RESOURCE_TYPE_ITEMS.map(rt => (
               <View key={rt.label} style={styles.resourceTypeItem}>
                 <View style={[styles.resourceTypeIcon, { backgroundColor: rt.color + '15' }]}>
-                  <Ionicons name={rt.icon as any} size={20} color={rt.color} />
+                  <Ionicons name={rt.icon} size={20} color={rt.color} />
                 </View>
                 <Text style={styles.resourceTypeLabel}>{rt.label}</Text>
               </View>
@@ -173,20 +187,12 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary + '20',
   },
   infoText: {
-    flex: 1,
-    fontSize: 13,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.textSecondary,
-    lineHeight: 19,
+    flex: 1, fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary, lineHeight: 19,
   },
   sectionHeader: { paddingHorizontal: 16, marginBottom: 12 },
   sectionTitle: { fontSize: 17, fontFamily: 'Lexend_600SemiBold', color: Colors.textPrimary },
   boardGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: 12,
-    gap: 12,
-    marginBottom: 28,
+    flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12, gap: 12, marginBottom: 28,
   },
   boardCard: {
     width: '47%',
@@ -203,90 +209,37 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   boardIconWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
+    width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 12,
   },
-  boardShortName: {
-    fontSize: 18,
-    fontFamily: 'Lexend_700Bold',
-    color: Colors.textPrimary,
-    marginBottom: 2,
-  },
+  boardShortName: { fontSize: 18, fontFamily: 'Lexend_700Bold', color: Colors.textPrimary, marginBottom: 2 },
   boardFullName: {
-    fontSize: 12,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.textSecondary,
-    marginBottom: 8,
-    lineHeight: 17,
+    fontSize: 12, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary, marginBottom: 8, lineHeight: 17,
   },
   boardDesc: {
-    fontSize: 12,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.outlineVariant,
-    marginBottom: 12,
-    lineHeight: 17,
+    fontSize: 12, fontFamily: 'SourceSans3_400Regular', color: Colors.outlineVariant, marginBottom: 12, lineHeight: 17,
   },
   exploreBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingVertical: 7,
-    borderRadius: Colors.radiusFull,
-    marginTop: 'auto',
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: 4, paddingVertical: 7, borderRadius: Colors.radiusFull, marginTop: 'auto',
   },
   exploreBtnText: { fontSize: 13, fontFamily: 'SourceSans3_600SemiBold' },
   emptyState: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 32, gap: 8 },
   emptyTitle: { fontSize: 17, fontFamily: 'Lexend_600SemiBold', color: Colors.textPrimary },
-  emptyDesc: {
-    fontSize: 14,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.textSecondary,
-    textAlign: 'center',
-  },
+  emptyDesc: { fontSize: 14, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary, textAlign: 'center' },
   retryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: Colors.radiusFull,
-    marginTop: 8,
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: Colors.primary, paddingHorizontal: 20, paddingVertical: 10,
+    borderRadius: Colors.radiusFull, marginTop: 8,
   },
   retryBtnText: { fontSize: 14, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onPrimary },
   resourceTypesSection: { paddingHorizontal: 16, marginBottom: 24 },
-  resourceTypeGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginTop: 12,
-  },
+  resourceTypeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 },
   resourceTypeItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: Colors.surfaceCard,
-    borderRadius: Colors.radiusMd,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: Colors.borderSubtle,
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    backgroundColor: Colors.surfaceCard, borderRadius: Colors.radiusMd,
+    paddingHorizontal: 12, paddingVertical: 10,
+    borderWidth: 1, borderColor: Colors.borderSubtle,
   },
-  resourceTypeIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  resourceTypeLabel: {
-    fontSize: 13,
-    fontFamily: 'SourceSans3_600SemiBold',
-    color: Colors.textPrimary,
-  },
+  resourceTypeIcon: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  resourceTypeLabel: { fontSize: 13, fontFamily: 'SourceSans3_600SemiBold', color: Colors.textPrimary },
 });
