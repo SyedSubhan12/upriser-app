@@ -30,7 +30,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd examsvalley && npx expo start --web --port 5000 --tunnel"
+args = "cd examsvalley && REACT_NATIVE_PACKAGER_HOSTNAME=1fb0894a-5c23-48bd-a034-1497d2f01c90-00-6nogmlhdd192.expo.sisko.replit.dev npx expo start --web --port 5000"
 waitForPort = 5000
 
 [[workflows.workflow]]
@@ -54,10 +54,6 @@ externalPort = 3001
 localPort = 5000
 externalPort = 80
 
-[[ports]]
-localPort = 5001
-externalPort = 3002
-
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 180000
@@ -68,3 +64,4 @@ deploymentTarget = "cloudrun"
 [userenv]
 
 [userenv.shared]
+EXPO_PUBLIC_API_URL = "https://1fb0894a-5c23-48bd-a034-1497d2f01c90-00-6nogmlhdd192.sisko.replit.dev:3001"

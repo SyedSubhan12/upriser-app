@@ -2,7 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 function getBaseUrl(): string {
+  // Explicit override — set EXPO_PUBLIC_API_URL in Replit secrets for Expo Go access
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
   if (Platform.OS !== 'web') {
+    // Native (Expo Go / standalone): localhost won't work on a real device
     return 'http://localhost:3001';
   }
   if (typeof window !== 'undefined') {
