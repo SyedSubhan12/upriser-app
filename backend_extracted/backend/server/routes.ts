@@ -307,6 +307,32 @@ export async function registerRoutes(
     });
   });
 
+  app.post("/api/auth/change-password", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ error: "Current password and new password are required" });
+      }
+      if (newPassword.length < 8) {
+        return res.status(400).json({ error: "New password must be at least 8 characters long" });
+      }
+      const user = await storage.getUser(req.user!.id);
+      if (!user || !user.password) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      const isValid = await bcrypt.compare(currentPassword, user.password);
+      if (!isValid) {
+        return res.status(400).json({ error: "Current password is incorrect" });
+      }
+      const hashed = await bcrypt.hash(newPassword, 12);
+      await storage.updateUser(req.user!.id, { password: hashed });
+      return res.json({ message: "Password changed successfully" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   app.get("/api/auth/me", async (req: Request, res: Response) => {
     try {
       if (!req.session.userId) {
@@ -1194,6 +1220,28 @@ export async function registerRoutes(
       return res.status(201).json(quiz);
     } catch (error) {
       console.error("Error creating quiz:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/quizzes/:id", async (req: Request, res: Response) => {
+    try {
+      const quizzes = await storage.getAllQuizzes();
+      const quiz = (quizzes as any[]).find((q: any) => q.id === req.params.id);
+      if (!quiz) return res.status(404).json({ error: "Quiz not found" });
+      return res.json(quiz);
+    } catch (error) {
+      console.error("Error fetching quiz:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/quizzes/:id/questions", async (req: Request, res: Response) => {
+    try {
+      const questions = await storage.getQuestionsByQuiz(req.params.id);
+      return res.json(questions);
+    } catch (error) {
+      console.error("Error fetching quiz questions:", error);
       return res.status(500).json({ error: "Internal server error" });
     }
   });

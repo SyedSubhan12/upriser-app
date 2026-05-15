@@ -162,3 +162,27 @@ export interface AnswerResult {
   explanation?: string;
   aiFeedback?: string;
 }
+
+export interface QuizQuestion {
+  id: string;
+  quizId: string;
+  questionText: string;
+  options: string[];
+  correctOptionIndex: number;
+  explanation?: string;
+  order?: number;
+  marks?: number;
+}
+
+export interface Material {
+  id: string;
+  title: string;
+  description?: string;
+  type?: string;
+  fileUrl?: string;
+  fileSize?: number;
+  subjectId?: string;
+  uploaderId?: string;
+  status?: string;
+  createdAt?: string;
+}

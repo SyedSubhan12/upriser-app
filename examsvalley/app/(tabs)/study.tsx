@@ -1,84 +1,81 @@
 import React, { useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, Platform,
+  View, Text, ScrollView, TouchableOpacity, StyleSheet, Platform, ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useQuery } from '@tanstack/react-query';
 import { Colors } from '@/constants/colors';
+import { api, Subject, Material } from '@/lib/api';
 
-const COURSES = [
-  {
-    id: '1',
-    subject: 'Mathematics',
-    title: 'Advanced Calculus',
-    description: 'Derivatives, integrals, and limit theorems',
-    module: 'Chapter 4',
-    progress: 65,
-    lessons: 12,
-    duration: '4h 30m',
-    icon: 'calculator-outline',
-    iconColor: Colors.tertiary,
-    bgColor: Colors.tertiary + '18',
-  },
-  {
-    id: '2',
-    subject: 'Biology',
-    title: 'Biology 101',
-    description: 'Cellular Structures & Processes',
-    module: 'Module 2',
-    progress: 30,
-    lessons: 8,
-    duration: '2h 15m',
-    icon: 'leaf-outline',
-    iconColor: Colors.secondary,
-    bgColor: Colors.secondary + '18',
-  },
-  {
-    id: '3',
-    subject: 'Computer Science',
-    title: 'Intro to Computer Science',
-    description: 'Algorithms, data structures, and programming paradigms',
-    module: 'Module 3',
-    progress: 75,
-    lessons: 15,
-    duration: '6h 00m',
-    icon: 'code-slash-outline',
-    iconColor: Colors.primary,
-    bgColor: Colors.primary + '18',
-  },
-  {
-    id: '4',
-    subject: 'Economics',
-    title: 'Macroeconomic Theories',
-    description: 'DSGE models, inflation, and fiscal policy',
-    module: 'Chapter 1',
-    progress: 10,
-    lessons: 10,
-    duration: '3h 45m',
-    icon: 'trending-up-outline',
-    iconColor: Colors.accentWarning,
-    bgColor: Colors.accentWarning + '18',
-  },
-];
-
-const FEATURED_LESSON = {
-  id: '1',
-  title: 'Advanced Macroeconomic Theories',
-  subtitle: 'DSGE Models & Policy Impact',
-  instructor: 'Dr. Sarah Jenkins',
-  duration: '35 mins',
-  module: 'Economics · Module 1',
+const SUBJECT_ICONS: Record<string, { icon: string; color: string }> = {
+  mathematics: { icon: 'calculator-outline', color: Colors.tertiary },
+  physics: { icon: 'planet-outline', color: Colors.primary },
+  chemistry: { icon: 'flask-outline', color: Colors.accentError },
+  biology: { icon: 'leaf-outline', color: Colors.secondary },
+  economics: { icon: 'trending-up-outline', color: Colors.accentWarning },
+  accounting: { icon: 'cash-outline', color: Colors.accentSuccess },
+  'computer science': { icon: 'code-slash-outline', color: Colors.primary },
+  'business studies': { icon: 'briefcase-outline', color: Colors.tertiary },
+  history: { icon: 'time-outline', color: Colors.accentWarning },
+  geography: { icon: 'earth-outline', color: Colors.secondary },
+  english: { icon: 'book-outline', color: Colors.primary },
+  literature: { icon: 'library-outline', color: Colors.tertiary },
+  art: { icon: 'color-palette-outline', color: Colors.accentError },
+  music: { icon: 'musical-notes-outline', color: Colors.secondary },
+  default: { icon: 'school-outline', color: Colors.primary },
 };
+
+function getSubjectMeta(name: string) {
+  const lower = (name || '').toLowerCase();
+  for (const key of Object.keys(SUBJECT_ICONS)) {
+    if (lower.includes(key)) return SUBJECT_ICONS[key];
+  }
+  return SUBJECT_ICONS.default;
+}
+
+function getMaterialIcon(type?: string) {
+  const t = (type || '').toLowerCase();
+  if (t.includes('video') || t.includes('mp4')) return { icon: 'videocam-outline', color: Colors.secondary };
+  if (t.includes('doc') || t.includes('word')) return { icon: 'document-text-outline', color: Colors.primary };
+  if (t.includes('slide') || t.includes('ppt')) return { icon: 'easel-outline', color: Colors.accentWarning };
+  return { icon: 'document-outline', color: Colors.accentError };
+}
+
+function formatSize(bytes?: number): string {
+  if (!bytes) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export default function StudyScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'courses' | 'materials'>('courses');
+  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery<Subject[]>({
+    queryKey: ['subjects'],
+    queryFn: () => api.get<Subject[]>('/api/subjects'),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { data: materials = [], isLoading: materialsLoading } = useQuery<Material[]>({
+    queryKey: ['materials', selectedSubject],
+    queryFn: () => api.get<Material[]>(`/api/materials${selectedSubject ? `?subjectId=${selectedSubject}` : ''}`),
+    staleTime: 3 * 60 * 1000,
+  });
+
+  const featuredSubject = subjects.find(s =>
+    ['mathematics', 'physics', 'biology', 'chemistry'].some(n =>
+      (s.subjectName || s.name || '').toLowerCase().includes(n)
+    )
+  ) || subjects[0];
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0) }]}>
-      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>ExamsValley</Text>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.push('/announcements')}>
@@ -87,45 +84,54 @@ export default function StudyScreen() {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
-        {/* Hero */}
         <View style={styles.hero}>
-          <Text style={styles.heroTitle}>Continue Learning</Text>
-          <Text style={styles.heroSubtitle}>Pick up where you left off</Text>
+          <Text style={styles.heroTitle}>Study Hub</Text>
+          <Text style={styles.heroSubtitle}>Browse subjects and study materials</Text>
         </View>
 
-        {/* Featured Lesson */}
-        <TouchableOpacity style={styles.featuredCard} activeOpacity={0.9}>
-          <View style={styles.featuredOverlay}>
-            <View style={styles.featuredBadge}>
-              <Ionicons name="play-circle" size={14} color={Colors.onPrimary} />
-              <Text style={styles.featuredBadgeText}>NOW PLAYING</Text>
-            </View>
-            <Text style={styles.featuredModule}>{FEATURED_LESSON.module}</Text>
-            <Text style={styles.featuredTitle}>{FEATURED_LESSON.title}</Text>
-            <Text style={styles.featuredSubtitle}>{FEATURED_LESSON.subtitle}</Text>
-            <View style={styles.featuredMeta}>
-              <View style={styles.metaItem}>
-                <Ionicons name="time-outline" size={13} color='rgba(255,255,255,0.8)' />
-                <Text style={styles.metaText}>{FEATURED_LESSON.duration}</Text>
+        {featuredSubject && (
+          <TouchableOpacity
+            style={styles.featuredCard}
+            activeOpacity={0.9}
+            onPress={() => router.push('/quiz/mcq')}
+          >
+            <View style={styles.featuredOverlay}>
+              <View style={styles.featuredBadge}>
+                <Ionicons name="flash" size={12} color={Colors.onPrimary} />
+                <Text style={styles.featuredBadgeText}>QUICK START</Text>
               </View>
-              <View style={styles.metaItem}>
-                <Ionicons name="person-outline" size={13} color='rgba(255,255,255,0.8)' />
-                <Text style={styles.metaText}>{FEATURED_LESSON.instructor}</Text>
+              <Text style={styles.featuredModule}>
+                {(featuredSubject.subjectName || featuredSubject.name || '').toUpperCase()}
+              </Text>
+              <Text style={styles.featuredTitle}>Start MCQ Practice</Text>
+              <Text style={styles.featuredSubtitle}>
+                Test your knowledge with {subjects.length}+ subjects available
+              </Text>
+              <View style={styles.featuredMeta}>
+                <View style={styles.metaItem}>
+                  <Ionicons name="library-outline" size={13} color="rgba(255,255,255,0.8)" />
+                  <Text style={styles.metaText}>{subjects.length} subjects</Text>
+                </View>
+                <View style={styles.metaItem}>
+                  <Ionicons name="flash-outline" size={13} color="rgba(255,255,255,0.8)" />
+                  <Text style={styles.metaText}>Practice mode</Text>
+                </View>
               </View>
             </View>
-          </View>
-          <View style={styles.playBtn}>
-            <Ionicons name="play" size={26} color={Colors.primary} />
-          </View>
-        </TouchableOpacity>
+            <View style={styles.playBtn}>
+              <Ionicons name="arrow-forward" size={22} color={Colors.primary} />
+            </View>
+          </TouchableOpacity>
+        )}
 
-        {/* Tab Toggle */}
         <View style={styles.tabToggle}>
           <TouchableOpacity
             style={[styles.tabBtn, activeTab === 'courses' && styles.tabBtnActive]}
             onPress={() => setActiveTab('courses')}
           >
-            <Text style={[styles.tabBtnText, activeTab === 'courses' && styles.tabBtnTextActive]}>My Courses</Text>
+            <Text style={[styles.tabBtnText, activeTab === 'courses' && styles.tabBtnTextActive]}>
+              Subjects ({subjects.length})
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.tabBtn, activeTab === 'materials' && styles.tabBtnActive]}
@@ -135,70 +141,140 @@ export default function StudyScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Course List */}
         {activeTab === 'courses' && (
-          <View style={styles.courseList}>
-            {COURSES.map(course => (
-              <TouchableOpacity key={course.id} style={styles.courseCard} activeOpacity={0.85}>
-                <View style={styles.courseCardTop}>
-                  <View style={[styles.courseIcon, { backgroundColor: course.bgColor }]}>
-                    <Ionicons name={course.icon as any} size={22} color={course.iconColor} />
-                  </View>
-                  <View style={styles.moduleBadge}>
-                    <Text style={styles.moduleBadgeText}>{course.module}</Text>
-                  </View>
-                </View>
-                <Text style={styles.courseSubject}>{course.subject}</Text>
-                <Text style={styles.courseTitle}>{course.title}</Text>
-                <Text style={styles.courseDesc}>{course.description}</Text>
-                <View style={styles.courseMeta}>
-                  <View style={styles.metaItem}>
-                    <Ionicons name="play-circle-outline" size={13} color={Colors.textSecondary} />
-                    <Text style={styles.metaTextDark}>{course.lessons} lessons</Text>
-                  </View>
-                  <View style={styles.metaItem}>
-                    <Ionicons name="time-outline" size={13} color={Colors.textSecondary} />
-                    <Text style={styles.metaTextDark}>{course.duration}</Text>
-                  </View>
-                </View>
-                <View style={styles.progressSection}>
-                  <View style={styles.progressLabelRow}>
-                    <Text style={styles.progressLabel}>Progress</Text>
-                    <Text style={styles.progressPct}>{course.progress}%</Text>
-                  </View>
-                  <View style={styles.progressTrack}>
-                    <View style={[styles.progressFill, { width: `${course.progress}%` }]} />
-                  </View>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <>
+            {subjectsLoading ? (
+              <ActivityIndicator color={Colors.primary} style={{ marginVertical: 32 }} />
+            ) : subjects.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Ionicons name="school-outline" size={48} color={Colors.outlineVariant} />
+                <Text style={styles.emptyTitle}>No Subjects Found</Text>
+                <Text style={styles.emptyDesc}>Subjects will appear here once added by your institution.</Text>
+              </View>
+            ) : (
+              <View style={styles.courseList}>
+                {subjects.map(subject => {
+                  const name = subject.subjectName || subject.name || '';
+                  const code = subject.subjectCode || subject.code;
+                  const { icon, color } = getSubjectMeta(name);
+                  return (
+                    <TouchableOpacity
+                      key={subject.id}
+                      style={styles.courseCard}
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        setSelectedSubject(subject.id);
+                        setActiveTab('materials');
+                      }}
+                    >
+                      <View style={styles.courseCardTop}>
+                        <View style={[styles.courseIcon, { backgroundColor: color + '18' }]}>
+                          <Ionicons name={icon as any} size={22} color={color} />
+                        </View>
+                        {code && (
+                          <View style={styles.codeBadge}>
+                            <Text style={styles.codeBadgeText}>{code}</Text>
+                          </View>
+                        )}
+                      </View>
+                      <Text style={styles.courseTitle}>{name}</Text>
+                      <View style={styles.courseActions}>
+                        <TouchableOpacity
+                          style={styles.practiceBtn}
+                          onPress={() => {
+                            router.push('/quiz/mcq');
+                          }}
+                        >
+                          <Ionicons name="flash-outline" size={13} color={Colors.primary} />
+                          <Text style={styles.practiceBtnText}>MCQ Practice</Text>
+                        </TouchableOpacity>
+                        <View style={styles.arrowWrap}>
+                          <Ionicons name="chevron-forward" size={16} color={Colors.outlineVariant} />
+                        </View>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+          </>
         )}
 
         {activeTab === 'materials' && (
           <View style={styles.materialsSection}>
-            {[
-              { name: 'Lecture Slides - Advanced Calculus', size: '2.4 MB', type: 'PDF', color: Colors.accentError },
-              { name: 'Biology Lab Manual', size: '5.1 MB', type: 'PDF', color: Colors.accentError },
-              { name: 'CS101 Practice Problems', size: '890 KB', type: 'DOC', color: Colors.primary },
-              { name: 'Economics Formula Sheet', size: '340 KB', type: 'PDF', color: Colors.accentError },
-              { name: 'Intro to CS - Video Lecture', size: '120 MB', type: 'MP4', color: Colors.secondary },
-            ].map((m, i) => (
-              <TouchableOpacity key={i} style={styles.materialRow} activeOpacity={0.8}>
-                <View style={[styles.materialIcon, { backgroundColor: m.color + '18' }]}>
-                  <Ionicons
-                    name={m.type === 'MP4' ? 'videocam-outline' : m.type === 'DOC' ? 'document-text-outline' : 'document-outline'}
-                    size={20}
-                    color={m.color}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.materialName}>{m.name}</Text>
-                  <Text style={styles.materialMeta}>{m.size} · {m.type}</Text>
-                </View>
-                <Ionicons name="cloud-download-outline" size={20} color={Colors.primary} />
+            {selectedSubject && (
+              <TouchableOpacity
+                style={styles.clearFilter}
+                onPress={() => setSelectedSubject(null)}
+              >
+                <Ionicons name="close-circle" size={16} color={Colors.primary} />
+                <Text style={styles.clearFilterText}>
+                  Filtering: {subjects.find(s => s.id === selectedSubject)?.subjectName || 'Subject'}
+                </Text>
               </TouchableOpacity>
-            ))}
+            )}
+
+            {!selectedSubject && (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.filterChips}
+              >
+                <TouchableOpacity
+                  style={[styles.filterChip, !selectedSubject && styles.filterChipActive]}
+                  onPress={() => setSelectedSubject(null)}
+                >
+                  <Text style={[styles.filterChipText, !selectedSubject && styles.filterChipTextActive]}>All</Text>
+                </TouchableOpacity>
+                {subjects.slice(0, 10).map(s => (
+                  <TouchableOpacity
+                    key={s.id}
+                    style={[styles.filterChip, selectedSubject === s.id && styles.filterChipActive]}
+                    onPress={() => setSelectedSubject(selectedSubject === s.id ? null : s.id)}
+                  >
+                    <Text style={[styles.filterChipText, selectedSubject === s.id && styles.filterChipTextActive]}>
+                      {s.subjectName || s.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            )}
+
+            {materialsLoading ? (
+              <ActivityIndicator color={Colors.primary} style={{ marginVertical: 32 }} />
+            ) : materials.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Ionicons name="folder-open-outline" size={48} color={Colors.outlineVariant} />
+                <Text style={styles.emptyTitle}>No Materials Yet</Text>
+                <Text style={styles.emptyDesc}>
+                  {selectedSubject
+                    ? 'No approved materials for this subject yet.'
+                    : 'Study materials uploaded by educators will appear here once approved.'}
+                </Text>
+              </View>
+            ) : (
+              materials.map((m, i) => {
+                const { icon, color } = getMaterialIcon(m.type);
+                return (
+                  <TouchableOpacity key={m.id || i} style={styles.materialRow} activeOpacity={0.8}>
+                    <View style={[styles.materialIcon, { backgroundColor: color + '18' }]}>
+                      <Ionicons name={icon as any} size={20} color={color} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.materialName} numberOfLines={2}>{m.title}</Text>
+                      <Text style={styles.materialMeta}>
+                        {[m.type?.toUpperCase(), formatSize(m.fileSize)].filter(Boolean).join(' · ')}
+                      </Text>
+                    </View>
+                    {m.fileUrl ? (
+                      <Ionicons name="cloud-download-outline" size={20} color={Colors.primary} />
+                    ) : (
+                      <Ionicons name="eye-outline" size={20} color={Colors.outlineVariant} />
+                    )}
+                  </TouchableOpacity>
+                );
+              })
+            )}
           </View>
         )}
       </ScrollView>
@@ -229,13 +305,8 @@ const styles = StyleSheet.create({
     borderRadius: Colors.radiusLg,
     backgroundColor: Colors.primary,
     overflow: 'hidden',
-    height: 180,
+    height: 160,
     justifyContent: 'flex-end',
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 6,
   },
   featuredOverlay: { padding: 16 },
   featuredBadge: {
@@ -252,33 +323,27 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   featuredModule: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: 'SourceSans3_600SemiBold',
     color: 'rgba(255,255,255,0.7)',
     marginBottom: 4,
     letterSpacing: 0.3,
   },
   featuredTitle: { fontSize: 18, fontFamily: 'Lexend_700Bold', color: Colors.onPrimary, marginBottom: 4 },
-  featuredSubtitle: { fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: 'rgba(255,255,255,0.8)', marginBottom: 10 },
+  featuredSubtitle: { fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: 'rgba(255,255,255,0.8)', marginBottom: 8 },
   featuredMeta: { flexDirection: 'row', gap: 16 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaText: { fontSize: 12, fontFamily: 'SourceSans3_400Regular', color: 'rgba(255,255,255,0.8)' },
-  metaTextDark: { fontSize: 12, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary },
   playBtn: {
     position: 'absolute',
     top: 16,
     right: 16,
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: Colors.onPrimary,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 4,
   },
   tabToggle: {
     flexDirection: 'row',
@@ -294,7 +359,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: Colors.radius,
   },
-  tabBtnActive: { backgroundColor: Colors.surfaceCard, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, elevation: 1 },
+  tabBtnActive: { backgroundColor: Colors.surfaceCard },
   tabBtnText: { fontSize: 14, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onSurfaceVariant },
   tabBtnTextActive: { color: Colors.textPrimary },
   courseList: { paddingHorizontal: 16, gap: 12 },
@@ -304,44 +369,55 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     borderColor: Colors.borderSubtle,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
-    marginBottom: 12,
+    marginBottom: 4,
   },
-  courseCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
+  courseCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 },
   courseIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  moduleBadge: {
+  codeBadge: {
     backgroundColor: Colors.surfaceContainerHighest,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: Colors.radiusFull,
   },
-  moduleBadgeText: { fontSize: 11, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onSurfaceVariant },
-  courseSubject: {
-    fontSize: 11,
-    fontFamily: 'SourceSans3_600SemiBold',
-    color: Colors.textSecondary,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  courseTitle: { fontSize: 17, fontFamily: 'Lexend_600SemiBold', color: Colors.textPrimary, marginBottom: 4 },
-  courseDesc: { fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary, marginBottom: 12 },
-  courseMeta: { flexDirection: 'row', gap: 16, marginBottom: 12 },
-  progressSection: { gap: 4 },
-  progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  progressLabel: { fontSize: 11, fontFamily: 'SourceSans3_600SemiBold', color: Colors.textSecondary },
-  progressPct: { fontSize: 11, fontFamily: 'SourceSans3_600SemiBold', color: Colors.textSecondary },
-  progressTrack: {
-    height: 6,
-    backgroundColor: Colors.surfaceContainerHighest,
+  codeBadgeText: { fontSize: 11, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onSurfaceVariant },
+  courseTitle: { fontSize: 16, fontFamily: 'Lexend_600SemiBold', color: Colors.textPrimary, marginBottom: 12 },
+  courseActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  practiceBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: Colors.primary + '14',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
     borderRadius: Colors.radiusFull,
-    overflow: 'hidden',
   },
-  progressFill: { height: 6, backgroundColor: Colors.secondary, borderRadius: Colors.radiusFull },
+  practiceBtnText: { fontSize: 12, fontFamily: 'SourceSans3_600SemiBold', color: Colors.primary },
+  arrowWrap: { padding: 4 },
+  clearFilter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginHorizontal: 16,
+    marginBottom: 12,
+    backgroundColor: Colors.primaryContainer,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: Colors.radiusFull,
+    alignSelf: 'flex-start',
+  },
+  clearFilterText: { fontSize: 13, fontFamily: 'SourceSans3_600SemiBold', color: Colors.primary },
+  filterChips: { paddingHorizontal: 16, gap: 8, marginBottom: 16 },
+  filterChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    backgroundColor: Colors.surfaceCard,
+    borderRadius: Colors.radiusFull,
+    borderWidth: 1.5,
+    borderColor: Colors.borderSubtle,
+  },
+  filterChipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+  filterChipText: { fontSize: 13, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onSurface },
+  filterChipTextActive: { color: Colors.onPrimary },
   materialsSection: { paddingHorizontal: 16, gap: 8 },
   materialRow: {
     flexDirection: 'row',
@@ -352,9 +428,12 @@ const styles = StyleSheet.create({
     padding: 14,
     borderWidth: 1,
     borderColor: Colors.borderSubtle,
-    marginBottom: 8,
+    marginBottom: 4,
   },
   materialIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   materialName: { fontSize: 14, fontFamily: 'SourceSans3_600SemiBold', color: Colors.textPrimary, marginBottom: 2 },
   materialMeta: { fontSize: 12, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary },
+  emptyState: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 32 },
+  emptyTitle: { fontSize: 17, fontFamily: 'Lexend_600SemiBold', color: Colors.textPrimary, marginTop: 14, textAlign: 'center' },
+  emptyDesc: { fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary, marginTop: 8, textAlign: 'center', lineHeight: 20 },
 });

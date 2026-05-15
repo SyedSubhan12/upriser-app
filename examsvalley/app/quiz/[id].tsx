@@ -1,74 +1,34 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  Platform, Animated,
+  Platform, Animated, ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { useQuery } from '@tanstack/react-query';
 import { Colors } from '@/constants/colors';
-
-const QUIZ_DATA: Record<string, { title: string; subject: string; questions: { id: string; text: string; context?: string; options: string[]; correct: number }[] }> = {
-  default: {
-    title: 'Software Engineering Principles',
-    subject: 'Computer Science',
-    questions: [
-      {
-        id: '1',
-        text: 'Which of the following best describes the Single Responsibility Principle?',
-        context: 'Consider the SOLID design principles in object-oriented programming context.',
-        options: [
-          'A class should have one, and only one, reason to change.',
-          'Software entities should be open for extension, but closed for modification.',
-          'Clients should not be forced to depend upon interfaces they do not use.',
-          'High-level modules should not depend on low-level modules.',
-        ],
-        correct: 0,
-      },
-      {
-        id: '2',
-        text: 'What is the time complexity of binary search?',
-        context: 'Assume the input array is sorted in ascending order.',
-        options: ['O(n)', 'O(log n)', 'O(n²)', 'O(1)'],
-        correct: 1,
-      },
-      {
-        id: '3',
-        text: 'Which HTTP method is idempotent but NOT safe?',
-        context: 'REST API design principles apply here.',
-        options: ['GET', 'POST', 'PUT', 'DELETE'],
-        correct: 2,
-      },
-      {
-        id: '4',
-        text: 'In React, what hook is used to run side effects?',
-        context: '',
-        options: ['useState', 'useEffect', 'useContext', 'useMemo'],
-        correct: 1,
-      },
-      {
-        id: '5',
-        text: 'What does SQL JOIN return by default (INNER JOIN)?',
-        context: '',
-        options: [
-          'All rows from both tables',
-          'Only matching rows from both tables',
-          'All rows from the left table',
-          'All rows from the right table',
-        ],
-        correct: 1,
-      },
-    ],
-  },
-};
+import { api, Quiz, QuizQuestion } from '@/lib/api';
 
 export default function QuizScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const quiz = QUIZ_DATA[id as string] ?? QUIZ_DATA.default;
-  const questions = quiz.questions;
+
+  const { data: quiz, isLoading: quizLoading, error: quizError } = useQuery<Quiz>({
+    queryKey: ['quiz', id],
+    queryFn: () => api.get<Quiz>(`/api/quizzes/${id}`),
+    enabled: !!id,
+  });
+
+  const { data: questions = [], isLoading: questionsLoading } = useQuery<QuizQuestion[]>({
+    queryKey: ['quiz-questions', id],
+    queryFn: () => api.get<QuizQuestion[]>(`/api/quizzes/${id}/questions`),
+    enabled: !!id,
+  });
+
+  const isLoading = quizLoading || questionsLoading;
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selected, setSelected] = useState<Record<string, number>>({});
@@ -77,8 +37,9 @@ export default function QuizScreen() {
   const [timeLeft, setTimeLeft] = useState(600);
   const progressAnim = useRef(new Animated.Value(0)).current;
 
-  const current = questions[currentIdx];
-  const progress = (currentIdx + 1) / questions.length;
+  const sortedQuestions = [...questions].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const current = sortedQuestions[currentIdx];
+  const progress = sortedQuestions.length > 0 ? (currentIdx + 1) / sortedQuestions.length : 0;
 
   useEffect(() => {
     Animated.timing(progressAnim, {
@@ -89,7 +50,7 @@ export default function QuizScreen() {
   }, [currentIdx]);
 
   useEffect(() => {
-    if (showResult) return;
+    if (showResult || sortedQuestions.length === 0) return;
     const timer = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) { clearInterval(timer); setShowResult(true); return 0; }
@@ -97,16 +58,19 @@ export default function QuizScreen() {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [showResult]);
+  }, [showResult, sortedQuestions.length]);
 
-  const formatTime = (s: number) => `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`;
+  const formatTime = (s: number) =>
+    `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`;
 
   function selectOption(idx: number) {
+    if (!current) return;
     Haptics.selectionAsync();
     setSelected(prev => ({ ...prev, [current.id]: idx }));
   }
 
   function toggleFlag() {
+    if (!current) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setFlagged(prev => {
       const next = new Set(prev);
@@ -117,7 +81,7 @@ export default function QuizScreen() {
   }
 
   function goNext() {
-    if (currentIdx < questions.length - 1) {
+    if (currentIdx < sortedQuestions.length - 1) {
       setCurrentIdx(i => i + 1);
     } else {
       setShowResult(true);
@@ -128,9 +92,59 @@ export default function QuizScreen() {
     if (currentIdx > 0) setCurrentIdx(i => i - 1);
   }
 
+  if (isLoading) {
+    return (
+      <View style={[styles.container, styles.centered, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0) }]}>
+        <ActivityIndicator size="large" color={Colors.primary} />
+        <Text style={styles.loadingText}>Loading quiz...</Text>
+      </View>
+    );
+  }
+
+  if (quizError || !quiz) {
+    return (
+      <View style={[styles.container, styles.centered, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0) }]}>
+        <Ionicons name="alert-circle-outline" size={52} color={Colors.accentError} />
+        <Text style={styles.emptyTitle}>Quiz Not Found</Text>
+        <Text style={styles.emptyDesc}>This quiz could not be loaded. Please try again.</Text>
+        <TouchableOpacity style={styles.backBtnLg} onPress={() => router.back()}>
+          <Text style={styles.backBtnLgText}>Go Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  if (sortedQuestions.length === 0) {
+    return (
+      <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0) }]}>
+        <View style={styles.quizHeader}>
+          <TouchableOpacity style={styles.headerBtn} onPress={() => router.back()}>
+            <Ionicons name="arrow-back" size={22} color={Colors.onSurfaceVariant} />
+          </TouchableOpacity>
+          <Text style={styles.quizHeaderTitle} numberOfLines={1}>{quiz.title}</Text>
+          <View style={{ width: 40 }} />
+        </View>
+        <View style={[styles.centered, { flex: 1 }]}>
+          <Ionicons name="document-text-outline" size={64} color={Colors.outlineVariant} />
+          <Text style={styles.emptyTitle}>No Questions Yet</Text>
+          <Text style={styles.emptyDesc}>
+            This quiz doesn't have any questions added yet. Check back later or try MCQ Practice instead.
+          </Text>
+          <TouchableOpacity style={styles.backBtnLg} onPress={() => router.push('/quiz/mcq')}>
+            <Ionicons name="flash-outline" size={16} color={Colors.onPrimary} />
+            <Text style={styles.backBtnLgText}>Try MCQ Practice</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.outlineBtn} onPress={() => router.back()}>
+            <Text style={styles.outlineBtnText}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
   if (showResult) {
-    const correct = questions.filter(q => selected[q.id] === q.correct).length;
-    const score = Math.round((correct / questions.length) * 100);
+    const correct = sortedQuestions.filter(q => selected[q.id] === q.correctOptionIndex).length;
+    const score = Math.round((correct / sortedQuestions.length) * 100);
     const grade = score >= 90 ? 'A' : score >= 80 ? 'B+' : score >= 70 ? 'B' : score >= 60 ? 'C' : 'F';
     const gradeColor = score >= 80 ? Colors.accentSuccess : score >= 60 ? Colors.accentWarning : Colors.accentError;
 
@@ -153,7 +167,7 @@ export default function QuizScreen() {
             </View>
             <View style={styles.resStat}>
               <Ionicons name="close-circle" size={24} color={Colors.accentError} />
-              <Text style={styles.resStatNum}>{questions.length - correct}</Text>
+              <Text style={styles.resStatNum}>{sortedQuestions.length - correct}</Text>
               <Text style={styles.resStatLbl}>Incorrect</Text>
             </View>
             <View style={styles.resStat}>
@@ -162,33 +176,38 @@ export default function QuizScreen() {
               <Text style={styles.resStatLbl}>Time</Text>
             </View>
           </View>
-          {/* Answer Review */}
           <Text style={styles.reviewTitle}>Answer Review</Text>
-          {questions.map((q, qi) => (
+          {sortedQuestions.map((q, qi) => (
             <View key={q.id} style={styles.reviewCard}>
               <View style={styles.reviewQHeader}>
                 <Text style={styles.reviewQNum}>Q{qi + 1}</Text>
-                {selected[q.id] === q.correct ? (
+                {selected[q.id] === q.correctOptionIndex ? (
                   <Ionicons name="checkmark-circle" size={20} color={Colors.accentSuccess} />
                 ) : (
                   <Ionicons name="close-circle" size={20} color={Colors.accentError} />
                 )}
               </View>
-              <Text style={styles.reviewQText}>{q.text}</Text>
-              {q.options.map((opt, oi) => (
+              <Text style={styles.reviewQText}>{q.questionText}</Text>
+              {(q.options || []).map((opt, oi) => (
                 <View key={oi} style={[
                   styles.reviewOption,
-                  oi === q.correct && { backgroundColor: Colors.accentSuccess + '18', borderColor: Colors.accentSuccess },
-                  selected[q.id] === oi && oi !== q.correct && { backgroundColor: Colors.accentError + '18', borderColor: Colors.accentError },
+                  oi === q.correctOptionIndex && { backgroundColor: Colors.accentSuccess + '18', borderColor: Colors.accentSuccess },
+                  selected[q.id] === oi && oi !== q.correctOptionIndex && { backgroundColor: Colors.accentError + '18', borderColor: Colors.accentError },
                 ]}>
                   <Text style={[
                     styles.reviewOptionText,
-                    oi === q.correct && { color: Colors.accentSuccess },
-                    selected[q.id] === oi && oi !== q.correct && { color: Colors.accentError },
+                    oi === q.correctOptionIndex && { color: Colors.accentSuccess },
+                    selected[q.id] === oi && oi !== q.correctOptionIndex && { color: Colors.accentError },
                   ]}>{opt}</Text>
-                  {oi === q.correct && <Ionicons name="checkmark" size={14} color={Colors.accentSuccess} />}
+                  {oi === q.correctOptionIndex && <Ionicons name="checkmark" size={14} color={Colors.accentSuccess} />}
                 </View>
               ))}
+              {q.explanation ? (
+                <View style={styles.explanationBox}>
+                  <Ionicons name="bulb-outline" size={14} color={Colors.primary} />
+                  <Text style={styles.explanationText}>{q.explanation}</Text>
+                </View>
+              ) : null}
             </View>
           ))}
           <TouchableOpacity style={styles.doneBtn} onPress={() => router.back()}>
@@ -199,16 +218,17 @@ export default function QuizScreen() {
     );
   }
 
+  if (!current) return null;
+
   return (
     <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0) }]}>
-      {/* Header */}
       <View style={styles.quizHeader}>
         <TouchableOpacity style={styles.headerBtn} onPress={() => router.back()}>
           <Ionicons name="close" size={22} color={Colors.onSurfaceVariant} />
         </TouchableOpacity>
         <View style={styles.progressSection}>
           <View style={styles.progressInfo}>
-            <Text style={styles.progressText}>Question {currentIdx + 1} of {questions.length}</Text>
+            <Text style={styles.progressText}>Question {currentIdx + 1} of {sortedQuestions.length}</Text>
             <View style={styles.timerBadge}>
               <Ionicons name="timer-outline" size={13} color={Colors.accentWarning} />
               <Text style={[styles.timerText, timeLeft < 60 && { color: Colors.accentError }]}>{formatTime(timeLeft)}</Text>
@@ -231,18 +251,17 @@ export default function QuizScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Question */}
       <ScrollView
         style={styles.scrollArea}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {current.context ? (
-          <Text style={styles.questionContext}>{current.context}</Text>
-        ) : null}
-        <Text style={styles.questionText}>{current.text}</Text>
+        <View style={styles.marksBadge}>
+          <Text style={styles.marksText}>{current.marks ?? 1} mark{(current.marks ?? 1) !== 1 ? 's' : ''}</Text>
+        </View>
+        <Text style={styles.questionText}>{current.questionText}</Text>
 
-        {current.options.map((option, oi) => {
+        {(current.options || []).map((option, oi) => {
           const isSelected = selected[current.id] === oi;
           return (
             <TouchableOpacity
@@ -251,8 +270,10 @@ export default function QuizScreen() {
               onPress={() => selectOption(oi)}
               activeOpacity={0.8}
             >
-              <View style={[styles.optionRadio, isSelected && styles.optionRadioSelected]}>
-                {isSelected && <Ionicons name="checkmark" size={14} color={Colors.onPrimary} />}
+              <View style={[styles.optionLabel, isSelected && styles.optionLabelSelected]}>
+                <Text style={[styles.optionLabelText, isSelected && { color: Colors.onPrimary }]}>
+                  {String.fromCharCode(65 + oi)}
+                </Text>
               </View>
               <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>{option}</Text>
               {isSelected && <View style={styles.optionHighlight} />}
@@ -261,7 +282,6 @@ export default function QuizScreen() {
         })}
       </ScrollView>
 
-      {/* Bottom Nav */}
       <View style={[styles.bottomNav, { paddingBottom: insets.bottom + (Platform.OS === 'web' ? 34 : 8) }]}>
         <TouchableOpacity
           style={[styles.navBtn, styles.navBtnSecondary, currentIdx === 0 && { opacity: 0.4 }]}
@@ -271,15 +291,11 @@ export default function QuizScreen() {
           <Ionicons name="arrow-back" size={18} color={Colors.textSecondary} />
           <Text style={styles.navBtnTextSecondary}>Previous</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navBtn}
-          onPress={goNext}
-          activeOpacity={0.85}
-        >
+        <TouchableOpacity style={styles.navBtn} onPress={goNext} activeOpacity={0.85}>
           <Text style={styles.navBtnText}>
-            {currentIdx === questions.length - 1 ? 'Finish' : 'Next'}
+            {currentIdx === sortedQuestions.length - 1 ? 'Finish' : 'Next'}
           </Text>
-          <Ionicons name={currentIdx === questions.length - 1 ? 'checkmark' : 'arrow-forward'} size={18} color={Colors.onPrimary} />
+          <Ionicons name={currentIdx === sortedQuestions.length - 1 ? 'checkmark' : 'arrow-forward'} size={18} color={Colors.onPrimary} />
         </TouchableOpacity>
       </View>
     </View>
@@ -288,6 +304,48 @@ export default function QuizScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.surfaceBackground },
+  centered: { alignItems: 'center', justifyContent: 'center', padding: 32 },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 15,
+    fontFamily: 'SourceSans3_400Regular',
+    color: Colors.textSecondary,
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontFamily: 'Lexend_700Bold',
+    color: Colors.textPrimary,
+    marginTop: 16,
+    textAlign: 'center',
+  },
+  emptyDesc: {
+    fontSize: 14,
+    fontFamily: 'SourceSans3_400Regular',
+    color: Colors.textSecondary,
+    marginTop: 8,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+  backBtnLg: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 24,
+    backgroundColor: Colors.primary,
+    borderRadius: Colors.radiusMd,
+    paddingHorizontal: 24,
+    paddingVertical: 13,
+  },
+  backBtnLgText: { fontSize: 15, fontFamily: 'Lexend_600SemiBold', color: Colors.onPrimary },
+  outlineBtn: {
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: Colors.outline,
+    borderRadius: Colors.radiusMd,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+  },
+  outlineBtnText: { fontSize: 15, fontFamily: 'Lexend_600SemiBold', color: Colors.onSurfaceVariant },
   quizHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -297,6 +355,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.borderSubtle,
     gap: 8,
+  },
+  quizHeaderTitle: {
+    flex: 1,
+    fontSize: 16,
+    fontFamily: 'Lexend_600SemiBold',
+    color: Colors.textPrimary,
+    textAlign: 'center',
   },
   headerBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   progressSection: { flex: 1, gap: 6 },
@@ -313,14 +378,15 @@ const styles = StyleSheet.create({
   progressFill: { height: 4, backgroundColor: Colors.primary, borderRadius: Colors.radiusFull },
   scrollArea: { flex: 1 },
   scrollContent: { padding: 20, paddingBottom: 32 },
-  questionContext: {
-    fontSize: 14,
-    fontFamily: 'SourceSans3_400Regular',
-    color: Colors.textSecondary,
-    marginBottom: 12,
-    fontStyle: 'italic',
-    lineHeight: 20,
+  marksBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: Colors.primaryFixed,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Colors.radiusFull,
+    marginBottom: 14,
   },
+  marksText: { fontSize: 11, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onPrimaryFixed },
   questionText: {
     fontSize: 20,
     fontFamily: 'Lexend_700Bold',
@@ -331,23 +397,34 @@ const styles = StyleSheet.create({
   optionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
     backgroundColor: Colors.surfaceCard,
     borderRadius: Colors.radiusLg,
     borderWidth: 1.5,
     borderColor: Colors.borderSubtle,
-    padding: 16,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 1,
+    padding: 14,
+    marginBottom: 10,
     overflow: 'hidden',
   },
   optionCardSelected: {
     borderColor: Colors.primary,
-    backgroundColor: Colors.primaryFixed + '40',
+    backgroundColor: Colors.primaryFixed + '30',
+  },
+  optionLabel: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: Colors.outline,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  optionLabelSelected: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+  optionLabelText: {
+    fontSize: 13,
+    fontFamily: 'Lexend_600SemiBold',
+    color: Colors.onSurfaceVariant,
   },
   optionHighlight: {
     position: 'absolute',
@@ -356,19 +433,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: 4,
     backgroundColor: Colors.primary,
-    borderRadius: 2,
   },
-  optionRadio: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: Colors.outline,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  optionRadioSelected: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   optionText: {
     flex: 1,
     fontSize: 15,
@@ -395,20 +460,12 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: Colors.radiusMd,
     backgroundColor: Colors.primary,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 3,
   },
   navBtnSecondary: {
     backgroundColor: Colors.surfaceContainerLow,
-    shadowColor: 'transparent',
-    elevation: 0,
   },
   navBtnText: { fontSize: 15, fontFamily: 'Lexend_600SemiBold', color: Colors.onPrimary },
   navBtnTextSecondary: { fontSize: 15, fontFamily: 'Lexend_600SemiBold', color: Colors.textSecondary },
-  // Result page
   resultPage: { padding: 20 },
   resultHero: { alignItems: 'center', paddingVertical: 28 },
   resultCircle: {
@@ -420,11 +477,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 20,
     backgroundColor: Colors.surfaceCard,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
   },
   resultGrade: { fontSize: 28, fontFamily: 'Lexend_700Bold' },
   resultPct: { fontSize: 16, fontFamily: 'Lexend_600SemiBold' },
@@ -466,6 +518,16 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   reviewOptionText: { flex: 1, fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: Colors.onSurface, lineHeight: 18 },
+  explanationBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+    marginTop: 8,
+    padding: 10,
+    backgroundColor: Colors.primary + '10',
+    borderRadius: Colors.radius,
+  },
+  explanationText: { flex: 1, fontSize: 12, fontFamily: 'SourceSans3_400Regular', color: Colors.primary, lineHeight: 18 },
   doneBtn: {
     backgroundColor: Colors.primary,
     borderRadius: Colors.radiusMd,
