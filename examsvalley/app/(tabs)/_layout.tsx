@@ -14,8 +14,8 @@ export default function TabsLayout() {
           backgroundColor: Colors.surface,
           borderTopColor: Colors.borderSubtle,
           borderTopWidth: 1,
-          height: Platform.OS === 'web' ? 84 : 60,
-          paddingBottom: Platform.OS === 'web' ? 34 : 8,
+          height: Platform.OS === 'web' ? 84 : 64,
+          paddingBottom: Platform.OS === 'web' ? 34 : 10,
           paddingTop: 8,
           elevation: 0,
           shadowColor: '#000',
@@ -58,15 +58,6 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="results"
-        options={{
-          title: 'Results',
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'bar-chart' : 'bar-chart-outline'} size={22} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="library"
         options={{
           title: 'Library',
@@ -83,6 +74,11 @@ export default function TabsLayout() {
             <Ionicons name={focused ? 'person' : 'person-outline'} size={22} color={color} />
           ),
         }}
+      />
+      {/* Results is accessible from Profile — hidden from the tab bar */}
+      <Tabs.Screen
+        name="results"
+        options={{ href: null }}
       />
     </Tabs>
   );

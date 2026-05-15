@@ -25,13 +25,13 @@ args = "Start Backend"
 name = "Start application"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd examsvalley && npx expo start --web --port 5000"
-waitForPort = 5000
-
 [workflows.workflow.metadata]
 outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd examsvalley && npx expo start --web --port 5000 --tunnel"
+waitForPort = 5000
 
 [[workflows.workflow]]
 name = "Start Backend"

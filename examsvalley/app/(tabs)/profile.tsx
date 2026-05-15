@@ -6,6 +6,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
 import { Colors } from '@/constants/colors';
 import * as Haptics from 'expo-haptics';
@@ -118,6 +119,8 @@ export default function ProfileScreen() {
   const initials = user?.name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() ?? 'U';
   const isEducator = user?.role === 'educator';
 
+  const router = useRouter();
+
   const MENU_SECTIONS = [
     {
       title: 'Account',
@@ -145,6 +148,12 @@ export default function ProfileScreen() {
     {
       title: 'Learning',
       items: [
+        {
+          label: 'My Results',
+          icon: 'bar-chart-outline',
+          color: Colors.secondary,
+          onPress: () => router.push('/(tabs)/results'),
+        },
         {
           label: 'Saved Quizzes',
           icon: 'bookmark-outline',
