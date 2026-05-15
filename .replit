@@ -30,7 +30,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd examsvalley && REACT_NATIVE_PACKAGER_HOSTNAME=1fb0894a-5c23-48bd-a034-1497d2f01c90-00-6nogmlhdd192.expo.sisko.replit.dev npx expo start --web --port 5000"
+args = "cd examsvalley && bash start-with-tunnel.sh"
 waitForPort = 5000
 
 [[workflows.workflow]]
