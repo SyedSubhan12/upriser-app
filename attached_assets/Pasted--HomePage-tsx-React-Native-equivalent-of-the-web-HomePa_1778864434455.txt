@@ -1,0 +1,829 @@
+/**
+ * HomePage.tsx — React Native equivalent of the web HomePage component
+ *
+ * Dependencies (add to your project):
+ *   npm install react-native-linear-gradient
+ *   npm install @react-navigation/native (for navigation)
+ *   npm install react-native-reanimated
+ *   npm install react-query (or @tanstack/react-query)
+ *
+ * Usage:
+ *   import { HomePage } from './HomePage';
+ */
+
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  StyleSheet,
+  useColorScheme,
+  Animated,
+  Dimensions,
+  ActivityIndicator,
+  FlatList,
+  Platform,
+  StatusBar,
+} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { useQuery } from '@tanstack/react-query';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface Board {
+  id: string;
+  boardKey: string;
+  name: string;
+  description: string;
+  color?: string;
+  subjectCount?: number;
+}
+
+interface Feature {
+  icon: string;
+  title: string;
+  description: string;
+}
+
+// ─── Theme ────────────────────────────────────────────────────────────────────
+
+const lightTheme = {
+  background: '#FFFFFF',
+  backgroundSecondary: '#F8F9FA',
+  backgroundTertiary: '#F1F3F5',
+  text: '#0F172A',
+  textSecondary: '#64748B',
+  textMuted: '#94A3B8',
+  primary: '#6366F1',
+  primaryLight: '#EEF2FF',
+  primaryBorder: 'rgba(99,102,241,0.2)',
+  border: 'rgba(0,0,0,0.08)',
+  borderStrong: 'rgba(0,0,0,0.15)',
+  cardBg: '#FFFFFF',
+  heroBg: '#FFFFFF',
+  pillBg: 'rgba(255,255,255,0.9)',
+  sectionBg: 'rgba(255,255,255,0.6)',
+};
+
+const darkTheme = {
+  background: '#0F172A',
+  backgroundSecondary: '#1E293B',
+  backgroundTertiary: '#1E293B',
+  text: '#F8FAFC',
+  textSecondary: '#94A3B8',
+  textMuted: '#64748B',
+  primary: '#818CF8',
+  primaryLight: '#1E1B4B',
+  primaryBorder: 'rgba(129,140,248,0.3)',
+  border: 'rgba(255,255,255,0.08)',
+  borderStrong: 'rgba(255,255,255,0.15)',
+  cardBg: '#1E293B',
+  heroBg: '#0F172A',
+  pillBg: 'rgba(15,23,42,0.85)',
+  sectionBg: 'rgba(15,23,42,0.6)',
+};
+
+const BOARD_COLORS: Record<string, { bg: string; text: string; icon: string }> = {
+  caie: { bg: '#EFF6FF', text: '#1D4ED8', icon: '🎓' },
+  pearson: { bg: '#FFF7ED', text: '#C2410C', icon: '📘' },
+  ib: { bg: '#F0FDF4', text: '#15803D', icon: '🌐' },
+};
+
+const DARK_BOARD_COLORS: Record<string, { bg: string; text: string; icon: string }> = {
+  caie: { bg: '#1E3A5F', text: '#93C5FD', icon: '🎓' },
+  pearson: { bg: '#431407', text: '#FDBA74', icon: '📘' },
+  ib: { bg: '#14532D', text: '#86EFAC', icon: '🌐' },
+};
+
+const FEATURES: Feature[] = [
+  {
+    icon: '📄',
+    title: 'Past Papers',
+    description: 'Access thousands of past exam papers with mark schemes to practise under real conditions.',
+  },
+  {
+    icon: '📚',
+    title: 'Study Notes',
+    description: 'Comprehensive, syllabus-aligned notes written by top students and verified by teachers.',
+  },
+  {
+    icon: '📅',
+    title: 'Timetables',
+    description: 'Smart revision timetables that adapt to your exam schedule and learning pace.',
+  },
+  {
+    icon: '📋',
+    title: 'Syllabus Guide',
+    description: 'Every topic mapped to your syllabus so you never miss an examinable concept.',
+  },
+];
+
+// ─── Animated Dots Background (dark mode atmosphere) ─────────────────────────
+
+function AnimatedBackground({ isDark }: { isDark: boolean }) {
+  const anim1 = useRef(new Animated.Value(0)).current;
+  const anim2 = useRef(new Animated.Value(0)).current;
+  const anim3 = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const loop = (anim: Animated.Value, duration: number) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(anim, { toValue: 1, duration, useNativeDriver: true }),
+          Animated.timing(anim, { toValue: 0, duration, useNativeDriver: true }),
+        ])
+      ).start();
+
+    loop(anim1, 3200);
+    loop(anim2, 4100);
+    loop(anim3, 2800);
+  }, []);
+
+  if (!isDark) {
+    // Light mode: subtle radial-like blobs via absolute positioned Views
+    return (
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <View
+          style={{
+            position: 'absolute',
+            width: 400,
+            height: 400,
+            borderRadius: 200,
+            backgroundColor: 'rgba(147,197,253,0.07)',
+            top: -100,
+            right: -100,
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            width: 300,
+            height: 300,
+            borderRadius: 150,
+            backgroundColor: 'rgba(167,139,250,0.05)',
+            bottom: -50,
+            left: -80,
+          }}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      {/* Floating gradient orbs simulating FloatingLines mood */}
+      <Animated.View
+        style={{
+          position: 'absolute',
+          width: 280,
+          height: 280,
+          borderRadius: 140,
+          backgroundColor: 'rgba(56,189,248,0.06)',
+          top: -60,
+          right: -40,
+          opacity: anim1,
+        }}
+      />
+      <Animated.View
+        style={{
+          position: 'absolute',
+          width: 220,
+          height: 220,
+          borderRadius: 110,
+          backgroundColor: 'rgba(99,102,241,0.08)',
+          top: 80,
+          left: -60,
+          opacity: anim2,
+        }}
+      />
+      <Animated.View
+        style={{
+          position: 'absolute',
+          width: 180,
+          height: 180,
+          borderRadius: 90,
+          backgroundColor: 'rgba(236,72,153,0.06)',
+          bottom: 40,
+          right: 20,
+          opacity: anim3,
+        }}
+      />
+    </View>
+  );
+}
+
+// ─── Marquee Text (CurvedLoop equivalent — flat marquee for RN) ───────────────
+
+function MarqueeText({ isDark }: { isDark: boolean }) {
+  const MARQUEE_TEXT =
+    'Past Papers  •  Study Notes  •  Timetables  •  Syllabus  •  ';
+  const translateX = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.timing(translateX, {
+        toValue: -(SCREEN_WIDTH * 1.5),
+        duration: 14000,
+        useNativeDriver: true,
+      })
+    ).start();
+  }, []);
+
+  const text = MARQUEE_TEXT.repeat(4);
+
+  return (
+    <View style={styles.marqueeWrapper}>
+      <Animated.Text
+        style={[
+          styles.marqueeText,
+          { color: isDark ? 'rgba(248,250,252,0.85)' : '#0F172A', transform: [{ translateX }] },
+        ]}
+        numberOfLines={1}
+      >
+        {text}
+      </Animated.Text>
+    </View>
+  );
+}
+
+// ─── Board Tile ───────────────────────────────────────────────────────────────
+
+function BoardTile({ board, isDark }: { board: Board; isDark: boolean }) {
+  const navigation = useNavigation<any>();
+  const colors = isDark
+    ? DARK_BOARD_COLORS[board.boardKey] ?? { bg: '#1E293B', text: '#94A3B8', icon: '📖' }
+    : BOARD_COLORS[board.boardKey] ?? { bg: '#F8F9FA', text: '#475569', icon: '📖' };
+
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const onPressIn = () =>
+    Animated.spring(scale, { toValue: 0.97, useNativeDriver: true, speed: 20 }).start();
+  const onPressOut = () =>
+    Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 20 }).start();
+
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <TouchableOpacity
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        onPress={() => navigation.navigate('Board', { boardKey: board.boardKey })}
+        activeOpacity={1}
+        style={[
+          styles.boardTile,
+          {
+            backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
+            borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+          },
+        ]}
+      >
+        {/* Icon badge */}
+        <View style={[styles.boardIconBadge, { backgroundColor: colors.bg }]}>
+          <Text style={styles.boardIcon}>{colors.icon}</Text>
+        </View>
+
+        {/* Board name */}
+        <Text style={[styles.boardName, { color: isDark ? '#F8FAFC' : '#0F172A' }]}>
+          {board.name}
+        </Text>
+
+        {/* Description */}
+        <Text style={[styles.boardDescription, { color: isDark ? '#94A3B8' : '#64748B' }]}>
+          {board.description ?? `Official ${board.name} curriculum and exam resources.`}
+        </Text>
+
+        {/* Subject count pill */}
+        {board.subjectCount != null && (
+          <View style={[styles.boardPill, { backgroundColor: colors.bg }]}>
+            <Text style={[styles.boardPillText, { color: colors.text }]}>
+              {board.subjectCount} Subjects
+            </Text>
+          </View>
+        )}
+
+        {/* Arrow */}
+        <View style={styles.boardArrow}>
+          <Text style={[styles.boardArrowText, { color: isDark ? '#818CF8' : '#6366F1' }]}>
+            Explore →
+          </Text>
+        </View>
+      </TouchableOpacity>
+    </Animated.View>
+  );
+}
+
+// ─── Board Skeleton ───────────────────────────────────────────────────────────
+
+function BoardSkeleton({ isDark }: { isDark: boolean }) {
+  const shimmer = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(shimmer, { toValue: 1, duration: 900, useNativeDriver: true }),
+        Animated.timing(shimmer, { toValue: 0, duration: 900, useNativeDriver: true }),
+      ])
+    ).start();
+  }, []);
+
+  const opacity = shimmer.interpolate({ inputRange: [0, 1], outputRange: [0.4, 0.9] });
+
+  return (
+    <Animated.View
+      style={[
+        styles.boardTile,
+        {
+          backgroundColor: isDark ? '#1E293B' : '#F1F5F9',
+          borderColor: 'transparent',
+          opacity,
+          height: 200,
+        },
+      ]}
+    />
+  );
+}
+
+// ─── Feature Card ─────────────────────────────────────────────────────────────
+
+function FeatureCard({ feature, isDark }: { feature: Feature; isDark: boolean }) {
+  return (
+    <View
+      style={[
+        styles.featureCard,
+        {
+          backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
+          borderColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)',
+        },
+      ]}
+    >
+      <Text style={styles.featureIcon}>{feature.icon}</Text>
+      <Text style={[styles.featureTitle, { color: isDark ? '#F8FAFC' : '#0F172A' }]}>
+        {feature.title}
+      </Text>
+      <Text style={[styles.featureDesc, { color: isDark ? '#94A3B8' : '#64748B' }]}>
+        {feature.description}
+      </Text>
+    </View>
+  );
+}
+
+// ─── Features Section ─────────────────────────────────────────────────────────
+
+function FeaturesSection({ isDark }: { isDark: boolean }) {
+  return (
+    <View
+      style={[
+        styles.featuresSection,
+        { backgroundColor: isDark ? '#0F172A' : '#F8F9FA' },
+      ]}
+    >
+      <Text style={[styles.sectionTitle, { color: isDark ? '#F8FAFC' : '#0F172A' }]}>
+        Everything You Need to Excel
+      </Text>
+      <Text style={[styles.sectionSubtitle, { color: isDark ? '#94A3B8' : '#64748B' }]}>
+        Built for students who want to go beyond memorisation and truly understand their subjects.
+      </Text>
+
+      <View style={styles.featuresGrid}>
+        {FEATURES.map((f, i) => (
+          <FeatureCard key={i} feature={f} isDark={isDark} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+// ─── HomePage ─────────────────────────────────────────────────────────────────
+
+export function HomePage() {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+  const theme = isDark ? darkTheme : lightTheme;
+  const navigation = useNavigation<any>();
+
+  const { data: boards = [], isLoading } = useQuery<Board[]>({
+    queryKey: ['/api/curriculum/boards'],
+    queryFn: async () => {
+      const res = await fetch('/api/curriculum/boards');
+      return res.json();
+    },
+  });
+
+  const mainBoards = boards.filter((b) => ['caie', 'pearson', 'ib'].includes(b.boardKey));
+
+  const heroOpacity = useRef(new Animated.Value(0)).current;
+  const heroTranslate = useRef(new Animated.Value(20)).current;
+  const pillOpacity = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(pillOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
+      Animated.sequence([
+        Animated.delay(120),
+        Animated.parallel([
+          Animated.timing(heroOpacity, { toValue: 1, duration: 500, useNativeDriver: true }),
+          Animated.timing(heroTranslate, { toValue: 0, duration: 500, useNativeDriver: true }),
+        ]),
+      ]),
+    ]).start();
+  }, []);
+
+  return (
+    <View style={[styles.root, { backgroundColor: theme.background }]}>
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={theme.background}
+      />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* ── Hero Section ─────────────────────────────────────── */}
+        <View style={[styles.hero, { backgroundColor: theme.heroBg }]}>
+          <AnimatedBackground isDark={isDark} />
+
+          <View style={styles.heroInner}>
+            {/* "Your Complete Study Companion" pill */}
+            <Animated.View style={{ opacity: pillOpacity }}>
+              <View
+                style={[
+                  styles.heroPill,
+                  {
+                    backgroundColor: theme.pillBg,
+                    borderColor: theme.primaryBorder,
+                  },
+                ]}
+              >
+                <Text style={styles.heroPillIcon}>🎓</Text>
+                <Text style={[styles.heroPillText, { color: theme.primary }]}>
+                  Your Complete Study Companion
+                </Text>
+              </View>
+            </Animated.View>
+
+            {/* Heading */}
+            <Animated.Text
+              style={[
+                styles.heroHeading,
+                {
+                  color: theme.text,
+                  opacity: heroOpacity,
+                  transform: [{ translateY: heroTranslate }],
+                },
+              ]}
+            >
+              Master Your{'\n'}Curriculum
+            </Animated.Text>
+
+            {/* Subheading */}
+            <Animated.Text
+              style={[
+                styles.heroSubheading,
+                { color: theme.textSecondary, opacity: heroOpacity },
+              ]}
+            >
+              Access comprehensive study resources, past papers, and revision materials for
+              CAIE, Edexcel, and IB curricula. Everything you need to excel in your exams.
+            </Animated.Text>
+
+            {/* Marquee — light mode only (mirrors web behaviour) */}
+            {!isDark && (
+              <View style={styles.marqueeContainer}>
+                <MarqueeText isDark={isDark} />
+              </View>
+            )}
+
+            {/* CTA Buttons */}
+            <Animated.View style={[styles.heroButtons, { opacity: heroOpacity }]}>
+              <TouchableOpacity
+                style={[styles.btnPrimary, { backgroundColor: theme.primary }]}
+                onPress={() => navigation.navigate('Curriculum')}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.btnPrimaryText}>Explore Curricula</Text>
+                <Text style={styles.btnPrimaryText}> →</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[
+                  styles.btnOutline,
+                  {
+                    backgroundColor: isDark ? 'rgba(15,23,42,0.8)' : 'rgba(255,255,255,0.75)',
+                    borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.18)',
+                  },
+                ]}
+                onPress={() => navigation.navigate('Subjects')}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.btnOutlineText, { color: theme.text }]}>
+                  Search Subjects
+                </Text>
+              </TouchableOpacity>
+            </Animated.View>
+          </View>
+
+          {/* Bottom fade transition */}
+          <View
+            style={[
+              styles.heroBottomFade,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(15,23,42,0.0)'
+                  : 'rgba(255,255,255,0.0)',
+              },
+            ]}
+            pointerEvents="none"
+          />
+        </View>
+
+        {/* ── Board Tiles Section ──────────────────────────────── */}
+        <View
+          style={[
+            styles.boardSection,
+            {
+              backgroundColor: isDark ? 'rgba(15,23,42,0.6)' : 'rgba(255,255,255,0.6)',
+              borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+            },
+          ]}
+        >
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>
+              Choose Your Board
+            </Text>
+            <Text style={[styles.sectionSubtitle, { color: theme.textSecondary }]}>
+              Select your education board to access relevant study materials
+            </Text>
+          </View>
+
+          {/* Board grid */}
+          <View style={styles.boardGrid}>
+            {isLoading
+              ? [0, 1, 2].map((i) => <BoardSkeleton key={i} isDark={isDark} />)
+              : mainBoards.map((board) => (
+                  <BoardTile key={board.id} board={board} isDark={isDark} />
+                ))}
+          </View>
+
+          {/* View all boards */}
+          <TouchableOpacity
+            style={styles.viewAllBtn}
+            onPress={() => navigation.navigate('Curriculum')}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.viewAllText, { color: theme.textSecondary }]}>
+              View all boards →
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* ── Features Section ─────────────────────────────────── */}
+        <FeaturesSection isDark={isDark} />
+      </ScrollView>
+    </View>
+  );
+}
+
+// ─── Styles ───────────────────────────────────────────────────────────────────
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+
+  // ── Hero
+  hero: {
+    paddingTop: Platform.OS === 'ios' ? 60 : (StatusBar.currentHeight ?? 0) + 24,
+    paddingBottom: 64,
+    overflow: 'hidden',
+  },
+  heroInner: {
+    paddingHorizontal: 20,
+    alignItems: 'center',
+  },
+  heroPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    marginBottom: 20,
+  },
+  heroPillIcon: {
+    fontSize: 14,
+  },
+  heroPillText: {
+    fontSize: 13,
+    fontWeight: '500',
+    letterSpacing: 0.1,
+  },
+  heroHeading: {
+    fontSize: 36,
+    fontWeight: '700',
+    letterSpacing: -0.5,
+    textAlign: 'center',
+    lineHeight: 44,
+    marginBottom: 16,
+  },
+  heroSubheading: {
+    fontSize: 16,
+    lineHeight: 26,
+    textAlign: 'center',
+    maxWidth: 360,
+    marginBottom: 8,
+  },
+  marqueeContainer: {
+    width: SCREEN_WIDTH,
+    overflow: 'hidden',
+    marginVertical: 20,
+  },
+  marqueeWrapper: {
+    flexDirection: 'row',
+    overflow: 'hidden',
+  },
+  marqueeText: {
+    fontSize: 28,
+    fontWeight: '700',
+    letterSpacing: -0.5,
+    paddingVertical: 4,
+    flexShrink: 0,
+  },
+  heroButtons: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 28,
+    width: '100%',
+    maxWidth: 320,
+  },
+  btnPrimary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 28,
+    borderRadius: 12,
+    width: '100%',
+  },
+  btnPrimaryText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+    letterSpacing: 0.1,
+  },
+  btnOutline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 28,
+    borderRadius: 12,
+    borderWidth: 1,
+    width: '100%',
+  },
+  btnOutlineText: {
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  heroBottomFade: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 48,
+  },
+
+  // ── Board Section
+  boardSection: {
+    paddingTop: 48,
+    paddingBottom: 40,
+    paddingHorizontal: 16,
+    borderTopWidth: 1,
+  },
+  sectionHeader: {
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  sectionTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    textAlign: 'center',
+    letterSpacing: -0.3,
+    marginBottom: 8,
+  },
+  sectionSubtitle: {
+    fontSize: 15,
+    textAlign: 'center',
+    lineHeight: 22,
+    maxWidth: 300,
+  },
+  boardGrid: {
+    gap: 14,
+  },
+
+  // ── Board Tile
+  boardTile: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 20,
+    marginBottom: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  boardIconBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  boardIcon: {
+    fontSize: 22,
+  },
+  boardName: {
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 6,
+    letterSpacing: -0.2,
+  },
+  boardDescription: {
+    fontSize: 14,
+    lineHeight: 21,
+    marginBottom: 14,
+  },
+  boardPill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  boardPillText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  boardArrow: {
+    marginTop: 4,
+  },
+  boardArrowText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
+  // ── View All
+  viewAllBtn: {
+    marginTop: 24,
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  viewAllText: {
+    fontSize: 15,
+    fontWeight: '500',
+  },
+
+  // ── Features Section
+  featuresSection: {
+    paddingVertical: 48,
+    paddingHorizontal: 16,
+  },
+  featuresGrid: {
+    gap: 14,
+    marginTop: 28,
+  },
+  featureCard: {
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  featureIcon: {
+    fontSize: 24,
+    marginBottom: 12,
+  },
+  featureTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 6,
+    letterSpacing: -0.1,
+  },
+  featureDesc: {
+    fontSize: 14,
+    lineHeight: 21,
+  },
+});
+
+export default HomePage;
