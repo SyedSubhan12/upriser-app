@@ -16,6 +16,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   login: (email: string, password: string, role?: UserRole) => Promise<void>;
+  loginWithGoogle: (idToken?: string, accessToken?: string) => Promise<void>;
   register: (name: string, email: string, password: string, role?: UserRole) => Promise<{ requiresEmailVerification?: boolean; message?: string }>;
   logout: () => Promise<void>;
 }
@@ -26,6 +27,19 @@ function mapRole(role: string): UserRole {
   if (role === 'teacher') return 'educator';
   if (role === 'admin') return 'admin';
   return 'student';
+}
+
+async function persistUser(data: LoginResponse): Promise<User> {
+  await AsyncStorage.setItem('examsvalley_token', data.token);
+  const mapped: User = {
+    id: data.id,
+    name: data.name,
+    email: data.email,
+    role: mapRole(data.role),
+    avatar: data.avatar,
+  };
+  await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mapped));
+  return mapped;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -55,7 +69,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(mapped);
           await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mapped));
         } catch {
-          // If /me fails (expired token), clear
           await AsyncStorage.removeItem('examsvalley_user');
           await AsyncStorage.removeItem('examsvalley_token');
           setUser(null);
@@ -70,22 +83,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function login(email: string, password: string, _role?: UserRole) {
     const data = await api.post<LoginResponse>('/api/auth/login', { email, password });
+    if (!data.token) throw new Error('No token received from server');
+    const mapped = await persistUser(data);
+    setUser(mapped);
+  }
 
-    if (!data.token) {
-      throw new Error('No token received from server');
+  async function loginWithGoogle(idToken?: string, accessToken?: string) {
+    if (!idToken && !accessToken) {
+      throw new Error('Google sign-in did not return a valid token');
     }
-
-    await AsyncStorage.setItem('examsvalley_token', data.token);
-
-    const mapped: User = {
-      id: data.id,
-      name: data.name,
-      email: data.email,
-      role: mapRole(data.role),
-      avatar: data.avatar,
-    };
-
-    await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mapped));
+    const data = await api.post<LoginResponse>('/api/auth/google/mobile', { idToken, accessToken });
+    if (!data.token) throw new Error('No token received from server');
+    const mapped = await persistUser(data);
     setUser(mapped);
   }
 
@@ -98,15 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     if (data.token) {
-      await AsyncStorage.setItem('examsvalley_token', data.token);
-      const mapped: User = {
-        id: data.id,
-        name: data.name,
-        email: data.email,
-        role: mapRole(data.role),
-        avatar: data.avatar,
-      };
-      await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mapped));
+      const mapped = await persistUser(data);
       setUser(mapped);
     }
 
@@ -120,7 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, loginWithGoogle, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

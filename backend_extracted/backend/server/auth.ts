@@ -1,5 +1,6 @@
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+import { OAuth2Client } from "google-auth-library";
 import { storage } from "./storage.js";
 import { randomUUID } from "crypto";
 import { determineRoleFromEmail } from "./role-manager.js";
@@ -25,24 +26,18 @@ export function setupGoogleAuth() {
                         return done(new Error("No email found in Google profile"), undefined);
                     }
 
-                    // Check if user exists by Google ID
                     let user = await storage.getUserByGoogleId(profile.id);
 
                     if (!user) {
-                        // Check if user exists by email (might have registered with email/password)
                         user = await storage.getUserByEmail(email);
 
                         if (user) {
-                            // Link Google account to existing user
-                            console.log(`Linking existing user ${email} to Google account: ${profile.id}`);
                             user = await storage.updateUser(user.id, {
                                 googleId: profile.id,
                                 authProvider: user.authProvider === "local" ? "both" : user.authProvider,
                             });
                         } else {
-                            // Create new user with role determined from email
                             const assignedRole = determineRoleFromEmail(email);
-
                             user = await storage.createUser({
                                 email,
                                 name: profile.displayName || email.split("@")[0],
@@ -52,7 +47,6 @@ export function setupGoogleAuth() {
                                 role: assignedRole,
                                 isActive: true,
                             });
-
                             console.log(`New user created via Google OAuth: ${email} with role: ${assignedRole}`);
                         }
                     }
@@ -70,12 +64,10 @@ export function setupGoogleAuth() {
         )
     );
 
-    // Serialize user ID to session
     passport.serializeUser((user: any, done) => {
         done(null, user.id);
     });
 
-    // Deserialize user from session
     passport.deserializeUser(async (id: string, done) => {
         try {
             const user = await storage.getUser(id);
@@ -86,11 +78,6 @@ export function setupGoogleAuth() {
     });
 }
 
-/**
- * Issue a JWT token for mobile clients.
- * The token contains the user ID, role, and email.
- * Must be verified with the same JWT_SECRET used in jwt-mobile-auth.ts middleware.
- */
 export function issueMobileJwt(user: { id: string; role: string; email: string }): string | null {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
@@ -105,25 +92,103 @@ export function issueMobileJwt(user: { id: string; role: string; email: string }
 }
 
 /**
- * Handle Google OAuth for mobile clients.
- * Receives a Google idToken from the Expo app, verifies it,
- * creates or links the user, and returns a JWT.
+ * Handle Google OAuth for mobile/web clients via expo-auth-session.
+ * Accepts either an idToken (preferred) or accessToken.
+ * Verifies with Google, creates or links user, returns JWT.
  */
 export async function handleGoogleMobileAuth(req: any, res: any) {
   try {
     const { idToken, accessToken } = req.body;
+
     if (!idToken && !accessToken) {
       return res.status(400).json({ error: "idToken or accessToken is required" });
     }
 
-    // For now, return a placeholder response until Google OAuth mobile flow is fully configured
-    return res.status(501).json({
-      error: "Google mobile auth not yet configured",
-      message: "Please use email/password login for now.",
-    });
-  } catch (error) {
-    console.error("[AUTH] Google mobile auth error:", error);
-    return res.status(500).json({ error: "Internal server error" });
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      return res.status(503).json({
+        error: "Google OAuth not configured on this server",
+        message: "GOOGLE_CLIENT_ID is not set.",
+      });
+    }
+
+    let googleEmail: string;
+    let googleName: string;
+    let googleId: string;
+    let googleAvatar: string | null = null;
+
+    if (idToken) {
+      const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+      const ticket = await client.verifyIdToken({
+        idToken,
+        audience: process.env.GOOGLE_CLIENT_ID,
+      });
+      const payload = ticket.getPayload();
+      if (!payload || !payload.email) {
+        return res.status(400).json({ error: "Invalid Google ID token or missing email" });
+      }
+      googleEmail = payload.email;
+      googleName = payload.name || payload.email.split("@")[0];
+      googleId = payload.sub;
+      googleAvatar = payload.picture || null;
+    } else {
+      const infoRes = await fetch(
+        `https://www.googleapis.com/oauth2/v3/userinfo`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      if (!infoRes.ok) {
+        return res.status(400).json({ error: "Invalid Google access token" });
+      }
+      const info = await infoRes.json();
+      if (!info.email) {
+        return res.status(400).json({ error: "Could not retrieve email from Google" });
+      }
+      googleEmail = info.email;
+      googleName = info.name || googleEmail.split("@")[0];
+      googleId = info.sub;
+      googleAvatar = info.picture || null;
+    }
+
+    let user = await storage.getUserByGoogleId(googleId);
+
+    if (!user) {
+      user = await storage.getUserByEmail(googleEmail);
+
+      if (user) {
+        user = await storage.updateUser(user.id, {
+          googleId,
+          authProvider: user.authProvider === "local" ? "both" : user.authProvider,
+          ...(googleAvatar && !user.avatar ? { avatar: googleAvatar } : {}),
+        });
+        console.log(`[AUTH] Linked Google account to existing user: ${googleEmail}`);
+      } else {
+        const assignedRole = determineRoleFromEmail(googleEmail);
+        user = await storage.createUser({
+          email: googleEmail,
+          name: googleName,
+          googleId,
+          authProvider: "google",
+          avatar: googleAvatar,
+          role: assignedRole,
+          isActive: true,
+        });
+        console.log(`[AUTH] New user created via Google mobile OAuth: ${googleEmail} role: ${assignedRole}`);
+      }
+    }
+
+    if (!user || !user.isActive) {
+      return res.status(403).json({ error: "Account is disabled. Contact support." });
+    }
+
+    const token = issueMobileJwt({ id: user.id, role: user.role, email: user.email });
+    if (!token) {
+      return res.status(500).json({ error: "Could not issue authentication token" });
+    }
+
+    const { password: _pw, ...safeUser } = user as any;
+    return res.json({ ...safeUser, token });
+  } catch (error: any) {
+    console.error("[AUTH] Google mobile auth error:", error?.message || error);
+    return res.status(500).json({ error: "Internal server error during Google authentication" });
   }
 }
 

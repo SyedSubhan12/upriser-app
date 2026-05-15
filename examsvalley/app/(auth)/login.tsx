@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
@@ -6,18 +6,88 @@ import {
 import { Link } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import * as WebBrowser from 'expo-web-browser';
+import { useAuthRequest, makeRedirectUri, ResponseType } from 'expo-auth-session';
 import { useAuth, UserRole } from '@/context/AuthContext';
 import { Colors } from '@/constants/colors';
 
+WebBrowser.maybeCompleteAuthSession();
+
+const GOOGLE_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+
+const GOOGLE_DISCOVERY = {
+  authorizationEndpoint: 'https://accounts.google.com/o/oauth2/v2/auth',
+  tokenEndpoint: 'https://oauth2.googleapis.com/token',
+};
+
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<UserRole>('student');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const redirectUri = makeRedirectUri({ scheme: 'examsvalley', path: 'auth' });
+
+  const [request, response, promptAsync] = useAuthRequest(
+    {
+      clientId: GOOGLE_CLIENT_ID,
+      responseType: ResponseType.Token,
+      scopes: ['openid', 'profile', 'email'],
+      redirectUri,
+      usePKCE: false,
+    },
+    GOOGLE_DISCOVERY
+  );
+
+  useEffect(() => {
+    if (!response) return;
+    if (response.type === 'success') {
+      const accessToken = (response.params as any)?.access_token;
+      if (accessToken) {
+        handleGoogleToken(accessToken);
+      } else {
+        setError('Google sign-in did not return an access token.');
+        setGoogleLoading(false);
+      }
+    } else if (response.type === 'error') {
+      setError(response.error?.message || 'Google sign-in failed. Please try again.');
+      setGoogleLoading(false);
+    } else if (response.type === 'dismiss' || response.type === 'cancel') {
+      setGoogleLoading(false);
+    }
+  }, [response]);
+
+  async function handleGoogleToken(accessToken: string) {
+    setGoogleLoading(true);
+    setError('');
+    try {
+      await loginWithGoogle(undefined, accessToken);
+    } catch (e: any) {
+      setError(e?.message || 'Google sign-in failed. Please try again.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  }
+
+  async function handleGooglePress() {
+    if (!GOOGLE_CLIENT_ID) {
+      setError('Google sign-in is not configured. Please use email/password login.');
+      return;
+    }
+    setError('');
+    setGoogleLoading(true);
+    try {
+      await promptAsync({ windowFeatures: { width: 515, height: 680 } });
+    } catch (e: any) {
+      setError(e?.message || 'Could not open Google sign-in.');
+      setGoogleLoading(false);
+    }
+  }
 
   async function handleLogin() {
     if (!email || !password) {
@@ -34,6 +104,8 @@ export default function LoginScreen() {
       setLoading(false);
     }
   }
+
+  const googleReady = !!GOOGLE_CLIENT_ID && !!request;
 
   return (
     <KeyboardAvoidingView
@@ -75,6 +147,32 @@ export default function LoginScreen() {
               <Ionicons name="person-outline" size={16} color={role === 'educator' ? Colors.onPrimary : Colors.onSurfaceVariant} />
               <Text style={[styles.roleBtnText, role === 'educator' && styles.roleBtnTextActive]}>Educator</Text>
             </TouchableOpacity>
+          </View>
+
+          {/* Google Sign-In Button */}
+          <TouchableOpacity
+            style={[
+              styles.googleBtn,
+              (!googleReady || googleLoading) && styles.googleBtnDisabled,
+            ]}
+            onPress={handleGooglePress}
+            disabled={googleLoading}
+            activeOpacity={0.85}
+          >
+            {googleLoading ? (
+              <ActivityIndicator size="small" color={Colors.onSurfaceVariant} />
+            ) : (
+              <>
+                <GoogleIcon />
+                <Text style={styles.googleBtnText}>Continue with Google</Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          <View style={styles.divider}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>or sign in with email</Text>
+            <View style={styles.dividerLine} />
           </View>
 
           <View style={styles.fieldGroup}>
@@ -139,6 +237,14 @@ export default function LoginScreen() {
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <View style={styles.googleIconWrap}>
+      <Text style={styles.googleG}>G</Text>
+    </View>
   );
 }
 
@@ -240,6 +346,61 @@ const styles = StyleSheet.create({
   },
   roleBtnTextActive: {
     color: Colors.onPrimary,
+  },
+  googleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    height: 48,
+    borderRadius: Colors.radiusMd,
+    borderWidth: 1.5,
+    borderColor: Colors.borderSubtle,
+    backgroundColor: Colors.surfaceCard,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  googleBtnDisabled: {
+    opacity: 0.55,
+  },
+  googleIconWrap: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#4285F4',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  googleG: {
+    fontSize: 13,
+    fontFamily: 'Lexend_700Bold',
+    color: '#fff',
+    lineHeight: 16,
+  },
+  googleBtnText: {
+    fontSize: 15,
+    fontFamily: 'SourceSans3_600SemiBold',
+    color: Colors.onSurface,
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 20,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: Colors.borderSubtle,
+  },
+  dividerText: {
+    fontSize: 12,
+    fontFamily: 'SourceSans3_400Regular',
+    color: Colors.outlineVariant,
   },
   fieldGroup: {
     marginBottom: 16,
