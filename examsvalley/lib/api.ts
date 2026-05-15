@@ -10,7 +10,7 @@ function getBaseUrl(): string {
     if (host === 'localhost' || host === '127.0.0.1') {
       return 'http://localhost:3001';
     }
-    const port3001Host = host.replace(/-00-/, '-3001-00-');
+    const port3001Host = host.replace(/-00-/, '-3001-');
     return `https://${port3001Host}`;
   }
   return 'http://localhost:3001';
