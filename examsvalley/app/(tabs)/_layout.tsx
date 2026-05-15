@@ -2,8 +2,16 @@ import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/colors';
+import { useAuth } from '@/context/AuthContext';
+import { canonicalRole, visibleTabsForRole } from '@/lib/roles';
 
 export default function TabsLayout() {
+  const { user } = useAuth();
+  const role = canonicalRole(user?.role);
+  const visible = visibleTabsForRole(role);
+
+  const homeTitle = role === 'admin' ? 'Overview' : role === 'teacher' ? 'Dashboard' : 'Home';
+
   return (
     <Tabs
       screenOptions={{
@@ -33,7 +41,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: homeTitle,
+          href: visible.index ? undefined : null,
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'home' : 'home-outline'} size={22} color={color} />
           ),
@@ -43,6 +52,7 @@ export default function TabsLayout() {
         name="practice"
         options={{
           title: 'Practice',
+          href: visible.practice ? undefined : null,
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'library' : 'library-outline'} size={22} color={color} />
           ),
@@ -52,6 +62,7 @@ export default function TabsLayout() {
         name="study"
         options={{
           title: 'Study',
+          href: visible.study ? undefined : null,
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'play-circle' : 'play-circle-outline'} size={22} color={color} />
           ),
@@ -61,6 +72,7 @@ export default function TabsLayout() {
         name="library"
         options={{
           title: 'Library',
+          href: visible.library ? undefined : null,
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'folder-open' : 'folder-open-outline'} size={22} color={color} />
           ),
@@ -70,6 +82,7 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: 'Profile',
+          href: visible.profile ? undefined : null,
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'person' : 'person-outline'} size={22} color={color} />
           ),

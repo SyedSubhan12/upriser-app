@@ -10,6 +10,7 @@ import { SourceSans3_400Regular, SourceSans3_600SemiBold } from '@expo-google-fo
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { queryClient } from '@/lib/query-client';
+import { isPendingTeacher } from '@/lib/roles';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -21,9 +22,15 @@ function RootLayoutNav() {
   useEffect(() => {
     if (isLoading) return;
     const inAuthGroup = segments[0] === '(auth)';
+    const onPending = segments[0] === 'pending-approval';
+
     if (!user && !inAuthGroup) {
       router.replace('/(auth)/login');
     } else if (user && inAuthGroup) {
+      router.replace('/(tabs)');
+    } else if (user && isPendingTeacher(user) && !onPending) {
+      router.replace('/pending-approval');
+    } else if (user && !isPendingTeacher(user) && onPending) {
       router.replace('/(tabs)');
     }
   }, [user, isLoading, segments]);
@@ -32,6 +39,7 @@ function RootLayoutNav() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="pending-approval" />
       <Stack.Screen name="quiz/[id]" options={{ presentation: 'fullScreenModal' }} />
       <Stack.Screen name="quiz/mcq" options={{ presentation: 'modal' }} />
       <Stack.Screen name="quiz/mcq-session" options={{ presentation: 'fullScreenModal' }} />

@@ -10,6 +10,7 @@ export interface User {
   email: string;
   role: UserRole;
   avatar?: string;
+  isApproved?: boolean;
 }
 
 interface AuthContextType {
@@ -37,6 +38,7 @@ async function persistUser(data: LoginResponse): Promise<User> {
     email: data.email,
     role: mapRole(data.role),
     avatar: data.avatar,
+    isApproved: data.isApproved,
   };
   await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mapped));
   return mapped;
@@ -65,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             email: fresh.email,
             role: mapRole(fresh.role),
             avatar: fresh.avatar,
+            isApproved: fresh.isApproved,
           };
           setUser(mapped);
           await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mapped));
