@@ -1332,7 +1332,7 @@ export async function registerRoutes(
     }
   });
 
-  // Serve the raw file content (path traversal protected)
+  // Serve the raw file content — redirects to Supabase Storage URL
   app.get("/api/curriculum/files/:fileId/raw", async (req: Request, res: Response) => {
     try {
       const file = await storage.getFileAsset(req.params.fileId);
@@ -1340,25 +1340,27 @@ export async function registerRoutes(
         return res.status(404).json({ error: "File not found" });
       }
 
-      // Sanitize filename to prevent path traversal attacks
-      const safeFileName = path.basename(file.fileName);
-      const storageDir = path.resolve(process.cwd(), "storage");
-      const filePath = path.resolve(storageDir, safeFileName);
-
-      // Double-check the resolved path is still inside storage directory
-      if (!filePath.startsWith(storageDir)) {
-        console.error(`Path traversal attempt blocked: ${file.fileName}`);
-        return res.status(403).json({ error: "Access denied" });
+      // Prefer Supabase Storage: use objectKey to get a signed URL (1 hour TTL)
+      if (file.objectKey) {
+        const { getSignedUrl, getPublicUrl } = await import("./supabase-storage.js");
+        const signedUrl = await getSignedUrl(file.objectKey, 3600);
+        if (signedUrl) {
+          return res.redirect(302, signedUrl);
+        }
+        // Fall back to public URL if signing fails
+        const publicUrl = getPublicUrl(file.objectKey);
+        if (publicUrl) {
+          return res.redirect(302, publicUrl);
+        }
       }
 
-      if (!fs.existsSync(filePath)) {
-        console.error(`File not found on disk: ${filePath}`);
-        return res.status(404).json({ error: "File content not found" });
+      // Fall back to the stored URL field (e.g. direct Supabase CDN link)
+      if (file.url) {
+        return res.redirect(302, file.url);
       }
 
-      res.setHeader("Content-Type", file.mimeType || "application/pdf");
-      res.setHeader("Content-Disposition", `inline; filename="${safeFileName}"`);
-      return res.sendFile(filePath);
+      console.error(`No Supabase object key or URL for file ${file.id} (${file.fileName})`);
+      return res.status(404).json({ error: "File content not available" });
     } catch (error) {
       console.error("Error serving raw file:", error);
       return res.status(500).json({ error: "Internal server error" });
