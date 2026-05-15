@@ -13,6 +13,7 @@
     "db:push": "drizzle-kit push",
     "seed:admin": "tsx server/seed-admin.ts",
     "seed:teacher": "tsx server/seed-demo-teacher.ts",
+    "seed:mcq": "tsx server/scripts/seed-mcq-questions.ts",
     "bulk-upload": "tsx server/bulk-upload.ts",
     "upload-past-papers": "tsx server/upload-past-papers.ts",
     "upload-past-papers:dry": "tsx server/upload-past-papers.ts --dry-run",

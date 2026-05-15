@@ -26,7 +26,7 @@ export default function McqSessionScreen() {
   const progressAnim = useRef(new Animated.Value(0)).current;
 
   const current = questions[currentIdx];
-  const progress = (currentIdx + 1) / questions.length;
+  const progress = questions.length > 0 ? (currentIdx + 1) / questions.length : 0;
 
   useEffect(() => {
     Animated.timing(progressAnim, { toValue: progress, duration: 300, useNativeDriver: false }).start();
@@ -153,17 +153,16 @@ export default function McqSessionScreen() {
 
   if (questions.length === 0) {
     return (
-      <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0), alignItems: 'center', justifyContent: 'center', padding: 32 }]}>
+      <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0), justifyContent: 'center', alignItems: 'center', padding: 32 }]}>
         <Ionicons name="alert-circle-outline" size={56} color={Colors.accentError} />
-        <Text style={{ fontSize: 20, fontFamily: 'Lexend_700Bold', color: Colors.textPrimary, marginTop: 16, textAlign: 'center' }}>No Questions Found</Text>
-        <Text style={{ fontSize: 14, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary, marginTop: 8, textAlign: 'center', lineHeight: 20 }}>
-          This subject has no questions yet. Please try a different subject.
+        <Text style={[styles.questionText, { textAlign: 'center', marginTop: 16, marginBottom: 8 }]}>
+          No questions available
         </Text>
-        <TouchableOpacity
-          style={{ marginTop: 24, backgroundColor: Colors.primary, borderRadius: 12, paddingHorizontal: 28, paddingVertical: 14 }}
-          onPress={() => router.replace('/quiz/mcq')}
-        >
-          <Text style={{ color: Colors.onPrimary, fontFamily: 'Lexend_600SemiBold', fontSize: 15 }}>Choose Another Subject</Text>
+        <Text style={[styles.explanationBody, { textAlign: 'center', marginBottom: 24, color: Colors.textSecondary }]}>
+          There are no questions for this subject yet. Please go back and try a different subject.
+        </Text>
+        <TouchableOpacity style={styles.doneBtn} onPress={() => router.back()}>
+          <Text style={styles.doneBtnText}>Go Back</Text>
         </TouchableOpacity>
       </View>
     );
