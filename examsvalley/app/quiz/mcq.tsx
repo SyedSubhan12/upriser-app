@@ -66,7 +66,12 @@ export default function McqSetupScreen() {
         },
       });
     } catch (e: any) {
-      setError(e?.message || 'Could not start session. Try a different subject or fewer questions.');
+      const msg = e?.message || '';
+      if (msg.toLowerCase().includes('no questions') || e?.status === 404) {
+        setError('No questions available for this subject yet. Try Mathematics, Physics, Biology, or Chemistry.');
+      } else {
+        setError(msg || 'Could not start session. Try a different subject or fewer questions.');
+      }
     } finally {
       setStarting(false);
     }

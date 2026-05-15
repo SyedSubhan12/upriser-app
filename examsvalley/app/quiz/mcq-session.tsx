@@ -151,6 +151,24 @@ export default function McqSessionScreen() {
     );
   }
 
+  if (questions.length === 0) {
+    return (
+      <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0), alignItems: 'center', justifyContent: 'center', padding: 32 }]}>
+        <Ionicons name="alert-circle-outline" size={56} color={Colors.accentError} />
+        <Text style={{ fontSize: 20, fontFamily: 'Lexend_700Bold', color: Colors.textPrimary, marginTop: 16, textAlign: 'center' }}>No Questions Found</Text>
+        <Text style={{ fontSize: 14, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary, marginTop: 8, textAlign: 'center', lineHeight: 20 }}>
+          This subject has no questions yet. Please try a different subject.
+        </Text>
+        <TouchableOpacity
+          style={{ marginTop: 24, backgroundColor: Colors.primary, borderRadius: 12, paddingHorizontal: 28, paddingVertical: 14 }}
+          onPress={() => router.replace('/quiz/mcq')}
+        >
+          <Text style={{ color: Colors.onPrimary, fontFamily: 'Lexend_600SemiBold', fontSize: 15 }}>Choose Another Subject</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   if (!current) return null;
 
   return (
