@@ -201,4 +201,15 @@ export interface Assignment {
   attachmentUrl?: string;
   isActive?: boolean;
   createdAt?: string;
+  submission?: Submission | null;
+}
+
+export interface Submission {
+  id: string;
+  assignmentId: string;
+  studentId: string;
+  status: 'pending' | 'submitted' | 'graded';
+  submittedAt?: string;
+  grade?: number;
+  feedback?: string;
 }

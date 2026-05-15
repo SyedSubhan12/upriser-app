@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, Platform, ActivityIndicator,
+  View, Text, ScrollView, TouchableOpacity, StyleSheet, Platform, ActivityIndicator, Linking,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Colors } from '@/constants/colors';
-import { api, Subject, Material } from '@/lib/api';
+import { api, Subject, Material, Assignment } from '@/lib/api';
+
+type IoniconsName = ComponentProps<typeof Ionicons>['name'];
 
 const SUBJECT_ICONS: Record<string, { icon: string; color: string }> = {
   mathematics: { icon: 'calculator-outline', color: Colors.tertiary },
@@ -50,11 +53,49 @@ function formatSize(bytes?: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function formatDueDate(dateStr?: string): string {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function isPastDue(dateStr?: string): boolean {
+  if (!dateStr) return false;
+  return new Date(dateStr) < new Date();
+}
+
+function isOverdue(assignment: Assignment): boolean {
+  if (!isPastDue(assignment.dueDate)) return false;
+  const status = assignment.submission?.status;
+  return !status || status === 'pending';
+}
+
+function getStatusConfig(submission?: Assignment['submission']): {
+  label: string;
+  color: string;
+  bg: string;
+  icon: IoniconsName;
+} {
+  if (!submission) {
+    return { label: 'Pending', color: Colors.accentWarning, bg: Colors.accentWarning + '18', icon: 'time-outline' };
+  }
+  const s = (submission.status || '').toLowerCase();
+  if (s === 'graded') {
+    return { label: 'Graded', color: Colors.accentSuccess, bg: Colors.accentSuccess + '18', icon: 'checkmark-circle-outline' };
+  }
+  if (s === 'submitted') {
+    return { label: 'Submitted', color: Colors.primary, bg: Colors.primary + '14', icon: 'cloud-done-outline' };
+  }
+  return { label: 'Pending', color: Colors.accentWarning, bg: Colors.accentWarning + '18', icon: 'time-outline' };
+}
+
 export default function StudyScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'courses' | 'materials'>('courses');
+  const [activeTab, setActiveTab] = useState<'courses' | 'materials' | 'assignments'>('courses');
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [expandedAssignment, setExpandedAssignment] = useState<string | null>(null);
 
   const { data: subjects = [], isLoading: subjectsLoading, isError: subjectsError, refetch: refetchSubjects } = useQuery<Subject[]>({
     queryKey: ['subjects'],
@@ -66,6 +107,18 @@ export default function StudyScreen() {
     queryKey: ['materials', selectedSubject],
     queryFn: () => api.get<Material[]>(`/api/materials${selectedSubject ? `?subjectId=${selectedSubject}` : ''}`),
     staleTime: 3 * 60 * 1000,
+  });
+
+  const {
+    data: assignments = [],
+    isLoading: assignmentsLoading,
+    isError: assignmentsError,
+    refetch: refetchAssignments,
+  } = useQuery<Assignment[]>({
+    queryKey: ['student-assignments'],
+    queryFn: () => api.get<Assignment[]>('/api/student/assignments'),
+    staleTime: 2 * 60 * 1000,
+    enabled: activeTab === 'assignments',
   });
 
   const featuredSubject = subjects.find(s =>
@@ -138,6 +191,12 @@ export default function StudyScreen() {
             onPress={() => setActiveTab('materials')}
           >
             <Text style={[styles.tabBtnText, activeTab === 'materials' && styles.tabBtnTextActive]}>Materials</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.tabBtn, activeTab === 'assignments' && styles.tabBtnActive]}
+            onPress={() => setActiveTab('assignments')}
+          >
+            <Text style={[styles.tabBtnText, activeTab === 'assignments' && styles.tabBtnTextActive]}>Assignments</Text>
           </TouchableOpacity>
         </View>
 
@@ -290,6 +349,137 @@ export default function StudyScreen() {
             )}
           </View>
         )}
+
+        {activeTab === 'assignments' && (
+          <View style={styles.assignmentsSection}>
+            {assignmentsLoading ? (
+              <ActivityIndicator color={Colors.primary} style={{ marginVertical: 32 }} />
+            ) : assignmentsError ? (
+              <View style={styles.emptyState}>
+                <Ionicons name="cloud-offline-outline" size={48} color={Colors.outlineVariant} />
+                <Text style={styles.emptyTitle}>Couldn't Load Assignments</Text>
+                <Text style={styles.emptyDesc}>Check your connection and try again.</Text>
+                <TouchableOpacity
+                  style={[styles.practiceBtn, { marginTop: 16, paddingHorizontal: 20, paddingVertical: 10 }]}
+                  onPress={() => refetchAssignments()}
+                >
+                  <Ionicons name="refresh-outline" size={14} color={Colors.primary} />
+                  <Text style={styles.practiceBtnText}>Retry</Text>
+                </TouchableOpacity>
+              </View>
+            ) : assignments.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Ionicons name="clipboard-outline" size={48} color={Colors.outlineVariant} />
+                <Text style={styles.emptyTitle}>No Assignments Yet</Text>
+                <Text style={styles.emptyDesc}>Assignments set by your educators will appear here.</Text>
+              </View>
+            ) : (
+              assignments.map(assignment => {
+                const overdue = isOverdue(assignment);
+                const expanded = expandedAssignment === assignment.id;
+                const statusCfg = getStatusConfig(assignment.submission);
+
+                return (
+                  <TouchableOpacity
+                    key={assignment.id}
+                    style={[
+                      styles.assignmentCard,
+                      overdue && styles.assignmentCardOverdue,
+                    ]}
+                    activeOpacity={0.85}
+                    onPress={() =>
+                      setExpandedAssignment(expanded ? null : assignment.id)
+                    }
+                  >
+                    <View style={styles.assignmentCardTop}>
+                      <View style={styles.assignmentTitleRow}>
+                        <View style={styles.assignmentIconWrap}>
+                          <Ionicons
+                            name="document-text-outline"
+                            size={20}
+                            color={overdue ? Colors.accentError : Colors.primary}
+                          />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.assignmentTitle} numberOfLines={expanded ? undefined : 2}>
+                            {assignment.title}
+                          </Text>
+                        </View>
+                        <Ionicons
+                          name={expanded ? 'chevron-up' : 'chevron-down'}
+                          size={18}
+                          color={Colors.outlineVariant}
+                        />
+                      </View>
+
+                      <View style={styles.assignmentMeta}>
+                        {assignment.dueDate && (
+                          <View style={[styles.metaBadge, overdue && styles.metaBadgeOverdue]}>
+                            <Ionicons
+                              name="calendar-outline"
+                              size={12}
+                              color={overdue ? Colors.accentError : Colors.textSecondary}
+                            />
+                            <Text style={[styles.metaBadgeText, overdue && styles.metaBadgeTextOverdue]}>
+                              {overdue ? 'Overdue · ' : 'Due '}{formatDueDate(assignment.dueDate)}
+                            </Text>
+                          </View>
+                        )}
+                        {assignment.totalMarks != null && (
+                          <View style={styles.metaBadge}>
+                            <Ionicons name="star-outline" size={12} color={Colors.textSecondary} />
+                            <Text style={styles.metaBadgeText}>{assignment.totalMarks} marks</Text>
+                          </View>
+                        )}
+                      </View>
+
+                      <View style={[styles.statusBadge, { backgroundColor: statusCfg.bg }]}>
+                        <Ionicons name={statusCfg.icon} size={13} color={statusCfg.color} />
+                        <Text style={[styles.statusBadgeText, { color: statusCfg.color }]}>
+                          {statusCfg.label}
+                        </Text>
+                        {assignment.submission?.grade != null && (
+                          <Text style={[styles.statusBadgeText, { color: statusCfg.color, marginLeft: 4 }]}>
+                            · {assignment.submission.grade}/{assignment.totalMarks ?? '?'}
+                          </Text>
+                        )}
+                      </View>
+                    </View>
+
+                    {expanded && (
+                      <View style={styles.assignmentDetails}>
+                        <View style={styles.detailsDivider} />
+                        {assignment.description ? (
+                          <Text style={styles.assignmentDesc}>{assignment.description}</Text>
+                        ) : (
+                          <Text style={[styles.assignmentDesc, { color: Colors.outlineVariant }]}>
+                            No description provided.
+                          </Text>
+                        )}
+                        {assignment.attachmentUrl && (
+                          <TouchableOpacity
+                            style={styles.attachmentBtn}
+                            onPress={() => Linking.openURL(assignment.attachmentUrl!)}
+                          >
+                            <Ionicons name="attach-outline" size={16} color={Colors.primary} />
+                            <Text style={styles.attachmentBtnText}>View Attachment</Text>
+                            <Ionicons name="open-outline" size={14} color={Colors.primary} />
+                          </TouchableOpacity>
+                        )}
+                        {assignment.submission?.feedback && (
+                          <View style={styles.feedbackBox}>
+                            <Text style={styles.feedbackLabel}>Feedback</Text>
+                            <Text style={styles.feedbackText}>{assignment.submission.feedback}</Text>
+                          </View>
+                        )}
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                );
+              })
+            )}
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -373,7 +563,7 @@ const styles = StyleSheet.create({
     borderRadius: Colors.radius,
   },
   tabBtnActive: { backgroundColor: Colors.surfaceCard },
-  tabBtnText: { fontSize: 14, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onSurfaceVariant },
+  tabBtnText: { fontSize: 13, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onSurfaceVariant },
   tabBtnTextActive: { color: Colors.textPrimary },
   courseList: { paddingHorizontal: 16, gap: 12 },
   courseCard: {
@@ -449,4 +639,135 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 32 },
   emptyTitle: { fontSize: 17, fontFamily: 'Lexend_600SemiBold', color: Colors.textPrimary, marginTop: 14, textAlign: 'center' },
   emptyDesc: { fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: Colors.textSecondary, marginTop: 8, textAlign: 'center', lineHeight: 20 },
+
+  assignmentsSection: { paddingHorizontal: 16, gap: 10 },
+  assignmentCard: {
+    backgroundColor: Colors.surfaceCard,
+    borderRadius: Colors.radiusLg,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: Colors.borderSubtle,
+    marginBottom: 4,
+  },
+  assignmentCardOverdue: {
+    borderColor: Colors.accentError + '40',
+    backgroundColor: Colors.accentError + '06',
+  },
+  assignmentCardTop: { gap: 8 },
+  assignmentTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  assignmentIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: Colors.primary + '12',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  assignmentTitle: {
+    fontSize: 15,
+    fontFamily: 'Lexend_600SemiBold',
+    color: Colors.textPrimary,
+    lineHeight: 21,
+    flex: 1,
+  },
+  assignmentMeta: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginLeft: 46,
+  },
+  metaBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: Colors.surfaceContainerLow,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: Colors.radiusFull,
+  },
+  metaBadgeOverdue: {
+    backgroundColor: Colors.accentError + '14',
+  },
+  metaBadgeText: {
+    fontSize: 12,
+    fontFamily: 'SourceSans3_400Regular',
+    color: Colors.textSecondary,
+  },
+  metaBadgeTextOverdue: {
+    color: Colors.accentError,
+    fontFamily: 'SourceSans3_600SemiBold',
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    alignSelf: 'flex-start',
+    marginLeft: 46,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Colors.radiusFull,
+  },
+  statusBadgeText: {
+    fontSize: 12,
+    fontFamily: 'SourceSans3_600SemiBold',
+  },
+  assignmentDetails: {
+    marginTop: 4,
+  },
+  detailsDivider: {
+    height: 1,
+    backgroundColor: Colors.borderSubtle,
+    marginVertical: 12,
+    marginHorizontal: -2,
+  },
+  assignmentDesc: {
+    fontSize: 14,
+    fontFamily: 'SourceSans3_400Regular',
+    color: Colors.textSecondary,
+    lineHeight: 21,
+    marginBottom: 12,
+  },
+  attachmentBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Colors.primary + '12',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: Colors.radiusMd,
+    alignSelf: 'flex-start',
+    marginBottom: 10,
+  },
+  attachmentBtnText: {
+    fontSize: 13,
+    fontFamily: 'SourceSans3_600SemiBold',
+    color: Colors.primary,
+  },
+  feedbackBox: {
+    backgroundColor: Colors.accentSuccess + '10',
+    borderLeftWidth: 3,
+    borderLeftColor: Colors.accentSuccess,
+    borderRadius: Colors.radius,
+    padding: 12,
+    marginTop: 2,
+  },
+  feedbackLabel: {
+    fontSize: 11,
+    fontFamily: 'SourceSans3_600SemiBold',
+    color: Colors.accentSuccess,
+    letterSpacing: 0.5,
+    marginBottom: 4,
+    textTransform: 'uppercase',
+  },
+  feedbackText: {
+    fontSize: 13,
+    fontFamily: 'SourceSans3_400Regular',
+    color: Colors.textSecondary,
+    lineHeight: 19,
+  },
 });
