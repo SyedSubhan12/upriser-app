@@ -173,7 +173,7 @@ export default function PracticeScreen() {
                     {quiz.questionCount != null ? (
                       <View style={styles.metaItem}>
                         <Ionicons name="help-circle-outline" size={13} color={Colors.textSecondary} />
-                        <Text style={styles.metaText}>{quiz.questionCount} Q</Text>
+                        <Text style={styles.metaText}>{quiz.questionCount} questions</Text>
                       </View>
                     ) : null}
                     {quiz.timeLimit ? (

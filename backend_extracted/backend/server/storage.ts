@@ -62,7 +62,7 @@ export interface IStorage {
 
   getQuiz(id: string): Promise<Quiz | undefined>;
   getAllQuizzes(): Promise<Quiz[]>;
-  getQuizzesByFilters(filters: { boardId?: string; subjectId?: string; topicId?: string; type?: string }): Promise<Quiz[]>;
+  getQuizzesByFilters(filters: { boardId?: string; subjectId?: string; topicId?: string; type?: string }): Promise<(Quiz & { questionCount: number })[]>;
   createQuiz(quiz: InsertQuiz): Promise<Quiz>;
   updateQuiz(id: string, data: Partial<InsertQuiz>): Promise<Quiz | undefined>;
 
@@ -334,7 +334,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(quizzes);
   }
 
-  async getQuizzesByFilters(filters: { boardId?: string; subjectId?: string; topicId?: string; type?: string; isActive?: boolean; creatorId?: string }): Promise<Quiz[]> {
+  async getQuizzesByFilters(filters: { boardId?: string; subjectId?: string; topicId?: string; type?: string; isActive?: boolean; creatorId?: string }): Promise<(Quiz & { questionCount: number })[]> {
     const conditions = [];
     if (filters.boardId) conditions.push(eq(quizzes.boardId, filters.boardId));
     if (filters.subjectId) conditions.push(eq(quizzes.subjectId, filters.subjectId));
@@ -350,7 +350,14 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(quizzes.isActive, true));
     }
 
-    return await db.select().from(quizzes).where(and(...conditions));
+    const rows = await db
+      .select({ quiz: quizzes, questionCount: count(questions.id) })
+      .from(quizzes)
+      .leftJoin(questions, eq(questions.quizId, quizzes.id))
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .groupBy(quizzes.id);
+
+    return rows.map(r => ({ ...r.quiz, questionCount: Number(r.questionCount ?? 0) }));
   }
 
   async createQuiz(insertQuiz: InsertQuiz): Promise<Quiz> {
