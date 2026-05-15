@@ -170,6 +170,12 @@ export default function PracticeScreen() {
                     <Text style={styles.quizDesc} numberOfLines={2}>{quiz.description}</Text>
                   ) : null}
                   <View style={styles.quizMeta}>
+                    {quiz.questionCount != null ? (
+                      <View style={styles.metaItem}>
+                        <Ionicons name="help-circle-outline" size={13} color={Colors.textSecondary} />
+                        <Text style={styles.metaText}>{quiz.questionCount} Q</Text>
+                      </View>
+                    ) : null}
                     {quiz.timeLimit ? (
                       <View style={styles.metaItem}>
                         <Ionicons name="time-outline" size={13} color={Colors.textSecondary} />

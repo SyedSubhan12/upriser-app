@@ -11,6 +11,16 @@ import { useQuery } from '@tanstack/react-query';
 import { Colors } from '@/constants/colors';
 import { api, Quiz, QuizQuestion } from '@/lib/api';
 
+function normalizeOption(opt: unknown): string {
+  if (typeof opt === 'string') return opt;
+  if (opt && typeof opt === 'object') {
+    const o = opt as Record<string, unknown>;
+    if (typeof o.text === 'string') return o.text;
+    if (typeof o.label === 'string') return o.label;
+  }
+  return String(opt ?? '');
+}
+
 export default function QuizScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -34,8 +44,15 @@ export default function QuizScreen() {
   const [selected, setSelected] = useState<Record<string, number>>({});
   const [showResult, setShowResult] = useState(false);
   const [flagged, setFlagged] = useState<Set<string>>(new Set());
-  const [timeLeft, setTimeLeft] = useState(600);
+  const initialSeconds = ((quiz?.duration ?? quiz?.timeLimit ?? 10) * 60);
+  const [timeLeft, setTimeLeft] = useState(initialSeconds);
   const progressAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (quiz) {
+      setTimeLeft((quiz.duration ?? quiz.timeLimit ?? 10) * 60);
+    }
+  }, [quiz?.id]);
 
   const sortedQuestions = [...questions].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const current = sortedQuestions[currentIdx];
@@ -172,7 +189,7 @@ export default function QuizScreen() {
             </View>
             <View style={styles.resStat}>
               <Ionicons name="time" size={24} color={Colors.primary} />
-              <Text style={styles.resStatNum}>{formatTime(600 - timeLeft)}</Text>
+              <Text style={styles.resStatNum}>{formatTime(initialSeconds - timeLeft)}</Text>
               <Text style={styles.resStatLbl}>Time</Text>
             </View>
           </View>
@@ -188,20 +205,23 @@ export default function QuizScreen() {
                 )}
               </View>
               <Text style={styles.reviewQText}>{q.questionText}</Text>
-              {(q.options || []).map((opt, oi) => (
-                <View key={oi} style={[
-                  styles.reviewOption,
-                  oi === q.correctOptionIndex && { backgroundColor: Colors.accentSuccess + '18', borderColor: Colors.accentSuccess },
-                  selected[q.id] === oi && oi !== q.correctOptionIndex && { backgroundColor: Colors.accentError + '18', borderColor: Colors.accentError },
-                ]}>
-                  <Text style={[
-                    styles.reviewOptionText,
-                    oi === q.correctOptionIndex && { color: Colors.accentSuccess },
-                    selected[q.id] === oi && oi !== q.correctOptionIndex && { color: Colors.accentError },
-                  ]}>{opt}</Text>
-                  {oi === q.correctOptionIndex && <Ionicons name="checkmark" size={14} color={Colors.accentSuccess} />}
-                </View>
-              ))}
+              {(q.options || []).map((opt, oi) => {
+                const optText = normalizeOption(opt);
+                return (
+                  <View key={oi} style={[
+                    styles.reviewOption,
+                    oi === q.correctOptionIndex && { backgroundColor: Colors.accentSuccess + '18', borderColor: Colors.accentSuccess },
+                    selected[q.id] === oi && oi !== q.correctOptionIndex && { backgroundColor: Colors.accentError + '18', borderColor: Colors.accentError },
+                  ]}>
+                    <Text style={[
+                      styles.reviewOptionText,
+                      oi === q.correctOptionIndex && { color: Colors.accentSuccess },
+                      selected[q.id] === oi && oi !== q.correctOptionIndex && { color: Colors.accentError },
+                    ]}>{optText}</Text>
+                    {oi === q.correctOptionIndex && <Ionicons name="checkmark" size={14} color={Colors.accentSuccess} />}
+                  </View>
+                );
+              })}
               {q.explanation ? (
                 <View style={styles.explanationBox}>
                   <Ionicons name="bulb-outline" size={14} color={Colors.primary} />
@@ -263,6 +283,7 @@ export default function QuizScreen() {
 
         {(current.options || []).map((option, oi) => {
           const isSelected = selected[current.id] === oi;
+          const displayText = normalizeOption(option);
           return (
             <TouchableOpacity
               key={oi}
@@ -275,7 +296,7 @@ export default function QuizScreen() {
                   {String.fromCharCode(65 + oi)}
                 </Text>
               </View>
-              <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>{option}</Text>
+              <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>{displayText}</Text>
               {isSelected && <View style={styles.optionHighlight} />}
             </TouchableOpacity>
           );

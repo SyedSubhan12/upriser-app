@@ -116,6 +116,7 @@ export interface Quiz {
   isActive?: boolean;
   duration?: number;
   createdAt?: string;
+  questionCount?: number;
 }
 
 export interface McqQuestion {
@@ -184,5 +185,20 @@ export interface Material {
   subjectId?: string;
   uploaderId?: string;
   status?: string;
+  createdAt?: string;
+}
+
+export interface Assignment {
+  id: string;
+  title: string;
+  description?: string;
+  boardId: string;
+  subjectId: string;
+  topicId?: string;
+  dueDate?: string;
+  totalMarks?: number;
+  creatorId?: string;
+  attachmentUrl?: string;
+  isActive?: boolean;
   createdAt?: string;
 }

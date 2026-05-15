@@ -56,7 +56,7 @@ export default function StudyScreen() {
   const [activeTab, setActiveTab] = useState<'courses' | 'materials'>('courses');
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
 
-  const { data: subjects = [], isLoading: subjectsLoading } = useQuery<Subject[]>({
+  const { data: subjects = [], isLoading: subjectsLoading, isError: subjectsError, refetch: refetchSubjects } = useQuery<Subject[]>({
     queryKey: ['subjects'],
     queryFn: () => api.get<Subject[]>('/api/subjects'),
     staleTime: 5 * 60 * 1000,
@@ -145,6 +145,19 @@ export default function StudyScreen() {
           <>
             {subjectsLoading ? (
               <ActivityIndicator color={Colors.primary} style={{ marginVertical: 32 }} />
+            ) : subjectsError ? (
+              <View style={styles.emptyState}>
+                <Ionicons name="cloud-offline-outline" size={48} color={Colors.outlineVariant} />
+                <Text style={styles.emptyTitle}>Couldn't Load Subjects</Text>
+                <Text style={styles.emptyDesc}>Check your connection and try again.</Text>
+                <TouchableOpacity
+                  style={[styles.practiceBtn, { marginTop: 16, paddingHorizontal: 20, paddingVertical: 10 }]}
+                  onPress={() => refetchSubjects()}
+                >
+                  <Ionicons name="refresh-outline" size={14} color={Colors.primary} />
+                  <Text style={styles.practiceBtnText}>Retry</Text>
+                </TouchableOpacity>
+              </View>
             ) : subjects.length === 0 ? (
               <View style={styles.emptyState}>
                 <Ionicons name="school-outline" size={48} color={Colors.outlineVariant} />

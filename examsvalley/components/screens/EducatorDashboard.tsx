@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/context/AuthContext';
 import { Colors } from '@/constants/colors';
-import { api, Quiz, Material } from '@/lib/api';
+import { api, Quiz, Material, Assignment } from '@/lib/api';
 
 const CARD_COLORS = [
   { tag: Colors.primaryFixed, tagText: Colors.onPrimaryFixed },
@@ -43,8 +43,23 @@ export default function EducatorDashboard() {
     staleTime: 2 * 60 * 1000,
   });
 
+  const { data: assignments = [], isLoading: assignmentsLoading } = useQuery<Assignment[]>({
+    queryKey: ['teacher-assignments', user?.id],
+    queryFn: () => api.get<Assignment[]>('/api/teacher/assignments'),
+    enabled: !!user,
+    staleTime: 2 * 60 * 1000,
+  });
+
   const activeQuizzes = quizzes.filter(q => q.isActive || q.isPublished);
   const pendingMaterials = materials.filter(m => m.status === 'pending');
+  const upcomingAssignments = [...assignments]
+    .filter(a => a.isActive !== false)
+    .sort((a, b) => {
+      if (!a.dueDate) return 1;
+      if (!b.dueDate) return -1;
+      return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
+    })
+    .slice(0, 5);
   const recentQuizzes = [...quizzes].sort((a, b) =>
     new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
   ).slice(0, 5);
@@ -111,11 +126,11 @@ export default function EducatorDashboard() {
             <Text style={styles.statLbl}>Materials</Text>
           </View>
           <View style={[styles.statCard, { backgroundColor: Colors.tertiary + '12' }]}>
-            <Ionicons name="hourglass-outline" size={20} color={Colors.tertiary} />
+            <Ionicons name="clipboard-outline" size={20} color={Colors.tertiary} />
             <Text style={[styles.statNum, { color: Colors.tertiary }]}>
-              {materialsLoading ? '—' : pendingMaterials.length}
+              {assignmentsLoading ? '—' : assignments.length}
             </Text>
-            <Text style={styles.statLbl}>Pending</Text>
+            <Text style={styles.statLbl}>Assignments</Text>
           </View>
         </View>
 
@@ -183,6 +198,76 @@ export default function EducatorDashboard() {
               );
             })}
           </ScrollView>
+        )}
+
+        {/* Assignments */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>My Assignments</Text>
+          <TouchableOpacity onPress={() => Alert.alert('Coming Soon', 'Full assignment management coming soon.')}>
+            <Text style={styles.viewAll}>VIEW ALL</Text>
+          </TouchableOpacity>
+        </View>
+
+        {assignmentsLoading ? (
+          <ActivityIndicator color={Colors.primary} style={{ marginVertical: 20 }} />
+        ) : upcomingAssignments.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Ionicons name="clipboard-outline" size={40} color={Colors.outlineVariant} />
+            <Text style={styles.emptyTitle}>No Active Assignments</Text>
+            <Text style={styles.emptyDesc}>
+              {assignments.length > 0
+                ? 'All your assignments are currently inactive.'
+                : 'Create your first assignment to get started.'}
+            </Text>
+            <TouchableOpacity style={styles.emptyCreateBtn} onPress={handleCreate}>
+              <Ionicons name="add" size={16} color={Colors.onPrimary} />
+              <Text style={styles.emptyCreateBtnText}>Create Assignment</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={styles.gradingCard}>
+            {upcomingAssignments.map((assignment, i) => {
+              const isOverdue = assignment.dueDate && new Date(assignment.dueDate) < new Date();
+              return (
+                <TouchableOpacity
+                  key={assignment.id || i}
+                  style={styles.submissionRow}
+                  activeOpacity={0.8}
+                  onPress={() => Alert.alert(
+                    assignment.title,
+                    `${assignment.description || 'No description'}\nTotal marks: ${assignment.totalMarks ?? 100}${assignment.dueDate ? `\nDue: ${new Date(assignment.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}`
+                  )}
+                >
+                  <View style={[styles.submissionAvatar, {
+                    backgroundColor: isOverdue ? Colors.accentError + '20' : Colors.primary + '15',
+                  }]}>
+                    <Ionicons
+                      name={isOverdue ? 'alert-circle-outline' : 'clipboard-outline'}
+                      size={20}
+                      color={isOverdue ? Colors.accentError : Colors.primary}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.submissionStudent} numberOfLines={1}>{assignment.title}</Text>
+                    <Text style={styles.submissionCourse}>
+                      {assignment.dueDate
+                        ? `Due ${new Date(assignment.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${isOverdue ? ' · Overdue' : ''}`
+                        : `${assignment.totalMarks ?? 100} marks · No due date`}
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={16} color={Colors.outlineVariant} />
+                </TouchableOpacity>
+              );
+            })}
+            {assignments.length > 5 && (
+              <TouchableOpacity
+                style={styles.gradeAllBtn}
+                onPress={() => Alert.alert('Coming Soon', 'Full assignment management coming soon.')}
+              >
+                <Text style={styles.gradeAllBtnText}>View All {assignments.length} Assignments</Text>
+              </TouchableOpacity>
+            )}
+          </View>
         )}
 
         {/* Study Materials */}
