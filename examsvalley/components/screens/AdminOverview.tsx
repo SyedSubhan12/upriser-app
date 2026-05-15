@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/context/AuthContext';
@@ -13,26 +14,48 @@ interface AdminOverviewStats {
   pendingTeachers?: number;
   pendingMaterials?: number;
   totalMaterials?: number;
+  totalBoards?: number;
+}
+
+interface SystemEvent {
+  id: string;
+  type: string;
+  message: string;
+  createdAt: string;
+}
+
+interface OverviewResponse {
+  stats: AdminOverviewStats;
+  recentEvents?: SystemEvent[];
 }
 
 export default function AdminOverview() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { user } = useAuth();
   const firstName = user?.name?.split(' ')[0] ?? 'Admin';
 
-  const { data, isLoading, error } = useQuery<{ stats: AdminOverviewStats }>({
+  const { data, isLoading, error, refetch } = useQuery<OverviewResponse>({
     queryKey: ['admin', 'overview'],
-    queryFn: () => api.get<{ stats: AdminOverviewStats }>('/api/admin/overview'),
+    queryFn: () => api.get<OverviewResponse>('/api/admin/overview'),
     retry: 1,
   });
   const s = data?.stats;
 
   const stats: Array<{ label: string; value: number; icon: keyof typeof Ionicons.glyphMap; color: string }> = [
-    { label: 'Students',         value: s?.totalStudents ?? 0,    icon: 'school-outline',    color: Colors.primary },
-    { label: 'Teachers',         value: s?.totalTeachers ?? 0,    icon: 'people-outline',    color: Colors.tertiary },
-    { label: 'Pending teachers', value: s?.pendingTeachers ?? 0,  icon: 'hourglass-outline', color: Colors.error },
-    { label: 'Materials',        value: s?.totalMaterials ?? 0,   icon: 'document-text-outline', color: Colors.secondary },
-    { label: 'Pending materials',value: s?.pendingMaterials ?? 0, icon: 'alert-circle-outline',  color: Colors.error },
+    { label: 'Students',          value: s?.totalStudents ?? 0,    icon: 'school-outline',        color: Colors.primary },
+    { label: 'Teachers',          value: s?.totalTeachers ?? 0,    icon: 'people-outline',        color: Colors.tertiary },
+    { label: 'Pending teachers',  value: s?.pendingTeachers ?? 0,  icon: 'hourglass-outline',     color: Colors.error },
+    { label: 'Materials',         value: s?.totalMaterials ?? 0,   icon: 'document-text-outline', color: Colors.secondary },
+    { label: 'Pending materials', value: s?.pendingMaterials ?? 0, icon: 'alert-circle-outline',  color: Colors.error },
+    { label: 'Boards',            value: s?.totalBoards ?? 0,      icon: 'library-outline',       color: Colors.tertiary },
+  ];
+
+  const sections: Array<{ title: string; subtitle: string; icon: keyof typeof Ionicons.glyphMap; route: string; badge?: number }> = [
+    { title: 'Users',              subtitle: 'Manage students, teachers, and admins', icon: 'people-outline',        route: '/admin/users' },
+    { title: 'Teacher approvals',  subtitle: 'Review and approve new teachers',       icon: 'hourglass-outline',     route: '/admin/teachers-pending', badge: s?.pendingTeachers },
+    { title: 'Material approvals', subtitle: 'Review uploaded materials',             icon: 'document-text-outline', route: '/admin/materials-pending', badge: s?.pendingMaterials },
+    { title: 'Boards',             subtitle: 'Manage exam boards and qualifications', icon: 'library-outline',       route: '/admin/boards' },
   ];
 
   return (
@@ -48,30 +71,61 @@ export default function AdminOverview() {
           <ActivityIndicator color={Colors.primary} />
         </View>
       ) : error ? (
-        <View style={styles.errorCard}>
-          <Ionicons name="cloud-offline-outline" size={20} color={Colors.error} />
-          <Text style={styles.errorText}>Couldn't load admin stats. Pull to retry.</Text>
-        </View>
+        <TouchableOpacity onPress={() => refetch()} style={styles.errorCard}>
+          <Ionicons name="cloud-offline-outline" size={20} color={Colors.onErrorContainer} />
+          <Text style={styles.errorText}>Couldn't load admin stats. Tap to retry.</Text>
+        </TouchableOpacity>
       ) : (
         <View style={styles.grid}>
-          {stats.map((s) => (
-            <View key={s.label} style={styles.statCard}>
-              <View style={[styles.statIcon, { backgroundColor: s.color + '20' }]}>
-                <Ionicons name={s.icon} size={20} color={s.color} />
+          {stats.map((stat) => (
+            <View key={stat.label} style={styles.statCard}>
+              <View style={[styles.statIcon, { backgroundColor: stat.color + '20' }]}>
+                <Ionicons name={stat.icon} size={20} color={stat.color} />
               </View>
-              <Text style={styles.statValue}>{s.value}</Text>
-              <Text style={styles.statLabel}>{s.label}</Text>
+              <Text style={styles.statValue}>{stat.value}</Text>
+              <Text style={styles.statLabel}>{stat.label}</Text>
             </View>
           ))}
         </View>
       )}
 
-      <View style={styles.notice}>
-        <Ionicons name="construct-outline" size={18} color={Colors.onSurfaceVariant} />
-        <Text style={styles.noticeText}>
-          Full admin tools (user management, approvals, content) are coming next.
-        </Text>
+      <Text style={styles.sectionHeader}>Manage</Text>
+      <View style={{ gap: 10 }}>
+        {sections.map((sec) => (
+          <TouchableOpacity key={sec.route} style={styles.sectionCard} onPress={() => router.push(sec.route as any)}>
+            <View style={styles.sectionIcon}>
+              <Ionicons name={sec.icon} size={20} color={Colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.sectionTitle}>{sec.title}</Text>
+              <Text style={styles.sectionSub}>{sec.subtitle}</Text>
+            </View>
+            {sec.badge && sec.badge > 0 ? (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{sec.badge}</Text>
+              </View>
+            ) : null}
+            <Ionicons name="chevron-forward" size={18} color={Colors.onSurfaceVariant} />
+          </TouchableOpacity>
+        ))}
       </View>
+
+      {data?.recentEvents && data.recentEvents.length > 0 ? (
+        <>
+          <Text style={styles.sectionHeader}>Recent activity</Text>
+          <View style={styles.eventsCard}>
+            {data.recentEvents.slice(0, 5).map((e) => (
+              <View key={e.id} style={styles.eventRow}>
+                <View style={styles.eventDot} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.eventMessage} numberOfLines={2}>{e.message}</Text>
+                  <Text style={styles.eventDate}>{new Date(e.createdAt).toLocaleString()}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </>
+      ) : null}
     </ScrollView>
   );
 }
@@ -89,15 +143,36 @@ const styles = StyleSheet.create({
   },
   statValue: { fontSize: 24, fontFamily: 'Lexend_700Bold', color: Colors.onSurface },
   statLabel: { fontSize: 12, fontFamily: 'SourceSans3_400Regular', color: Colors.onSurfaceVariant, marginTop: 2 },
-  notice: {
-    marginTop: 24, flexDirection: 'row', gap: 10, alignItems: 'center',
-    backgroundColor: Colors.surface, borderRadius: 12, padding: 14,
-    borderWidth: 1, borderColor: Colors.borderSubtle,
+  sectionHeader: {
+    fontSize: 13, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onSurfaceVariant,
+    marginTop: 24, marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.6,
   },
-  noticeText: { flex: 1, fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: Colors.onSurfaceVariant },
+  sectionCard: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14,
+    backgroundColor: Colors.surface, borderRadius: 14, borderWidth: 1, borderColor: Colors.borderSubtle,
+  },
+  sectionIcon: {
+    width: 40, height: 40, borderRadius: 10, backgroundColor: Colors.primaryFixed,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  sectionTitle: { fontSize: 15, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onSurface },
+  sectionSub: { fontSize: 12, fontFamily: 'SourceSans3_400Regular', color: Colors.onSurfaceVariant, marginTop: 2 },
+  badge: {
+    minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6,
+    backgroundColor: Colors.error, alignItems: 'center', justifyContent: 'center',
+  },
+  badgeText: { fontSize: 11, color: Colors.onPrimary, fontFamily: 'SourceSans3_600SemiBold' },
   errorCard: {
     flexDirection: 'row', gap: 10, alignItems: 'center', padding: 14, borderRadius: 12,
     backgroundColor: Colors.errorContainer,
   },
   errorText: { color: Colors.onErrorContainer, fontFamily: 'SourceSans3_400Regular', fontSize: 13 },
+  eventsCard: {
+    backgroundColor: Colors.surface, borderRadius: 14, borderWidth: 1, borderColor: Colors.borderSubtle,
+    padding: 14, gap: 12,
+  },
+  eventRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  eventDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.primary, marginTop: 6 },
+  eventMessage: { fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: Colors.onSurface },
+  eventDate: { fontSize: 11, fontFamily: 'SourceSans3_400Regular', color: Colors.onSurfaceVariant, marginTop: 2 },
 });

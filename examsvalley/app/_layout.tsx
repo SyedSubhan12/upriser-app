@@ -40,6 +40,7 @@ function RootLayoutNav() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="pending-approval" />
+      <Stack.Screen name="admin" />
       <Stack.Screen name="quiz/[id]" options={{ presentation: 'fullScreenModal' }} />
       <Stack.Screen name="quiz/mcq" options={{ presentation: 'modal' }} />
       <Stack.Screen name="quiz/mcq-session" options={{ presentation: 'fullScreenModal' }} />
