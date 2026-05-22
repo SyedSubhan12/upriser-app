@@ -36,9 +36,14 @@ export async function request<T>(
 ): Promise<T> {
   const token = await getToken();
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
     ...(options.headers as Record<string, string>),
   };
+
+  // Only set application/json if we're not sending FormData
+  if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
@@ -58,6 +63,12 @@ export const api = {
   get: <T>(path: string) => request<T>(path),
   post: <T>(path: string, body: unknown) =>
     request<T>(path, { method: 'POST', body: JSON.stringify(body) }),
+  upload: <T>(path: string, formData: FormData) =>
+    request<T>(path, {
+      method: 'POST',
+      body: formData,
+      headers: {}, // Let the browser/native fetch set the boundary
+    }),
   patch: <T>(path: string, body: unknown) =>
     request<T>(path, { method: 'PATCH', body: JSON.stringify(body) }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
@@ -69,6 +80,8 @@ export interface LoginResponse {
   email: string;
   role: string;
   avatar?: string;
+  username?: string;
+  bio?: string;
   token: string;
   isApproved?: boolean;
   isEmailVerified?: boolean;
@@ -90,6 +103,8 @@ export interface ApiUser {
   email: string;
   role: string;
   avatar?: string;
+  username?: string;
+  bio?: string;
   isApproved?: boolean;
 }
 
@@ -113,20 +128,47 @@ export interface Quiz {
   id: string;
   title: string;
   description?: string;
+  boardId?: string;
   subjectId?: string;
   creatorId?: string;
   timeLimit?: number;
   isPublished?: boolean;
   isActive?: boolean;
+  status?: 'pending' | 'approved' | 'rejected';
   duration?: number;
   createdAt?: string;
   questionCount?: number;
+}
+
+export interface QuizAttempt {
+  id?: string;
+  quizId: string;
+  userId: string;
+  score: number;
+  totalMarks: number;
+  answers: string[];
+  startedAt?: string;
+  completedAt?: string;
+  duration?: number;
+}
+
+export interface QuizStats {
+  [quizId: string]: {
+    count: number;
+    latestScore: number;
+    latestAt: string | null;
+  };
 }
 
 export interface McqQuestion {
   id: string;
   questionText: string;
   options: { label: string; text: string }[];
+  questionNumber?: number;
+  sourceFileId?: string;
+  sourceMsFileId?: string;
+  parseStatus?: string;
+  parseWarnings?: string[];
   difficulty?: string;
   marks?: number;
   tags?: string[];
@@ -141,7 +183,22 @@ export interface McqSession {
   totalQuestions: number;
   answeredCount: number;
   correctCount: number;
+  score?: number;
+  settings?: Record<string, unknown>;
+  startedAt?: string;
   completedAt?: string;
+}
+
+export interface PastPaperSessionPayload {
+  subjectId: string;
+  year?: number;
+  session?: string;
+  paper?: number;
+  variant?: number;
+  totalQuestions: number;
+  answeredCount: number;
+  correctCount: number;
+  source: 'digitized' | 'answer-sheet';
 }
 
 export interface Announcement {
@@ -258,6 +315,38 @@ export interface CurriculumSubject {
   description?: string;
   icon?: string;
   isActive: boolean;
+  resourceNodeCount?: number;
+  resourceFileCount?: number;
+}
+
+export interface StudentRegistration {
+  id: string;
+  userId: string;
+  name: string;
+  fatherName?: string | null;
+  age?: number | null;
+  phoneNumber?: string | null;
+  board?: string | null;
+  qualifications?: string | null;
+  subject?: string | null;
+  schoolName?: string | null;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  registrationCompletedAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface StudentRegistrationCheck {
+  hasRegistration: boolean;
+  registration: StudentRegistration | null;
+}
+
+export interface StudentOnboardingPayload {
+  name: string;
+  board: string;
+  qualifications: string;
+  subject: string;
 }
 
 export interface ResourceCategory {
@@ -324,6 +413,9 @@ export const curriculumApi = {
     return api.get<CurriculumSubject[]>(`/api/curriculum/qualifications/${qualId}/subjects${qs}`);
   },
 
+  getAllSubjects: (): Promise<CurriculumSubject[]> =>
+    api.get<CurriculumSubject[]>('/api/curriculum/subjects'),
+
   getResourceCategories: (): Promise<ResourceCategory[]> =>
     api.get<ResourceCategory[]>('/api/curriculum/resource-categories'),
 
@@ -349,4 +441,15 @@ export const curriculumApi = {
 
   getFileRawUrl: (fileId: string): string =>
     `${API_BASE}/api/curriculum/files/${fileId}/raw`,
+};
+
+export const studentRegistrationApi = {
+  get: (): Promise<StudentRegistration | null> =>
+    api.get<StudentRegistration | null>('/api/student/registration'),
+
+  check: (): Promise<StudentRegistrationCheck> =>
+    api.get<StudentRegistrationCheck>('/api/student/registration/check'),
+
+  saveOnboarding: (payload: StudentOnboardingPayload): Promise<StudentRegistration> =>
+    api.post<StudentRegistration>('/api/student/registration', payload),
 };

@@ -562,13 +562,16 @@ export function registerAdminRoutes(app: Express) {
       const users = await storage.getAllUsers();
       const boards = await storage.getAllBoards();
       const materials = await storage.getAllMaterials();
+      const tutorRegistrations = await storage.getAllTutorRegistrations();
 
       const totalStudents = users.filter((u) => u.role === "student" && u.isActive).length;
       const totalTeachers = users.filter((u) => u.role === "teacher" && u.isActive).length;
+      const totalAdmins = users.filter((u) => u.role === "admin" && u.isActive).length;
       const pendingTeachers = users.filter((u) => u.role === "teacher" && !u.isApproved).length;
       const totalBoards = boards.filter((b) => b.isEnabled).length;
       const totalMaterials = materials.length;
       const pendingMaterials = materials.filter((m) => m.status === "pending").length;
+      const pendingTutors = tutorRegistrations.filter((t) => t.status === "pending").length;
 
       const recentEvents = await getRecentSystemEvents(10);
 
@@ -576,11 +579,13 @@ export function registerAdminRoutes(app: Express) {
         stats: {
           totalStudents,
           totalTeachers,
+          totalAdmins,
           pendingTeachers,
           totalBoards,
           totalMaterials,
           dailyActiveUsers: 0,
           pendingMaterials,
+          pendingTutors,
         },
         recentEvents: recentEvents.map((e) => ({
           id: e.id,
@@ -823,5 +828,113 @@ export function registerAdminRoutes(app: Express) {
         },
       });
     },
+  );
+
+  // ============================================================================
+  // TUTOR REGISTRATION APPROVAL WORKFLOW
+  // ============================================================================
+
+  // List all tutor registrations (joined with user avatars)
+  app.get(
+    "/api/admin/tutors/registrations",
+    requireAuth,
+    requireRole("admin"),
+    async (_req: Request, res: Response) => {
+      try {
+        const registrations = await storage.getAllTutorRegistrations();
+        const users = await storage.getAllUsers();
+        
+        const data = registrations.map((r) => {
+          const user = users.find((u) => u.id === r.userId);
+          return {
+            ...r,
+            avatar: user?.avatar || null,
+          };
+        });
+
+        return res.json({ data, total: data.length });
+      } catch (err) {
+        console.error("Error fetching tutor registrations:", err);
+        return res.status(500).json({ error: "Failed to fetch tutor registrations" });
+      }
+    }
+  );
+
+  // Approve tutor registration
+  app.post(
+    "/api/admin/tutors/registrations/:id/approve",
+    requireAuth,
+    requireRole("admin"),
+    async (req: Request, res: Response) => {
+      try {
+        const regId = req.params.id;
+        const reg = await storage.getTutorRegistration(regId);
+        if (!reg) {
+          return res.status(404).json({ error: "Tutor registration application not found" });
+        }
+
+        const updated = await storage.updateTutorRegistration(regId, {
+          status: "approved",
+        });
+
+        if (!updated) {
+          return res.status(500).json({ error: "Failed to update registration status" });
+        }
+
+        // Auto-enrich corresponding user fields (bio, experienceYears)
+        const user = await storage.getUser(reg.userId);
+        if (user) {
+          await storage.updateUser(reg.userId, {
+            bio: user.bio || reg.bio || null,
+            experienceYears: user.experienceYears ?? reg.experienceYears ?? null,
+            updatedAt: new Date(),
+          });
+        }
+
+        await createSystemEvent("TUTOR_APPROVED", `Tutor registration for ${updated.name} was approved`, {
+          registrationId: updated.id,
+          userId: updated.userId,
+        });
+
+        return res.json({ success: true, registration: updated });
+      } catch (err) {
+        console.error("Error approving tutor registration:", err);
+        return res.status(500).json({ error: "Failed to approve tutor registration" });
+      }
+    }
+  );
+
+  // Reject tutor registration
+  app.post(
+    "/api/admin/tutors/registrations/:id/reject",
+    requireAuth,
+    requireRole("admin"),
+    async (req: Request, res: Response) => {
+      try {
+        const regId = req.params.id;
+        const reg = await storage.getTutorRegistration(regId);
+        if (!reg) {
+          return res.status(404).json({ error: "Tutor registration application not found" });
+        }
+
+        const updated = await storage.updateTutorRegistration(regId, {
+          status: "rejected",
+        });
+
+        if (!updated) {
+          return res.status(500).json({ error: "Failed to update registration status" });
+        }
+
+        await createSystemEvent("TUTOR_REJECTED", `Tutor registration for ${updated.name} was rejected`, {
+          registrationId: updated.id,
+          userId: updated.userId,
+        });
+
+        return res.json({ success: true, registration: updated });
+      } catch (err) {
+        console.error("Error rejecting tutor registration:", err);
+        return res.status(500).json({ error: "Failed to reject tutor registration" });
+      }
+    }
   );
 }

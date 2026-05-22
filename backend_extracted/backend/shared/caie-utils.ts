@@ -13,8 +13,8 @@ export interface CAIEParsedFilename {
 }
 
 export const CAIE_SESSION_MAP: Record<string, string> = {
-    's': 'May/June',
-    'w': 'Oct/Nov',
+    's': 'May-June',
+    'w': 'Oct-Nov',
     'm': 'March',
     'y': 'Specimen',
 };

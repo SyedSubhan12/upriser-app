@@ -30,17 +30,17 @@ export function defaultRouteForRole(role?: UserRole | string | null): string {
   return '/(tabs)';
 }
 
-export type TabKey = 'index' | 'practice' | 'study' | 'library' | 'profile';
+export type TabKey = 'index' | 'practice' | 'library' | 'profile';
 
 export function visibleTabsForRole(role?: UserRole | string | null): Record<TabKey, boolean> {
   const r = canonicalRole(role);
   if (r === 'student') {
-    return { index: true, practice: true, study: true, library: true, profile: true };
+    return { index: true, practice: true, library: true, profile: true };
   }
   if (r === 'teacher') {
-    return { index: true, practice: false, study: false, library: true, profile: true };
+    return { index: true, practice: false, library: true, profile: true };
   }
-  return { index: true, practice: false, study: false, library: false, profile: true };
+  return { index: true, practice: false, library: false, profile: true };
 }
 
 export function isPendingTeacher(user: User | null | undefined): boolean {

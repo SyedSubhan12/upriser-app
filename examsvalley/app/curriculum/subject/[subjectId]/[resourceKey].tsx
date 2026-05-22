@@ -161,13 +161,25 @@ export default function ResourceBrowserScreen() {
   });
 
   const handleFilePress = useCallback((file: FileAsset) => {
-    const url = curriculumApi.getFileRawUrl(file.id);
+    const url = file.url || curriculumApi.getFileRawUrl(file.id);
     if (Platform.OS === 'web') {
       Linking.openURL(url);
     } else {
       router.push({
         pathname: '/curriculum/pdf-viewer',
-        params: { url, title: file.title },
+        params: { 
+          url, 
+          title: file.title,
+          fileId: file.id,
+          subjectId: file.subjectId,
+          nodeId: file.nodeId,
+          resourceKey: file.resourceKey,
+          fileType: file.fileType,
+          year: file.year?.toString() || '',
+          session: file.session || '',
+          paper: file.paper?.toString() || '',
+          variant: file.variant?.toString() || '',
+        },
       });
     }
   }, [router]);

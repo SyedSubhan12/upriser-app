@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { Colors } from '@/constants/colors';
-import { curriculumApi, CurriculumBoard } from '@/lib/api';
+import { curriculumApi, CurriculumBoard, CurriculumSubject, studentRegistrationApi } from '@/lib/api';
+import { getRegisteredSubjectNames, resolveRegisteredSubject, resolveRegisteredSubjects } from '@/lib/student-personalization';
 import type { ComponentProps } from 'react';
 
 type IoniconsName = ComponentProps<typeof Ionicons>['name'];
@@ -53,6 +54,44 @@ function getBoardIcon(key: string): IoniconsName {
     if (lower.includes(k)) return BOARD_ICONS[k];
   }
   return 'library-outline';
+}
+
+const SUBJECT_TINTS: { match: string[]; color: string; icon: IoniconsName }[] = [
+  { match: ['accounting', 'accounts', 'business'], color: '#DCE8FF', icon: 'calculator-outline' },
+  { match: ['agriculture', 'biology', 'environment'], color: '#DFF6E4', icon: 'leaf-outline' },
+  { match: ['art', 'design', 'media'], color: '#F0E5FF', icon: 'color-palette-outline' },
+  { match: ['arabic', 'urdu', 'english', 'language', 'literature'], color: '#FFF1D6', icon: 'text-outline' },
+];
+
+function hexToRgba(hex: string, alpha: number): string {
+  const normalized = hex.replace('#', '');
+  const expanded = normalized.length === 3
+    ? normalized.split('').map(char => char + char).join('')
+    : normalized;
+
+  const r = parseInt(expanded.slice(0, 2), 16);
+  const g = parseInt(expanded.slice(2, 4), 16);
+  const b = parseInt(expanded.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function getSubjectTheme(subject?: CurriculumSubject | null): { tint: string; accent: string; icon: IoniconsName } {
+  const name = (subject?.subjectName || '').toLowerCase();
+  const matchedTheme = SUBJECT_TINTS.find(theme => theme.match.some(keyword => name.includes(keyword)));
+
+  if (matchedTheme) {
+    return {
+      tint: matchedTheme.color,
+      accent: Colors.primary,
+      icon: matchedTheme.icon,
+    };
+  }
+
+  return {
+    tint: '#E8F0FF',
+    accent: Colors.primary,
+    icon: subject?.icon === 'leaf' ? 'leaf-outline' : 'book-outline',
+  };
 }
 
 const MARQUEE_TEXT = 'Past Papers  •  Study Notes  •  Timetables  •  Syllabus  •  ';
@@ -149,6 +188,8 @@ export default function HomePage() {
   const heroTranslateY = useRef(new Animated.Value(18)).current;
   const blob1Scale = useRef(new Animated.Value(1)).current;
   const blob2Scale = useRef(new Animated.Value(1)).current;
+  const shortcutFade = useRef(new Animated.Value(1)).current;
+  const shortcutShift = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.parallel([
@@ -179,12 +220,104 @@ export default function HomePage() {
     staleTime: 10 * 60 * 1000,
   });
 
+  const { data: registration } = useQuery({
+    queryKey: ['student-registration'],
+    queryFn: studentRegistrationApi.get,
+    staleTime: 60 * 1000,
+  });
+
+  const { data: allSubjects = [] } = useQuery<CurriculumSubject[]>({
+    queryKey: ['curriculum-subjects-all'],
+    queryFn: curriculumApi.getAllSubjects,
+    staleTime: 10 * 60 * 1000,
+  });
+
+  const registeredSubject = resolveRegisteredSubject(registration, allSubjects);
+  const registeredSubjects = getRegisteredSubjectNames(registration);
+  const registeredSubjectMatches = resolveRegisteredSubjects(registration, allSubjects);
+  const [activeShortcutSubjectId, setActiveShortcutSubjectId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!registeredSubjectMatches.length) {
+      setActiveShortcutSubjectId(null);
+      return;
+    }
+
+    setActiveShortcutSubjectId(currentId => {
+      if (currentId && registeredSubjectMatches.some(subject => subject.id === currentId)) {
+        return currentId;
+      }
+      return registeredSubject?.id || registeredSubjectMatches[0].id;
+    });
+  }, [registeredSubject?.id, registeredSubjectMatches]);
+
+  const activeShortcutSubject = registeredSubjectMatches.find(subject => subject.id === activeShortcutSubjectId)
+    || registeredSubject
+    || registeredSubjectMatches[0]
+    || null;
+  const registeredSubjectName = activeShortcutSubject?.subjectName || registeredSubjects[0] || '';
+  const activeShortcutTheme = getSubjectTheme(activeShortcutSubject);
+  const savedSubjectCountLabel = `${registeredSubjectMatches.length || 1} saved ${(registeredSubjectMatches.length || 1) === 1 ? 'subject' : 'subjects'}`;
+
   const bg = dark ? '#0F1117' : Colors.surfaceBackground;
   const surfaceCard = dark ? '#1C1F2E' : Colors.surfaceCard;
   const textPrimary = dark ? '#F1F5F9' : Colors.textPrimary;
   const textSecondary = dark ? '#94A3B8' : Colors.textSecondary;
   const borderColor = dark ? '#2D3148' : Colors.borderSubtle;
   const heroBg = dark ? '#0A0E1A' : Colors.primary;
+  const shortcutHint = registeredSubjects.length > 1
+    ? 'Switch subjects below and continue with the right materials instantly.'
+    : 'Everything for this subject is grouped here so you can resume faster.';
+  const shortcutActions = [
+    {
+      key: 'resources',
+      icon: 'folder-open-outline' as IoniconsName,
+      title: 'Resources',
+      description: 'Notes, syllabus and files',
+      backgroundColor: dark ? '#141C2F' : '#F8FBFF',
+      iconColor: Colors.primary,
+      accentColor: Colors.primary,
+      route: activeShortcutSubject
+        ? {
+          pathname: '/curriculum/subject/[subjectId]',
+          params: {
+            subjectId: activeShortcutSubject.id,
+            subjectName: activeShortcutSubject.subjectName,
+          },
+        }
+        : '/curriculum',
+    },
+    {
+      key: 'mcqs',
+      icon: 'document-text-outline' as IoniconsName,
+      title: 'Past-paper MCQs',
+      description: 'Practice exam-style questions',
+      backgroundColor: dark ? '#13241F' : '#F3FBF7',
+      iconColor: Colors.secondary,
+      accentColor: Colors.secondary,
+      route: activeShortcutSubject
+        ? { pathname: '/quiz/past-papers', params: { subjectId: activeShortcutSubject.id } }
+        : '/quiz/past-papers',
+    },
+  ] as const;
+
+  useEffect(() => {
+    if (!activeShortcutSubject?.id) return;
+
+    shortcutFade.setValue(0.72);
+    shortcutShift.setValue(8);
+    Animated.parallel([
+      Animated.timing(shortcutFade, { toValue: 1, duration: 220, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(shortcutShift, { toValue: 0, duration: 220, useNativeDriver: USE_NATIVE_DRIVER }),
+    ]).start();
+  }, [activeShortcutSubject?.id, shortcutFade, shortcutShift]);
+
+  const activeSubjectSurface = dark
+    ? hexToRgba(activeShortcutTheme.accent, 0.16)
+    : activeShortcutTheme.tint;
+  const activeSubjectBorder = dark
+    ? hexToRgba(activeShortcutTheme.accent, 0.36)
+    : hexToRgba(activeShortcutTheme.accent, 0.12);
 
   return (
     <View style={[styles.container, { backgroundColor: bg, paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0) }]}>
@@ -259,14 +392,138 @@ export default function HomePage() {
         {/* ── MARQUEE (light mode only) ── */}
         <MarqueeText dark={dark} />
 
+        {!!registeredSubjectName && (
+          <View style={[styles.studyShortcut, { backgroundColor: surfaceCard, borderColor }]}>
+            <Animated.View
+              style={[
+                styles.studyShortcutHero,
+                {
+                  backgroundColor: activeSubjectSurface,
+                  borderColor: activeSubjectBorder,
+                  opacity: shortcutFade,
+                  transform: [{ translateY: shortcutShift }],
+                },
+              ]}
+            >
+              <View style={styles.studyShortcutHeroTop}>
+                <View style={[styles.studyShortcutHeroIcon, { backgroundColor: dark ? hexToRgba(activeShortcutTheme.accent, 0.18) : '#FFFFFFA8' }]}>
+                  <Ionicons name={activeShortcutTheme.icon} size={28} color={activeShortcutTheme.accent} />
+                </View>
+                <View style={styles.studyShortcutHeroMeta}>
+                  <Text style={[styles.studyShortcutLabel, { color: textSecondary }]}>Active subject</Text>
+                  <Text style={[styles.studyShortcutHeroCount, { color: textPrimary }]}>{savedSubjectCountLabel}</Text>
+                </View>
+              </View>
+              <Text style={[styles.studyShortcutHeroTitle, { color: textPrimary }]} numberOfLines={2}>
+                {registeredSubjectName}
+              </Text>
+              <Text style={[styles.studyShortcutHeroSubtitle, { color: textSecondary }]}>
+                {shortcutHint}
+              </Text>
+            </Animated.View>
+            {registeredSubjectMatches.length > 0 && (
+              <View style={styles.studyShortcutSubjectsWrap}>
+                <Text style={[styles.studyShortcutSectionLabel, { color: textSecondary }]}>Switch subject</Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  snapToInterval={114}
+                  decelerationRate="fast"
+                  contentContainerStyle={styles.studyShortcutSubjects}
+                >
+                  {registeredSubjectMatches.map(subject => {
+                    const isActive = subject.id === activeShortcutSubject?.id;
+                    const subjectTheme = getSubjectTheme(subject);
+
+                    return (
+                  <TouchableOpacity
+                    key={subject.id}
+                    style={[
+                      styles.studyShortcutSubjectCard,
+                      {
+                        backgroundColor: isActive
+                          ? (dark ? hexToRgba(subjectTheme.accent, 0.18) : subjectTheme.tint)
+                          : dark ? '#151B2C' : '#F8FAFC',
+                        borderColor: isActive
+                          ? subjectTheme.accent
+                          : borderColor,
+                        shadowOpacity: isActive ? 0.12 : 0.04,
+                        shadowRadius: isActive ? 12 : 5,
+                        elevation: isActive ? 4 : 1,
+                        transform: [{ scale: isActive ? 1.02 : 1 }],
+                      },
+                    ]}
+                    onPress={() => setActiveShortcutSubjectId(subject.id)}
+                    activeOpacity={0.88}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isActive }}
+                  >
+                    <View style={[styles.studyShortcutSubjectCardIcon, { backgroundColor: dark ? hexToRgba(subjectTheme.accent, 0.18) : '#FFFFFFCC' }]}>
+                      <Ionicons name={subjectTheme.icon} size={20} color={subjectTheme.accent} />
+                    </View>
+                    <Text
+                      style={[
+                        styles.studyShortcutSubjectCardText,
+                        { color: isActive ? textPrimary : textSecondary },
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {subject.subjectName}
+                    </Text>
+                  </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            )}
+            <View style={styles.studyShortcutActionsHeader}>
+              <Text style={[styles.studyShortcutSectionLabel, { color: textSecondary }]}>Study actions</Text>
+            </View>
+            <View style={styles.studyShortcutGrid}>
+              {shortcutActions.map(action => (
+                <TouchableOpacity
+                  key={action.key}
+                  style={[
+                    styles.studyShortcutTile,
+                    {
+                      backgroundColor: action.backgroundColor,
+                      borderColor: dark ? '#24314A' : '#E7EEF8',
+                    },
+                  ]}
+                  onPress={() => router.push(action.route as any)}
+                  activeOpacity={0.82}
+                  accessibilityRole="button"
+                >
+                  <View style={styles.studyShortcutTileTop}>
+                    <View style={[styles.studyShortcutTileIcon, { backgroundColor: action.accentColor + '14' }]}>
+                      <Ionicons name={action.icon} size={18} color={action.iconColor} />
+                    </View>
+                    <Ionicons name="arrow-forward" size={16} color={action.accentColor} />
+                  </View>
+                  <Text style={[styles.studyShortcutTileTitle, { color: textPrimary }]}>{action.title}</Text>
+                  <Text style={[styles.studyShortcutTileDescription, { color: textSecondary }]}>
+                    {action.description}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        )}
+
         {/* ── QUICK ACTIONS ── */}
         <View style={[styles.quickActionsBar, { backgroundColor: surfaceCard, borderColor }]}>
           {([
-            { icon: 'document-text-outline' as IoniconsName, label: 'Past Papers', route: '/curriculum' },
+            {
+              icon: 'document-text-outline' as IoniconsName,
+              label: 'Past Papers',
+              route: registeredSubject
+                ? { pathname: '/quiz/past-papers', params: { subjectId: registeredSubject.id } }
+                : '/curriculum',
+            },
             { icon: 'bar-chart-outline' as IoniconsName, label: 'My Results', route: '/(tabs)/results' },
             { icon: 'help-circle-outline' as IoniconsName, label: 'Practice', route: '/(tabs)/practice' },
             { icon: 'person-outline' as IoniconsName, label: 'Profile', route: '/(tabs)/profile' },
-          ] as { icon: IoniconsName; label: string; route: string }[]).map(qa => (
+          ] as { icon: IoniconsName; label: string; route: any }[]).map(qa => (
             <TouchableOpacity key={qa.label} style={styles.quickAction} onPress={() => router.push(qa.route as any)} activeOpacity={0.75}>
               <View style={[styles.quickActionIcon, { backgroundColor: Colors.primary + '14' }]}>
                 <Ionicons name={qa.icon} size={20} color={Colors.primary} />
@@ -346,27 +603,37 @@ export default function HomePage() {
         </View>
 
         {/* ── FOOTER ── */}
-        <View style={[styles.footer, { borderTopColor: dark ? '#1C1F2E' : Colors.borderSubtle }]}>
-          <View style={styles.footerLogoRow}>
-            <View style={styles.footerLogoIcon}>
-              <Text style={styles.footerLogoIconText}>E</Text>
+        <View style={[styles.footer, { backgroundColor: surfaceCard, borderColor }]}>
+          <View style={styles.footerBrandBlock}>
+            <View style={styles.footerLogoRow}>
+              <View style={styles.footerLogoIcon}>
+                <Text style={styles.footerLogoIconText}>E</Text>
+              </View>
+              <Text style={[styles.footerLogoName, { color: Colors.primary }]}>ExamsValley</Text>
             </View>
-            <Text style={[styles.footerLogoName, { color: Colors.primary }]}>ExamsValley</Text>
+            <Text style={[styles.footerTagline, { color: textSecondary }]}>
+              Your complete exam preparation platform
+            </Text>
           </View>
-          <Text style={[styles.footerTagline, { color: textSecondary }]}>
-            Your complete exam preparation platform
-          </Text>
-          <View style={styles.footerLinks}>
-            {['Past Papers', 'Study Notes', 'Timetables', 'Syllabus'].map((link, i) => (
-              <TouchableOpacity key={link} onPress={() => router.push('/curriculum')} activeOpacity={0.7}>
-                <Text style={[styles.footerLink, { color: Colors.primary }]}>{link}</Text>
+          <View style={styles.footerLinksGrid}>
+            {['Past Papers', 'Study Notes', 'Timetables', 'Syllabus'].map(link => (
+              <TouchableOpacity
+                key={link}
+                style={[styles.footerLinkChip, { borderColor, backgroundColor: dark ? '#151B2C' : '#F8FAFC' }]}
+                onPress={() => router.push('/curriculum')}
+                activeOpacity={0.78}
+              >
+                <Text style={[styles.footerLink, { color: textPrimary }]}>{link}</Text>
+                <Ionicons name="arrow-forward" size={14} color={Colors.primary} />
               </TouchableOpacity>
             ))}
           </View>
-          <Text style={[styles.footerCopy, { color: textSecondary }]}>
-            © {new Date().getFullYear()} ExamsValley. All rights reserved.
-          </Text>
-          <Text style={[styles.footerVersion, { color: textSecondary }]}>Version 1.0.0</Text>
+          <View style={[styles.footerBottomRow, { borderTopColor: borderColor }]}>
+            <Text style={[styles.footerCopy, { color: textSecondary }]}>
+              © {new Date().getFullYear()} ExamsValley
+            </Text>
+            <Text style={[styles.footerVersion, { color: textSecondary }]}>Version 1.0.0</Text>
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -475,6 +742,140 @@ const styles = StyleSheet.create({
   },
   ctaSecondaryText: { fontSize: 14, fontFamily: 'Lexend_600SemiBold' },
 
+  /* Study shortcut */
+  studyShortcut: {
+    marginHorizontal: 16,
+    marginBottom: 16,
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 16,
+  },
+  studyShortcutHero: {
+    borderRadius: 20,
+    padding: 20,
+    borderWidth: 1,
+    gap: 12,
+  },
+  studyShortcutHeroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  studyShortcutHeroIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  studyShortcutHeroMeta: {
+    flex: 1,
+    gap: 3,
+  },
+  studyShortcutLabel: {
+    fontSize: 12,
+    fontFamily: 'SourceSans3_600SemiBold',
+    textTransform: 'uppercase',
+    letterSpacing: 0.7,
+  },
+  studyShortcutHeroCount: {
+    fontSize: 14,
+    fontFamily: 'SourceSans3_600SemiBold',
+  },
+  studyShortcutHeroTitle: {
+    fontSize: 28,
+    lineHeight: 34,
+    fontFamily: 'Lexend_700Bold',
+  },
+  studyShortcutHeroSubtitle: {
+    fontSize: 14,
+    fontFamily: 'SourceSans3_400Regular',
+    lineHeight: 20,
+  },
+  studyShortcutSubjectsWrap: {
+    marginTop: 18,
+  },
+  studyShortcutSectionLabel: {
+    fontSize: 12,
+    fontFamily: 'SourceSans3_600SemiBold',
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    marginBottom: 10,
+  },
+  studyShortcutSubjects: {
+    flexDirection: 'row',
+    paddingRight: 6,
+  },
+  studyShortcutSubjectCard: {
+    width: 104,
+    minHeight: 76,
+    borderRadius: 18,
+    borderWidth: 2,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    marginRight: 10,
+    justifyContent: 'space-between',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 6 },
+  },
+  studyShortcutSubjectCardIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  studyShortcutSubjectCardText: {
+    fontSize: 13,
+    fontFamily: 'SourceSans3_600SemiBold',
+    lineHeight: 16,
+  },
+  studyShortcutActionsHeader: {
+    marginTop: 18,
+  },
+  studyShortcutGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginTop: 2,
+  },
+  studyShortcutTile: {
+    width: '48.5%',
+    minHeight: 140,
+    borderRadius: 22,
+    padding: 18,
+    borderWidth: 1,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.05,
+    shadowRadius: 14,
+    elevation: 2,
+  },
+  studyShortcutTileTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 24,
+  },
+  studyShortcutTileIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  studyShortcutTileTitle: {
+    fontSize: 16,
+    fontFamily: 'Lexend_700Bold',
+    lineHeight: 21,
+  },
+  studyShortcutTileDescription: {
+    marginTop: 6,
+    fontSize: 13,
+    fontFamily: 'SourceSans3_400Regular',
+    lineHeight: 18,
+  },
+
   /* Quick actions */
   quickActionsBar: {
     flexDirection: 'row',
@@ -541,11 +942,15 @@ const styles = StyleSheet.create({
   /* Footer */
   footer: {
     marginTop: 32,
-    paddingTop: 24, paddingBottom: 16,
-    paddingHorizontal: 20,
-    borderTopWidth: 1,
-    alignItems: 'center',
-    gap: 8,
+    marginHorizontal: 16,
+    marginBottom: 16,
+    padding: 18,
+    borderRadius: 24,
+    borderWidth: 1,
+    gap: 16,
+  },
+  footerBrandBlock: {
+    gap: 6,
   },
   footerLogoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   footerLogoIcon: {
@@ -555,9 +960,33 @@ const styles = StyleSheet.create({
   },
   footerLogoIconText: { fontSize: 14, fontFamily: 'Lexend_700Bold', color: '#fff' },
   footerLogoName: { fontSize: 16, fontFamily: 'Lexend_700Bold' },
-  footerTagline: { fontSize: 13, fontFamily: 'SourceSans3_400Regular', textAlign: 'center' },
-  footerLinks: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 4 },
+  footerTagline: { fontSize: 13, fontFamily: 'SourceSans3_400Regular', lineHeight: 18 },
+  footerLinksGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  footerLinkChip: {
+    width: '48%',
+    minHeight: 44,
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   footerLink: { fontSize: 12, fontFamily: 'SourceSans3_600SemiBold' },
-  footerCopy: { fontSize: 11, fontFamily: 'SourceSans3_400Regular', marginTop: 8, textAlign: 'center' },
+  footerBottomRow: {
+    paddingTop: 14,
+    borderTopWidth: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  footerCopy: { fontSize: 11, fontFamily: 'SourceSans3_400Regular', flex: 1 },
   footerVersion: { fontSize: 11, fontFamily: 'SourceSans3_400Regular' },
 });

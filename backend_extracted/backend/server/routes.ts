@@ -24,6 +24,9 @@ import {
   verifyTeacherVerificationOtp,
 } from "./services/teacher-email-verification.js";
 import { validateAuthEmailAddress } from "../shared/email-validation.js";
+import { sendEmail } from "./services/email.js";
+import { triggerAutomaticDigitization } from "./services/auto-digitizer.js";
+import { parseCAIEFilename } from "../shared/caie-utils.js";
 
 // Configure multer for file uploads (in-memory storage)
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 100 * 1024 * 1024 } });
@@ -91,6 +94,29 @@ export async function registerRoutes(
 
   // Register MCQ system routes (solver, generator, SIE)
   registerMcqRoutes(app);
+
+  // --- AI MCQ Extraction from Image ---
+  app.post("/api/teacher/extract-mcq-from-image", 
+    requireAuth, 
+    requireRole("teacher"), 
+    requireApproved,
+    upload.single("image"),
+    async (req: Request, res: Response) => {
+      try {
+        if (!req.file) {
+          return res.status(400).json({ error: "No image file provided" });
+        }
+
+        const { extractMcqFromImage } = await import("./services/mcq-ai.js");
+        const mcq = await extractMcqFromImage(req.file.buffer, req.file.mimetype);
+
+        res.json(mcq);
+      } catch (error: any) {
+        console.error("AI Extraction Error:", error);
+        res.status(500).json({ error: error.message || "Failed to extract MCQ from image" });
+      }
+    }
+  );
 
   // ============================================================================
   // HEALTH CHECK ENDPOINT
@@ -182,6 +208,88 @@ export async function registerRoutes(
       const token = issueMobileJwt(safeUser);
       return res.json({ ...userWithoutPassword, token });
     } catch (error) {
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Forgot Password — request a reset code
+  app.post("/api/auth/forgot-password", authLimiter, async (req: Request, res: Response) => {
+    try {
+      const { email } = req.body;
+      if (!email) return res.status(400).json({ error: "Email is required" });
+
+      const user = await storage.getUserByEmail(email.toLowerCase());
+      if (!user) {
+        // Return success even if user not found for security (don't reveal email existence)
+        return res.json({ message: "If an account exists with this email, a reset code has been sent." });
+      }
+
+      const otp = generateTeacherVerificationOtp();
+      const hashedOtp = hashTeacherVerificationOtp(user.email, otp);
+      const expires = getTeacherVerificationExpiryDate();
+
+      await storage.updateUser(user.id, {
+        resetPasswordToken: hashedOtp,
+        resetPasswordExpires: expires,
+      });
+
+      // Send the email (simulated or real)
+      await sendEmail({
+        to: user.email,
+        subject: `[ExamsValley] ${otp} is your password reset code`,
+        text: `Hi ${user.name},\n\nYour password reset code is: ${otp}\n\nThis code will expire in 10 minutes.\n\nIf you didn't request this, please ignore this email.`,
+        html: `<div style="font-family: sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
+          <h2 style="color: #7c3aed;">Password Reset</h2>
+          <p>Hi ${user.name},</p>
+          <p>You requested a password reset. Use the code below to set a new password:</p>
+          <div style="font-size: 32px; font-weight: bold; color: #7c3aed; background: #f5f3ff; padding: 15px; border-radius: 8px; text-align: center; margin: 20px 0; letter-spacing: 5px;">${otp}</div>
+          <p style="color: #666; font-size: 14px;">This code will expire in 10 minutes.</p>
+        </div>`
+      });
+
+      return res.json({ message: "A reset code has been sent to your email." });
+    } catch (error) {
+      console.error("Forgot password error:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Reset Password — verify code and update password
+  app.post("/api/auth/reset-password", authLimiter, async (req: Request, res: Response) => {
+    try {
+      const { email, otp, newPassword } = req.body;
+      if (!email || !otp || !newPassword) {
+        return res.status(400).json({ error: "Email, OTP, and new password are required" });
+      }
+
+      if (newPassword.length < 8) {
+        return res.status(400).json({ error: "Password must be at least 8 characters long" });
+      }
+
+      const user = await storage.getUserByEmail(email.toLowerCase());
+      if (!user || !user.resetPasswordToken || !user.resetPasswordExpires) {
+        return res.status(400).json({ error: "Invalid or expired reset request" });
+      }
+
+      if (new Date() > user.resetPasswordExpires) {
+        return res.status(400).json({ error: "Reset code has expired" });
+      }
+
+      const isValid = verifyTeacherVerificationOtp(user.email, otp, user.resetPasswordToken);
+      if (!isValid) {
+        return res.status(400).json({ error: "Invalid reset code" });
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 12);
+      await storage.updateUser(user.id, {
+        password: hashedPassword,
+        resetPasswordToken: null,
+        resetPasswordExpires: null,
+      });
+
+      return res.json({ message: "Password has been reset successfully. You can now log in." });
+    } catch (error) {
+      console.error("Reset password error:", error);
       return res.status(500).json({ error: "Internal server error" });
     }
   });
@@ -1224,6 +1332,40 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/quizzes/my-stats", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = req.user!.id;
+      const attempts = await storage.getQuizAttemptsByUser(userId);
+      
+      const stats = attempts.reduce((acc: any, curr: any) => {
+        if (!acc[curr.quizId]) {
+          acc[curr.quizId] = { count: 0, latestScore: 0, latestAt: null };
+        }
+        acc[curr.quizId].count++;
+        if (!acc[curr.quizId].latestAt || new Date(curr.completedAt || 0) > new Date(acc[curr.quizId].latestAt)) {
+          acc[curr.quizId].latestScore = curr.score;
+          acc[curr.quizId].latestAt = curr.completedAt;
+        }
+        return acc;
+      }, {});
+
+      return res.json(stats);
+    } catch (error) {
+      console.error("Error fetching quiz stats:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/quizzes/my-attempts", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = req.user!.id;
+      const attempts = await storage.getQuizAttemptsByUser(userId);
+      return res.json(attempts);
+    } catch (error) {
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   app.get("/api/quizzes/:id", async (req: Request, res: Response) => {
     try {
       const quizzes = await storage.getAllQuizzes();
@@ -1367,6 +1509,158 @@ export async function registerRoutes(
     }
   });
 
+  // Serve the HTML-based PDF.js viewer
+  app.get("/api/curriculum/files/viewer", async (req: Request, res: Response) => {
+    const pdfUrl = req.query.url as string;
+    if (!pdfUrl) {
+      return res.status(400).send("Missing PDF URL parameter");
+    }
+
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+        <title>Document Viewer</title>
+        <style>
+          body {
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: #ffffff;
+            font-family: system-ui, -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+          }
+          #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #121212;
+            z-index: 9999;
+            font-size: 14px;
+            color: #a0a0a0;
+          }
+          .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0, 74, 198, 0.15);
+            border-radius: 50%;
+            border-top-color: #004ac6;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+          }
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+          #container {
+            width: 100%;
+            max-width: 800px;
+            padding: 8px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+            gap: 12px;
+          }
+          .page-wrapper {
+            position: relative;
+            width: 95%;
+            margin: 0 auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #1e1e1e;
+          }
+          canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+          }
+          .page-number {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+          }
+        </style>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+      </head>
+      <body>
+        <div id="loading">
+          <div class="spinner"></div>
+          <div id="loading-text">Loading document...</div>
+        </div>
+        <div id="container"></div>
+
+        <script>
+          const url = decodeURIComponent("${encodeURIComponent(pdfUrl)}");
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+          const container = document.getElementById('container');
+          const loadingEl = document.getElementById('loading');
+          const loadingTextEl = document.getElementById('loading-text');
+
+          pdfjsLib.getDocument(url).promise.then(async (pdf) => {
+            loadingTextEl.innerText = "Rendering pages...";
+            
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+              const pageWrapper = document.createElement('div');
+              pageWrapper.className = 'page-wrapper';
+              container.appendChild(pageWrapper);
+
+              const canvas = document.createElement('canvas');
+              pageWrapper.appendChild(canvas);
+
+              const pageNumBadge = document.createElement('div');
+              pageNumBadge.className = 'page-number';
+              pageNumBadge.innerText = pageNum + ' / ' + pdf.numPages;
+              pageWrapper.appendChild(pageNumBadge);
+
+              const page = await pdf.getPage(pageNum);
+              const viewport = page.getViewport({ scale: 1.5 });
+              const context = canvas.getContext('2d');
+              canvas.height = viewport.height;
+              canvas.width = viewport.width;
+
+              await page.render({
+                canvasContext: context,
+                viewport: viewport
+              }).promise;
+
+              if (pageNum === 1) {
+                loadingEl.style.display = 'none';
+              }
+            }
+            loadingEl.style.display = 'none';
+          }).catch(err => {
+            loadingEl.innerHTML = '<div style="color: #ef4444; padding: 24px; text-align: center; font-size: 16px;">' +
+              '<div style="font-weight: bold; margin-bottom: 8px;">Failed to load PDF</div>' +
+              '<div style="font-size: 13px; color: #a0a0a0;">' + err.message + '</div>' +
+              '</div>';
+          });
+        </script>
+      </body>
+      </html>
+    `;
+    res.setHeader("Content-Type", "text/html");
+    return res.send(html);
+  });
+
   // ============================================================================
   // SUPABASE FILE MANAGEMENT ROUTES
   // ============================================================================
@@ -1390,8 +1684,15 @@ export async function registerRoutes(
         return res.status(400).json({ error: 'subjectId, resourceKey, and nodeId are required' });
       }
 
-      // Default file type when not explicitly provided by the client
-      const resolvedFileType = fileType || 'other';
+      const parsedFilename = parseCAIEFilename(req.file.originalname);
+
+      // Prefer explicit client metadata, but infer CAIE past-paper metadata from filenames
+      // like 9706_s20_qp_12.pdf when fields are omitted.
+      const resolvedFileType = fileType || (parsedFilename.isValid ? parsedFilename.fileType : 'other');
+      const resolvedYear = year ? parseInt(year) : parsedFilename.year;
+      const resolvedSession = session || parsedFilename.session;
+      const resolvedPaper = paper ? parseInt(paper) : parsedFilename.paper;
+      const resolvedVariant = variant ? parseInt(variant) : parsedFilename.variant;
 
       // Build object key for Supabase Storage
       const objectKey = buildObjectKey({
@@ -1400,13 +1701,30 @@ export async function registerRoutes(
         subjectSlug: subjectSlug || 'unknown',
         resourceKey,
         fileName: req.file.originalname,
-        year: year ? parseInt(year) : undefined,
-        session: session || undefined,
+        year: resolvedYear || undefined,
+        session: resolvedSession || undefined,
       });
 
       // Check for duplicates
       const isDuplicate = await checkDuplicate(objectKey);
       if (isDuplicate) {
+        if (resolvedFileType === 'ms' && subjectId && resolvedYear && resolvedSession && resolvedPaper && resolvedVariant) {
+          try {
+            const { parseMarkSchemePdf } = await import("./services/ms-parser.js");
+            const mcqStorage = await import("./mcq-storage.js");
+            const answers = await parseMarkSchemePdf(req.file.buffer);
+            await mcqStorage.upsertMcqPastPaperAnswers({
+              subjectId,
+              year: resolvedYear,
+              session: resolvedSession,
+              paper: resolvedPaper,
+              variant: resolvedVariant,
+              answers: answers.join(','),
+            });
+          } catch (err: any) {
+            console.warn('[AUTO-DIGITIZER] Duplicate MS answer-key parsing failed:', err.message);
+          }
+        }
         // Return 200 instead of 409 so Uppy (and the user) considers this a success/skip.
         return res.status(200).json({
           status: 'success',
@@ -1431,14 +1749,21 @@ export async function registerRoutes(
         mimeType: req.file.mimetype,
         fileSize: req.file.size,
         fileType: resolvedFileType,
-        year: year ? parseInt(year) : null,
-        session: session || null,
-        paper: paper ? parseInt(paper) : null,
-        variant: variant ? parseInt(variant) : null,
+        year: resolvedYear,
+        session: resolvedSession,
+        paper: resolvedPaper,
+        variant: resolvedVariant,
         objectKey,
         url: uploadResult.publicUrl,
         isPublic: true,
       });
+
+      // Trigger automatic digitization asynchronously in the background
+      if (fileAsset.fileType === 'qp' || fileAsset.fileType === 'ms') {
+        triggerAutomaticDigitization(fileAsset, req.file.buffer).catch(err => {
+          console.error('[AUTO-DIGITIZER] Background digitization failed:', err);
+        });
+      }
 
       return res.status(201).json({
         status: 'success',
@@ -1754,9 +2079,50 @@ export async function registerRoutes(
       if (topicId && typeof topicId === "string") filters.topicId = topicId;
       if (type && typeof type === "string") filters.type = type;
 
-      const quizzes = await storage.getQuizzesByFilters(filters);
+      // If student is logged in, show their assigned quizzes
+      const userId = req.user?.id;
+      const userRole = req.user?.role;
+
+      if (userId && userRole === "student") {
+        const assigned = await storage.getAssignedQuizzes(userId);
+        if (assigned.length > 0) {
+          return res.json(assigned);
+        }
+      }
+
+      // Default: show approved and active quizzes
+      const quizzes = await storage.getQuizzesByFilters({ ...filters, status: "approved", isActive: true });
       return res.json(quizzes);
     } catch (error) {
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Moved to earlier position to avoid being caught by :id route
+
+  app.post("/api/quizzes/:id/attempts", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const quizId = req.params.id;
+      const userId = req.user!.id;
+
+      const data = {
+        ...req.body,
+        quizId,
+        userId,
+        startedAt: req.body.startedAt ? new Date(req.body.startedAt) : new Date(),
+        completedAt: new Date(),
+      };
+
+      const parsed = insertQuizAttemptSchema.safeParse(data);
+
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Validation error", issues: parsed.error.issues });
+      }
+
+      const attempt = await storage.createQuizAttempt(parsed.data);
+      return res.json(attempt);
+    } catch (error) {
+      console.error("Error saving quiz attempt:", error);
       return res.status(500).json({ error: "Internal server error" });
     }
   });
@@ -2081,6 +2447,260 @@ export async function registerRoutes(
     }
   });
 
+  // Teacher: Create a new quiz with nested questions
+  app.post("/api/teacher/quizzes", requireAuth, requireRole("teacher"), requireApproved, async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+      const { title, description, subjectId, boardId, questions: nestedQuestions } = req.body;
+
+      // Basic validation
+      if (!title || !subjectId) {
+        return res.status(400).json({ error: "Title and subjectId are required" });
+      }
+
+      // Try to find boardId if not provided
+      let finalBoardId = boardId;
+      if (!finalBoardId) {
+        const subject = await storage.getSubject(subjectId);
+        if (subject) finalBoardId = subject.boardId;
+        else {
+          // Fallback to first board if none found (avoid crash)
+          const allBoards = await storage.getAllBoards();
+          if (allBoards.length > 0) finalBoardId = allBoards[0].id;
+        }
+      }
+
+      if (!finalBoardId) {
+        return res.status(400).json({ error: "Valid boardId or subjectId required" });
+      }
+
+      // Create the quiz
+      const quiz = await storage.createQuiz({
+        title,
+        description: description || "",
+        subjectId,
+        boardId: finalBoardId,
+        creatorId: userId,
+        type: "practice",
+        isActive: true,
+        status: "pending", // Always pending until admin approves
+      });
+
+      // Create questions if provided
+      if (nestedQuestions && Array.isArray(nestedQuestions)) {
+        for (const [index, q] of nestedQuestions.entries()) {
+          await storage.createQuestion({
+            quizId: quiz.id,
+            questionText: q.question || q.questionText,
+            options: q.options,
+            correctOptionIndex: q.correctAnswer !== undefined ? q.correctAnswer : q.correctOptionIndex,
+            order: index,
+            marks: 1
+          });
+        }
+      }
+
+      return res.status(201).json(quiz);
+    } catch (error) {
+      console.error("Error creating teacher quiz:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+
+  // Teacher: Update a quiz
+  app.patch("/api/teacher/quizzes/:id", requireAuth, requireRole("teacher"), async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user?.id;
+      const { title, description, duration, isActive, questions: nestedQuestions } = req.body;
+
+      const quiz = await storage.getQuiz(id);
+      if (!quiz) return res.status(404).json({ error: "Quiz not found" });
+      if (quiz.creatorId !== userId) return res.status(403).json({ error: "Forbidden" });
+
+      const updatedQuiz = await storage.updateQuiz(id, {
+        title,
+        description,
+        duration,
+        isActive
+      });
+
+      // Update questions if provided
+      if (nestedQuestions && Array.isArray(nestedQuestions)) {
+        // Simple approach: delete old questions and create new ones
+        // or update them if they have IDs.
+        // For now, let's just delete and recreate to keep it simple.
+        await storage.deleteQuestionsByQuizId(id);
+        for (const [index, q] of nestedQuestions.entries()) {
+          await storage.createQuestion({
+            quizId: id,
+            questionText: q.question || q.questionText,
+            options: q.options,
+            correctOptionIndex: q.correctAnswer !== undefined ? q.correctAnswer : q.correctOptionIndex,
+            order: index,
+            marks: 1
+          });
+        }
+      }
+
+      return res.json(updatedQuiz);
+    } catch (error) {
+      console.error("Error updating teacher quiz:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Teacher: Delete a quiz
+  app.delete("/api/teacher/quizzes/:id", requireAuth, requireRole("teacher"), async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user?.id;
+
+      const quiz = await storage.getQuiz(id);
+      if (!quiz) return res.status(404).json({ error: "Quiz not found" });
+      if (quiz.creatorId !== userId) return res.status(403).json({ error: "Forbidden" });
+
+      await storage.deleteQuiz(id);
+      return res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting teacher quiz:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Teacher: Create a new assignment
+  app.post("/api/teacher/assignments", requireAuth, requireRole("teacher"), requireApproved, async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+      const { title, description, subjectId, boardId, dueDate, totalMarks } = req.body;
+
+      if (!title) {
+        return res.status(400).json({ error: "Title is required" });
+      }
+
+      // Find subject/board if missing
+      let finalSubjectId = subjectId;
+      let finalBoardId = boardId;
+
+      if (!finalSubjectId || !finalBoardId) {
+        const allSubjects = await storage.getAllSubjects();
+        if (allSubjects.length > 0) {
+          finalSubjectId = finalSubjectId || allSubjects[0].id;
+          finalBoardId = finalBoardId || allSubjects[0].boardId;
+        }
+      }
+
+      const assignment = await storage.createAssignment({
+        title,
+        description: description || "",
+        subjectId: finalSubjectId,
+        boardId: finalBoardId,
+        creatorId: userId,
+        dueDate: dueDate ? new Date(dueDate) : null,
+        totalMarks: totalMarks || 100,
+        isActive: true,
+      });
+
+      return res.status(201).json(assignment);
+    } catch (error) {
+      console.error("Error creating teacher assignment:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Teacher: Create a new material
+  app.post("/api/teacher/materials", requireAuth, requireRole("teacher"), requireApproved, async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+      const { title, description, subjectId, boardId, type, fileUrl } = req.body;
+
+      if (!title) {
+        return res.status(400).json({ error: "Title is required" });
+      }
+
+      let finalSubjectId = subjectId;
+      let finalBoardId = boardId;
+
+      if (!finalSubjectId || !finalBoardId) {
+        const allSubjects = await storage.getAllSubjects();
+        if (allSubjects.length > 0) {
+          finalSubjectId = finalSubjectId || allSubjects[0].id;
+          finalBoardId = finalBoardId || allSubjects[0].boardId;
+        }
+      }
+
+      const material = await storage.createMaterial({
+        title,
+        description: description || "",
+        subjectId: finalSubjectId,
+        boardId: finalBoardId,
+        uploaderId: userId,
+        type: type || "notes",
+        fileUrl: fileUrl || "",
+        status: "pending",
+      });
+
+      return res.status(201).json(material);
+    } catch (error) {
+      console.error("Error creating teacher material:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Teacher: Get tutor registration status
+  app.get("/api/teacher/tutor-registration", requireAuth, requireRole("teacher"), async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+      const registration = await storage.getTutorRegistrationByUserId(userId);
+      return res.json(registration || null);
+    } catch (error) {
+      console.error("Error fetching tutor registration:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Teacher: Submit/Update tutor registration
+  app.post("/api/teacher/tutor-registration", requireAuth, requireRole("teacher"), async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+      const registration = await storage.upsertTutorRegistration(userId, {
+        ...req.body,
+        userId,
+        status: "pending", // Reset to pending on update or new submission
+      });
+
+      // Also update the primary user profile with shared fields
+      const { name, bio, experienceYears } = req.body;
+      const userUpdate: any = {};
+      if (name) userUpdate.name = name;
+      if (bio) userUpdate.bio = bio;
+      if (experienceYears !== undefined) userUpdate.experienceYears = experienceYears;
+
+      if (Object.keys(userUpdate).length > 0) {
+        await storage.updateUser(userId, {
+          ...userUpdate,
+          updatedAt: new Date()
+        });
+      }
+
+      return res.status(201).json(registration);
+    } catch (error) {
+      console.error("Error submitting tutor registration:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   app.get("/api/announcements", async (_req: Request, res: Response) => {
     try {
       const announcements = await storage.getAllAnnouncements();
@@ -2165,23 +2785,60 @@ export async function registerRoutes(
   // Update user — users can only update their own profile (limited fields), admins can update any
   app.patch("/api/users/:id", requireAuth, async (req: Request, res: Response) => {
     try {
-      // Non-admin users can only update their own profile
-      if (req.user!.id !== req.params.id && req.user!.role !== "admin") {
+      const isSelf = req.user!.id === req.params.id;
+      const isAdmin = req.user!.role === "admin";
+
+      // Access control: Only self or admin
+      if (!isSelf && !isAdmin) {
         return res.status(403).json({ error: "Access denied" });
       }
 
-      // Non-admin users cannot change their own role
-      if (req.user!.role !== "admin" && req.body.role) {
-        return res.status(403).json({ error: "Cannot change your own role" });
+      let updateData: any = {};
+
+      if (isAdmin) {
+        // Admins can update everything except the ID
+        updateData = { ...req.body };
+        delete updateData.id;
+        
+        // If password is being updated by admin, it MUST be hashed
+        if (updateData.password) {
+          updateData.password = await bcrypt.hash(updateData.password, 12);
+        }
+      } else {
+        // Regular users can only update specific profile fields
+        const allowedFields = ["name", "avatar", "username", "bio", "qualifications", "experienceYears", "boardIds", "subjectIds"];
+        allowedFields.forEach(field => {
+          if (req.body[field] !== undefined) {
+            updateData[field] = req.body[field];
+          }
+        });
+
+        // Safety check: users cannot change their own role or approval status
+        // (Even if they tried to include it in allowedFields, we explicitly exclude it here for clarity)
+        delete updateData.role;
+        delete updateData.isActive;
+        delete updateData.isApproved;
+        delete updateData.password;
+        delete updateData.email;
       }
 
-      const user = await storage.updateUser(req.params.id, req.body);
+      if (Object.keys(updateData).length === 0) {
+        return res.status(400).json({ error: "No valid fields provided for update" });
+      }
+
+      const user = await storage.updateUser(req.params.id, {
+        ...updateData,
+        updatedAt: new Date()
+      });
+
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
+
       const { password: _, ...userWithoutPassword } = user;
       return res.json(userWithoutPassword);
     } catch (error) {
+      console.error("Error updating user:", error);
       return res.status(500).json({ error: "Internal server error" });
     }
   });

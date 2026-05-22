@@ -11,16 +11,13 @@ import { useAuth } from '@/context/AuthContext';
 import { Colors } from '@/constants/colors';
 import * as Haptics from 'expo-haptics';
 import { api } from '@/lib/api';
+import { canonicalRole } from '@/lib/roles';
 
 interface UserStats {
   totalSessions?: number;
   totalCorrect?: number;
   totalQuestions?: number;
   averageScore?: number;
-}
-
-interface EditProfileData {
-  name: string;
 }
 
 interface ChangePasswordData {
@@ -33,36 +30,100 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
   const queryClient = useQueryClient();
+  const router = useRouter();
+
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [editName, setEditName] = useState(user?.name || '');
+  const [editUsername, setEditUsername] = useState(user?.username || '');
+  const [editBio, setEditBio] = useState(user?.bio || '');
   const [editLoading, setEditLoading] = useState(false);
   const [cpData, setCpData] = useState<ChangePasswordData>({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [cpLoading, setCpLoading] = useState(false);
   const [showPwCurrent, setShowPwCurrent] = useState(false);
   const [showPwNew, setShowPwNew] = useState(false);
 
+  const role = canonicalRole(user?.role);
+  const isAdmin = role === 'admin';
+  const isTeacher = role === 'teacher';
+  const isStudent = role === 'student';
+
   const { data: stats } = useQuery<UserStats>({
     queryKey: ['user-stats', user?.id],
     queryFn: async () => {
       try {
-        const sessions = await api.get<any[]>('/api/mcq/sessions');
-        const completed = sessions.filter((s: any) => s.completedAt);
-        const totalQ = completed.reduce((a: number, s: any) => a + (s.totalQuestions || 0), 0);
-        const totalC = completed.reduce((a: number, s: any) => a + (s.correctCount || 0), 0);
+        const [sessions, quizAttempts] = await Promise.all([
+          api.get<any[]>('/api/mcq/sessions'),
+          api.get<any[]>('/api/quizzes/my-attempts')
+        ]);
+        
+        const completedMcq = sessions.filter((s: any) => s.completedAt);
+        const mcqQ = completedMcq.reduce((a: number, s: any) => a + (s.totalQuestions || 0), 0);
+        const mcqC = completedMcq.reduce((a: number, s: any) => a + (s.correctCount || 0), 0);
+        
+        const quizQ = quizAttempts.reduce((a: number, s: any) => a + (s.totalMarks || 0), 0);
+        // Note: score is percentage, so earned marks = (score/100) * totalMarks
+        const quizC = quizAttempts.reduce((a: number, s: any) => a + Math.round(((s.score || 0) / 100) * (s.totalMarks || 0)), 0);
+
+        const totalQ = mcqQ + quizQ;
+        const totalC = mcqC + quizC;
+
         return {
-          totalSessions: completed.length,
+          totalSessions: completedMcq.length + quizAttempts.length,
           totalCorrect: totalC,
           totalQuestions: totalQ,
           averageScore: totalQ > 0 ? Math.round((totalC / totalQ) * 100) : 0,
         };
-      } catch {
+      } catch (err) {
+        console.error('Error fetching stats:', err);
         return {};
       }
     },
     enabled: !!user,
     staleTime: 5 * 60 * 1000,
   });
+
+  const sections = [
+    {
+      title: 'Account',
+      items: [
+        { 
+          label: 'Edit Profile', 
+          icon: 'person-outline', 
+          color: Colors.primary, 
+          onPress: () => { 
+            setEditName(user?.name || ''); 
+            setEditUsername(user?.username || '');
+            setEditBio(user?.bio || '');
+            setShowEditProfile(true); 
+          } 
+        },
+        { label: 'Change Password', icon: 'lock-closed-outline', color: Colors.primary, onPress: () => setShowChangePassword(true) },
+      ],
+    },
+    ...(isAdmin ? [{
+      title: 'Admin Tools',
+      items: [
+        { label: 'Admin Dashboard', icon: 'settings-outline', color: Colors.error, onPress: () => router.push('/admin') },
+        { label: 'User Management', icon: 'people-outline', color: Colors.error, onPress: () => router.push('/admin/users') },
+      ],
+    }] : []),
+    ...(isTeacher ? [{
+      title: 'Educator Tools',
+      items: [
+        { label: 'My Dashboard', icon: 'speedometer-outline', color: Colors.tertiary, onPress: () => router.push('/teacher') },
+        { label: 'Become a Tutor', icon: 'school-outline', color: Colors.tertiary, onPress: () => router.push('/teacher/tutor-registration') },
+        { label: 'My Submissions', icon: 'clipboard-outline', color: Colors.tertiary, onPress: () => router.push('/teacher/submissions') },
+      ],
+    }] : []),
+    {
+      title: 'Support',
+      items: [
+        { label: 'Help Center', icon: 'help-circle-outline', color: Colors.onSurfaceVariant, onPress: () => Alert.alert('Help Center', 'support@examsvalley.com') },
+        { label: 'About', icon: 'information-circle-outline', color: Colors.onSurfaceVariant, onPress: () => Alert.alert('About', 'ExamsValley v1.0.0') },
+      ],
+    },
+  ];
 
   async function handleLogout() {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -76,7 +137,11 @@ export default function ProfileScreen() {
     }
     setEditLoading(true);
     try {
-      await api.patch(`/api/users/${user?.id}`, { name: editName.trim() });
+      await api.patch(`/api/users/${user?.id}`, { 
+        name: editName.trim(),
+        username: editUsername.trim() || null,
+        bio: editBio.trim() || null
+      });
       await queryClient.invalidateQueries({ queryKey: ['me'] });
       setShowEditProfile(false);
       Alert.alert('Success', 'Profile updated successfully.');
@@ -117,87 +182,13 @@ export default function ProfileScreen() {
   }
 
   const initials = user?.name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() ?? 'U';
-  const isEducator = user?.role === 'educator';
 
-  const router = useRouter();
-
-  const MENU_SECTIONS = [
-    {
-      title: 'Account',
-      items: [
-        {
-          label: 'Edit Profile',
-          icon: 'person-outline',
-          color: Colors.primary,
-          onPress: () => { setEditName(user?.name || ''); setShowEditProfile(true); },
-        },
-        {
-          label: 'Change Password',
-          icon: 'lock-closed-outline',
-          color: Colors.primary,
-          onPress: () => { setCpData({ currentPassword: '', newPassword: '', confirmPassword: '' }); setShowChangePassword(true); },
-        },
-        {
-          label: 'Notification Settings',
-          icon: 'notifications-outline',
-          color: Colors.primary,
-          onPress: () => Alert.alert('Coming Soon', 'Notification settings will be available in the next update.'),
-        },
-      ],
-    },
-    {
-      title: 'Learning',
-      items: [
-        {
-          label: 'My Results',
-          icon: 'bar-chart-outline',
-          color: Colors.secondary,
-          onPress: () => router.push('/(tabs)/results'),
-        },
-        {
-          label: 'Saved Quizzes',
-          icon: 'bookmark-outline',
-          color: Colors.secondary,
-          onPress: () => Alert.alert('Coming Soon', 'Saved quizzes will be available in the next update.'),
-        },
-        {
-          label: 'Study Schedule',
-          icon: 'calendar-outline',
-          color: Colors.secondary,
-          onPress: () => Alert.alert('Coming Soon', 'Study schedule will be available in the next update.'),
-        },
-        {
-          label: 'Downloads',
-          icon: 'cloud-download-outline',
-          color: Colors.secondary,
-          onPress: () => Alert.alert('Coming Soon', 'Download management will be available in the next update.'),
-        },
-      ],
-    },
-    {
-      title: 'Support',
-      items: [
-        {
-          label: 'Help Center',
-          icon: 'help-circle-outline',
-          color: Colors.onSurfaceVariant,
-          onPress: () => Alert.alert('Help Center', 'For assistance, contact us at:\nsupport@examsvalley.com'),
-        },
-        {
-          label: 'Report a Problem',
-          icon: 'flag-outline',
-          color: Colors.onSurfaceVariant,
-          onPress: () => Alert.alert('Report a Problem', 'Email your report to:\nbugs@examsvalley.com'),
-        },
-        {
-          label: 'About ExamsValley',
-          icon: 'information-circle-outline',
-          color: Colors.onSurfaceVariant,
-          onPress: () => Alert.alert('About ExamsValley', 'ExamsValley v1.0.0\n\nYour path to exam success.\n\nBuilt with Cambridge IGCSE & A-Level students in mind.'),
-        },
-      ],
-    },
-  ];
+  function roleBadgeColor() {
+    if (isAdmin) return { bg: Colors.errorContainer, text: Colors.onErrorContainer };
+    if (isTeacher) return { bg: Colors.tertiaryContainer, text: Colors.onTertiaryContainer };
+    return { bg: Colors.primaryFixed, text: Colors.onPrimaryFixed };
+  }
+  const badgeStyles = roleBadgeColor();
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0) }]}>
@@ -211,18 +202,18 @@ export default function ProfileScreen() {
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{initials}</Text>
             </View>
-            <View style={[styles.roleDot, { backgroundColor: isEducator ? Colors.tertiary : Colors.secondary }]} />
+            <View style={[styles.roleDot, { backgroundColor: badgeStyles.bg }]} />
           </View>
           <Text style={styles.userName}>{user?.name ?? 'User'}</Text>
           <Text style={styles.userEmail}>{user?.email ?? ''}</Text>
-          <View style={[styles.roleBadge, { backgroundColor: isEducator ? Colors.tertiary + '18' : Colors.primary + '18' }]}>
-            <Text style={[styles.roleBadgeText, { color: isEducator ? Colors.tertiary : Colors.primary }]}>
-              {isEducator ? 'Educator' : 'Student'}
+          <View style={[styles.roleBadge, { backgroundColor: badgeStyles.bg }]}>
+            <Text style={[styles.roleBadgeText, { color: badgeStyles.text, textTransform: 'capitalize' }]}>
+              {role}
             </Text>
           </View>
         </View>
 
-        {!isEducator && (
+        {isStudent && (
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <Text style={styles.statNum}>{stats?.totalSessions ?? '—'}</Text>
@@ -246,7 +237,7 @@ export default function ProfileScreen() {
           </View>
         )}
 
-        {MENU_SECTIONS.map((section, si) => (
+        {sections.map((section, si) => (
           <View key={si} style={styles.section}>
             <Text style={styles.sectionTitle}>{section.title}</Text>
             <View style={styles.sectionCard}>
@@ -296,6 +287,32 @@ export default function ProfileScreen() {
                 placeholder="Your full name"
                 placeholderTextColor={Colors.outlineVariant}
                 autoCapitalize="words"
+              />
+            </View>
+
+            <Text style={styles.fieldLabel}>Username</Text>
+            <View style={styles.inputRow}>
+              <Ionicons name="at-outline" size={18} color={Colors.outline} style={{ marginRight: 8 }} />
+              <TextInput
+                style={styles.input}
+                value={editUsername}
+                onChangeText={setEditUsername}
+                placeholder="username"
+                placeholderTextColor={Colors.outlineVariant}
+                autoCapitalize="none"
+              />
+            </View>
+
+            <Text style={styles.fieldLabel}>Bio</Text>
+            <View style={[styles.inputRow, { height: 80, alignItems: 'flex-start', paddingTop: 12 }]}>
+              <Ionicons name="reader-outline" size={18} color={Colors.outline} style={{ marginRight: 8, marginTop: 2 }} />
+              <TextInput
+                style={[styles.input, { height: '100%', textAlignVertical: 'top' }]}
+                value={editBio}
+                onChangeText={setEditBio}
+                placeholder="Tell us about yourself..."
+                placeholderTextColor={Colors.outlineVariant}
+                multiline
               />
             </View>
             <Text style={styles.fieldNote}>Email cannot be changed. Contact support if needed.</Text>

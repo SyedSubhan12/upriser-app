@@ -10,6 +10,8 @@ export interface User {
   email: string;
   role: UserRole;
   avatar?: string;
+  username?: string;
+  bio?: string;
   isApproved?: boolean;
 }
 
@@ -38,6 +40,8 @@ async function persistUser(data: LoginResponse): Promise<User> {
     email: data.email,
     role: mapRole(data.role),
     avatar: data.avatar,
+    username: data.username,
+    bio: data.bio,
     isApproved: data.isApproved,
   };
   await AsyncStorage.setItem('examsvalley_user', JSON.stringify(mapped));
@@ -67,6 +71,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             email: fresh.email,
             role: mapRole(fresh.role),
             avatar: fresh.avatar,
+            username: fresh.username,
+            bio: fresh.bio,
             isApproved: fresh.isApproved,
           };
           setUser(mapped);

@@ -1,9 +1,19 @@
 import { type Express } from "express";
 import { createServer as createViteServer, createLogger } from "vite";
 import { type Server } from "http";
-import viteConfig from "../vite.config.js";
 import fs from "fs";
 import path from "path";
+
+let viteConfig: any = {};
+try {
+  const configPath = path.resolve(import.meta.dirname, "..", "vite.config.js");
+  if (fs.existsSync(configPath)) {
+    const module = await import(configPath);
+    viteConfig = module.default || module;
+  }
+} catch (e) {
+  console.warn("Could not load vite.config.js, using default config");
+}
 
 
 const viteLogger = createLogger();

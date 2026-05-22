@@ -10,6 +10,8 @@ export default function AdminLayout() {
         <Stack.Screen name="teachers-pending" />
         <Stack.Screen name="materials-pending" />
         <Stack.Screen name="boards" />
+        <Stack.Screen name="qualifications" />
+        <Stack.Screen name="subjects" />
       </Stack>
     </RoleGuard>
   );

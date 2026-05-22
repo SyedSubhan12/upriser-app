@@ -288,10 +288,10 @@ export async function initializeServer() {
     }
   });
 
-  if (app.get("env") === "development") {
+  if (app.get("env") === "development" && process.env.API_ONLY !== "true") {
     const { setupVite } = await import("./vite.js");
     await setupVite(httpServer, app);
-  } else if (process.env.VERCEL !== "1") {
+  } else if (process.env.VERCEL !== "1" && process.env.API_ONLY !== "true") {
     // In production (non-Vercel), serve static files from the dist folder
     const { serveStatic } = await import("./static.js");
     serveStatic(app);

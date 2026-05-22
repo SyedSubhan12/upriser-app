@@ -1,0 +1,28 @@
+[1G[0K⠙[1G[0K⚠️  WARNING: ADMIN_EMAIL/ADMIN_PASSWORD not set. Using defaults. Set these in production!
+⚠️  WARNING: TEACHER_EMAIL/TEACHER_PASSWORD not set. Using defaults. Set these in production!
+5:04:49 PM [express] Initializing server...
+5:04:49 PM [express] Ensuring system users...
+5:04:49 PM [express] Registering routes...
+5:04:49 PM [express] Routes registered.
+[static] No build directory found at /home/runner/workspace/backend_extracted/backend/public. Running in API-only mode.
+node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use 0.0.0.0:3001
+[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
+[90m    at listenInCluster (node:net:1965:12)[39m
+[90m    at doListen (node:net:2139:7)[39m
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:83:21)[39m
+Emitted 'error' event on Server instance at:
+[90m    at emitErrorNT (node:net:1944:8)[39m
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
+  code: [32m'EADDRINUSE'[39m,
+  errno: [33m-98[39m,
+  syscall: [32m'listen'[39m,
+  address: [32m'0.0.0.0'[39m,
+  port: [33m3001[39m
+}
+
+Node.js v20.20.0
+[1G[0K⠙[1G[0K

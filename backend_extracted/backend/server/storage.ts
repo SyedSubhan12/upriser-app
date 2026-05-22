@@ -58,13 +58,17 @@ export interface IStorage {
   getAllMaterials(): Promise<Material[]>;
   getMaterialsByFilters(filters: { boardId?: string; subjectId?: string; topicId?: string; type?: string; status?: string }): Promise<Material[]>;
   createMaterial(material: InsertMaterial): Promise<Material>;
-  updateMaterial(id: string, data: Partial<InsertMaterial>): Promise<Material | undefined>;
+  updateMaterial(id: string, data: Partial<Material>): Promise<Material | undefined>;
 
   getQuiz(id: string): Promise<Quiz | undefined>;
   getAllQuizzes(): Promise<Quiz[]>;
-  getQuizzesByFilters(filters: { boardId?: string; subjectId?: string; topicId?: string; type?: string }): Promise<(Quiz & { questionCount: number })[]>;
+  getQuizzesByFilters(filters: { boardId?: string; subjectId?: string; topicId?: string; type?: string; isActive?: boolean; creatorId?: string; status?: string }): Promise<(Quiz & { questionCount: number })[]>;
   createQuiz(quiz: InsertQuiz): Promise<Quiz>;
   updateQuiz(id: string, data: Partial<InsertQuiz>): Promise<Quiz | undefined>;
+  deleteQuiz(id: string): Promise<boolean>;
+  deleteQuestionsByQuizId(quizId: string): Promise<void>;
+  assignQuiz(data: { quizId: string; studentId: string; assignedById: string; dueDate?: Date }): Promise<any>;
+  getAssignedQuizzes(studentId: string): Promise<any[]>;
 
   getQuestion(id: string): Promise<Question | undefined>;
   getQuestionsByQuiz(quizId: string): Promise<Question[]>;
@@ -147,6 +151,7 @@ export interface IStorage {
   // Tutor registration methods
   getTutorRegistration(id: string): Promise<TutorRegistration | undefined>;
   getTutorRegistrationByUserId(userId: string): Promise<TutorRegistration | undefined>;
+  getAllTutorRegistrations(): Promise<TutorRegistration[]>;
   createTutorRegistration(registration: InsertTutorRegistration): Promise<TutorRegistration>;
   updateTutorRegistration(id: string, data: Partial<InsertTutorRegistration>): Promise<TutorRegistration | undefined>;
   upsertTutorRegistration(userId: string, data: Partial<InsertTutorRegistration>): Promise<TutorRegistration>;
@@ -242,7 +247,32 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllSubjects(): Promise<Subject[]> {
-    return await db.select().from(subjects);
+    const [allSubjects, nodeCounts, fileCounts] = await Promise.all([
+      db.select().from(subjects).orderBy(subjects.sortKey),
+      db
+        .select({
+          subjectId: resourceNodes.subjectId,
+          resourceNodeCount: sql<number>`count(distinct ${resourceNodes.id})`,
+        })
+        .from(resourceNodes)
+        .groupBy(resourceNodes.subjectId),
+      db
+        .select({
+          subjectId: fileAssets.subjectId,
+          resourceFileCount: sql<number>`count(distinct ${fileAssets.id})`,
+        })
+        .from(fileAssets)
+        .groupBy(fileAssets.subjectId),
+    ]);
+
+    const nodeCountBySubject = new Map(nodeCounts.map(row => [row.subjectId, Number(row.resourceNodeCount || 0)]));
+    const fileCountBySubject = new Map(fileCounts.map(row => [row.subjectId, Number(row.resourceFileCount || 0)]));
+
+    return allSubjects.map(subject => ({
+      ...subject,
+      resourceNodeCount: nodeCountBySubject.get(subject.id) || 0,
+      resourceFileCount: fileCountBySubject.get(subject.id) || 0,
+    }));
   }
 
   async getSubjectsByBoard(boardId: string): Promise<Subject[]> {
@@ -320,7 +350,7 @@ export class DatabaseStorage implements IStorage {
     return material;
   }
 
-  async updateMaterial(id: string, data: Partial<InsertMaterial>): Promise<Material | undefined> {
+  async updateMaterial(id: string, data: Partial<Material>): Promise<Material | undefined> {
     const [material] = await db.update(materials).set(data).where(eq(materials.id, id)).returning();
     return material;
   }
@@ -334,13 +364,14 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(quizzes);
   }
 
-  async getQuizzesByFilters(filters: { boardId?: string; subjectId?: string; topicId?: string; type?: string; isActive?: boolean; creatorId?: string }): Promise<(Quiz & { questionCount: number })[]> {
+  async getQuizzesByFilters(filters: { boardId?: string; subjectId?: string; topicId?: string; type?: string; isActive?: boolean; creatorId?: string; status?: string }): Promise<(Quiz & { questionCount: number })[]> {
     const conditions = [];
     if (filters.boardId) conditions.push(eq(quizzes.boardId, filters.boardId));
     if (filters.subjectId) conditions.push(eq(quizzes.subjectId, filters.subjectId));
     if (filters.topicId) conditions.push(eq(quizzes.topicId, filters.topicId));
     if (filters.type) conditions.push(eq(quizzes.type, filters.type));
     if (filters.creatorId) conditions.push(eq(quizzes.creatorId, filters.creatorId));
+    if (filters.status) conditions.push(eq(quizzes.status, filters.status));
     
     // Only filter by isActive if explicitly specified, default to true for backward compatibility
     if (filters.isActive !== undefined) {
@@ -360,6 +391,41 @@ export class DatabaseStorage implements IStorage {
     return rows.map(r => ({ ...r.quiz, questionCount: Number(r.questionCount ?? 0) }));
   }
 
+  async assignQuiz(data: { quizId: string; studentId: string; assignedById: string; dueDate?: Date }): Promise<any> {
+    const id = randomUUID();
+    const [assignment] = await db.insert(quizAssignments).values({
+      id,
+      quizId: data.quizId,
+      studentId: data.studentId,
+      assignedById: data.assignedById,
+      dueDate: data.dueDate || null,
+      isCompleted: false
+    }).returning();
+    return assignment;
+  }
+
+  async getAssignedQuizzes(studentId: string): Promise<any[]> {
+    const rows = await db
+      .select({ 
+        quiz: quizzes, 
+        assignment: quizAssignments,
+        questionCount: count(questions.id)
+      })
+      .from(quizAssignments)
+      .innerJoin(quizzes, eq(quizAssignments.quizId, quizzes.id))
+      .leftJoin(questions, eq(questions.quizId, quizzes.id))
+      .where(eq(quizAssignments.studentId, studentId))
+      .groupBy(quizAssignments.id, quizzes.id);
+
+    return rows.map(r => ({ 
+      ...r.quiz, 
+      assignmentId: r.assignment.id,
+      dueDate: r.assignment.dueDate,
+      isCompleted: r.assignment.isCompleted,
+      questionCount: Number(r.questionCount ?? 0)
+    }));
+  }
+
   async createQuiz(insertQuiz: InsertQuiz): Promise<Quiz> {
     const id = randomUUID();
     const [quiz] = await db.insert(quizzes).values({ ...insertQuiz, id }).returning();
@@ -369,6 +435,21 @@ export class DatabaseStorage implements IStorage {
   async updateQuiz(id: string, data: Partial<InsertQuiz>): Promise<Quiz | undefined> {
     const [quiz] = await db.update(quizzes).set(data).where(eq(quizzes.id, id)).returning();
     return quiz;
+  }
+
+  async deleteQuiz(id: string): Promise<boolean> {
+    // Delete questions first to maintain integrity if no cascade (though schema has no ref?)
+    // Actually quizzes doesn't have ref in questions table in schema.ts?
+    // Let's check: 263: quizId: varchar("quiz_id", { length: 36 }).notNull(),
+    // It doesn't have .references(() => quizzes.id, { onDelete: "cascade" })
+    // So we MUST delete manually.
+    await this.deleteQuestionsByQuizId(id);
+    const [deleted] = await db.delete(quizzes).where(eq(quizzes.id, id)).returning();
+    return !!deleted;
+  }
+
+  async deleteQuestionsByQuizId(quizId: string): Promise<void> {
+    await db.delete(questions).where(eq(questions.quizId, quizId));
   }
 
   async getQuestion(id: string): Promise<Question | undefined> {
@@ -600,19 +681,33 @@ export class DatabaseStorage implements IStorage {
   async getFileAssetsBySubjectAndResource(subjectId: string, resourceKey: string): Promise<FileAsset[]> {
     return await db.select({
       id: fileAssets.id,
+      subjectId: fileAssets.subjectId,
+      resourceKey: fileAssets.resourceKey,
       nodeId: fileAssets.nodeId,
       title: fileAssets.title,
+      fileName: fileAssets.fileName,
+      mimeType: fileAssets.mimeType,
       fileType: fileAssets.fileType,
       url: fileAssets.url,
+      objectKey: fileAssets.objectKey,
       fileSize: fileAssets.fileSize,
       paper: fileAssets.paper,
       variant: fileAssets.variant,
       year: fileAssets.year,
       session: fileAssets.session,
+      isPublic: fileAssets.isPublic,
+      downloadCount: fileAssets.downloadCount,
+      createdAt: fileAssets.createdAt,
+      updatedAt: fileAssets.updatedAt,
     })
       .from(fileAssets)
       .innerJoin(resourceNodes, eq(fileAssets.nodeId, resourceNodes.id))
-      .where(and(eq(resourceNodes.subjectId, subjectId), eq(resourceNodes.resourceKey, resourceKey)));
+      .where(and(
+        eq(fileAssets.subjectId, subjectId),
+        eq(fileAssets.resourceKey, resourceKey),
+        eq(resourceNodes.subjectId, subjectId),
+        eq(resourceNodes.resourceKey, resourceKey),
+      ));
   }
 
   async getSubjectGroupsByProgram(programId: string): Promise<any[]> {
@@ -864,6 +959,10 @@ export class DatabaseStorage implements IStorage {
   async getTutorRegistrationByUserId(userId: string): Promise<TutorRegistration | undefined> {
     const [registration] = await db.select().from(tutorRegistrations).where(eq(tutorRegistrations.userId, userId));
     return registration;
+  }
+
+  async getAllTutorRegistrations(): Promise<TutorRegistration[]> {
+    return await db.select().from(tutorRegistrations).orderBy(desc(tutorRegistrations.createdAt));
   }
 
   async createTutorRegistration(registration: InsertTutorRegistration): Promise<TutorRegistration> {

@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
   Platform, ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { Colors } from '@/constants/colors';
-import { api, Subject } from '@/lib/api';
+import { api, CurriculumSubject, curriculumApi, studentRegistrationApi } from '@/lib/api';
+import { resolveRegisteredSubject } from '@/lib/student-personalization';
 
 const MODES = [
   { key: 'practice', label: 'Practice', icon: 'school-outline', desc: 'Learn at your own pace' },
@@ -28,6 +29,7 @@ const COUNTS = [5, 10, 15, 20, 30];
 export default function McqSetupScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const params = useLocalSearchParams<{ subjectId?: string }>();
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
   const [mode, setMode] = useState('practice');
   const [difficulty, setDifficulty] = useState<string | undefined>(undefined);
@@ -35,11 +37,32 @@ export default function McqSetupScreen() {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
 
-  const { data: subjects = [], isLoading } = useQuery({
-    queryKey: ['subjects'],
-    queryFn: () => api.get<Subject[]>('/api/subjects'),
-    staleTime: 5 * 60 * 1000,
+  const { data: registration } = useQuery({
+    queryKey: ['student-registration'],
+    queryFn: studentRegistrationApi.get,
+    staleTime: 60 * 1000,
   });
+
+  const { data: subjects = [], isLoading } = useQuery<CurriculumSubject[]>({
+    queryKey: ['curriculum-subjects-all'],
+    queryFn: curriculumApi.getAllSubjects,
+    staleTime: 10 * 60 * 1000,
+  });
+
+  const registeredSubject = resolveRegisteredSubject(registration, subjects);
+  const orderedSubjects = useMemo(() => {
+    if (!registeredSubject) return subjects;
+    return [registeredSubject, ...subjects.filter(subject => subject.id !== registeredSubject.id)];
+  }, [registeredSubject, subjects]);
+
+  useEffect(() => {
+    if (selectedSubject) return;
+    if (params.subjectId) {
+      setSelectedSubject(params.subjectId);
+    } else if (registeredSubject) {
+      setSelectedSubject(registeredSubject.id);
+    }
+  }, [params.subjectId, registeredSubject, selectedSubject]);
 
   async function handleStart() {
     if (!selectedSubject) {
@@ -84,10 +107,10 @@ export default function McqSetupScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0) }]}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)')}>
           <Ionicons name="arrow-back" size={22} color={Colors.onSurfaceVariant} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>MCQ Practice</Text>
+        <Text style={styles.headerTitle}>Question Bank MCQs</Text>
         <View style={{ width: 44 }} />
       </View>
 
@@ -98,7 +121,7 @@ export default function McqSetupScreen() {
             <ActivityIndicator color={Colors.primary} style={{ marginVertical: 16 }} />
           ) : (
             <View style={styles.subjectGrid}>
-              {subjects.map(s => {
+              {orderedSubjects.map(s => {
                 const isSelected = selectedSubject === s.id;
                 return (
                   <TouchableOpacity
@@ -113,7 +136,7 @@ export default function McqSetupScreen() {
                       color={isSelected ? Colors.onPrimary : Colors.primary}
                     />
                     <Text style={[styles.subjectCardText, isSelected && styles.subjectCardTextSelected]} numberOfLines={2}>
-                      {s.subjectName || s.name}
+                      {s.subjectName}
                     </Text>
                     {isSelected && <View style={styles.selectedDot} />}
                   </TouchableOpacity>
@@ -124,7 +147,7 @@ export default function McqSetupScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Mode</Text>
+          <Text style={styles.sectionTitle}>Practice Style</Text>
           <View style={styles.modeRow}>
             {MODES.map(m => (
               <TouchableOpacity
@@ -196,7 +219,7 @@ export default function McqSetupScreen() {
             <ActivityIndicator color={Colors.onPrimary} />
           ) : (
             <>
-              <Text style={styles.startBtnText}>Start Session</Text>
+              <Text style={styles.startBtnText}>Start Question Bank</Text>
               <Ionicons name="arrow-forward" size={18} color={Colors.onPrimary} />
             </>
           )}

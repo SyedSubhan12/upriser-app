@@ -3,7 +3,8 @@ import {
     type McqAttempt, type InsertMcqAttempt,
     type McqSession, type InsertMcqSession,
     type McqTopicStat, type InsertMcqTopicStat,
-    mcqQuestions, mcqAttempts, mcqSessions, mcqTopicStats,
+    type McqPastPaperAnswers,
+    mcqQuestions, mcqAttempts, mcqSessions, mcqTopicStats, fileAssets, mcqPastPaperAnswers,
 } from "../shared/schema.js";
 import viteConfig from "../vite.config.js";
 import { db } from "./db.js";
@@ -22,6 +23,42 @@ const mcqQuestionSelect = {
     explanation: mcqQuestions.explanation,
     difficulty: mcqQuestions.difficulty,
     source: mcqQuestions.source,
+    sourceFileId: mcqQuestions.sourceFileId,
+    year: mcqQuestions.year,
+    session: mcqQuestions.session,
+    paper: mcqQuestions.paper,
+    variant: mcqQuestions.variant,
+    questionNumber: mcqQuestions.questionNumber,
+    sourceMsFileId: mcqQuestions.sourceMsFileId,
+    parseStatus: mcqQuestions.parseStatus,
+    parseWarnings: mcqQuestions.parseWarnings,
+    sourcePage: mcqQuestions.sourcePage,
+    tags: mcqQuestions.tags,
+    bloomsLevel: mcqQuestions.bloomsLevel,
+    marks: mcqQuestions.marks,
+    isVerified: mcqQuestions.isVerified,
+    verifiedBy: mcqQuestions.verifiedBy,
+    confidenceScore: mcqQuestions.confidenceScore,
+    createdBy: mcqQuestions.createdBy,
+    createdAt: mcqQuestions.createdAt,
+    updatedAt: mcqQuestions.updatedAt,
+} as const;
+
+// Session start only needs the practice payload fields. Keeping this projection
+// lean avoids hard dependencies on newer optional columns during rollout.
+const mcqQuestionSessionSelect = {
+    id: mcqQuestions.id,
+    subjectId: mcqQuestions.subjectId,
+    topicId: mcqQuestions.topicId,
+    boardId: mcqQuestions.boardId,
+    qualId: mcqQuestions.qualId,
+    questionText: mcqQuestions.questionText,
+    options: mcqQuestions.options,
+    correctOptionIndex: mcqQuestions.correctOptionIndex,
+    explanation: mcqQuestions.explanation,
+    difficulty: mcqQuestions.difficulty,
+    source: mcqQuestions.source,
+    sourceFileId: mcqQuestions.sourceFileId,
     year: mcqQuestions.year,
     session: mcqQuestions.session,
     paper: mcqQuestions.paper,
@@ -42,7 +79,7 @@ const mcqQuestionSelect = {
 // =============================================================================
 
 export async function getMcqQuestion(id: string): Promise<McqQuestion | undefined> {
-    const [question] = await db.select(mcqQuestionSelect).from(mcqQuestions).where(eq(mcqQuestions.id, id));
+    const [question] = await db.select(mcqQuestionSessionSelect).from(mcqQuestions).where(eq(mcqQuestions.id, id));
     return question as McqQuestion | undefined;
 }
 
@@ -86,11 +123,12 @@ export async function getMcqQuestions(filters: {
     const page = filters.page || 1;
     const limit = Math.min(filters.limit || 20, 100);
     const offset = (page - 1) * limit;
+    const orderBy = [desc(mcqQuestions.createdAt)];
 
     const [totalResult] = await db.select({ count: count() }).from(mcqQuestions).where(where);
-    const questions = await db.select(mcqQuestionSelect).from(mcqQuestions)
+    const questions = await db.select(mcqQuestionSessionSelect).from(mcqQuestions)
         .where(where)
-        .orderBy(desc(mcqQuestions.createdAt))
+        .orderBy(...orderBy)
         .limit(limit)
         .offset(offset);
 
@@ -109,6 +147,7 @@ export async function getRandomMcqQuestions(opts: {
     branchId?: string;
     count: number;
     excludeIds?: string[];
+    isVerified?: boolean;
 }): Promise<McqQuestion[]> {
     const conditions = [eq(mcqQuestions.subjectId, opts.subjectId)];
     if (opts.topicId) conditions.push(eq(mcqQuestions.topicId, opts.topicId));
@@ -119,11 +158,12 @@ export async function getRandomMcqQuestions(opts: {
     if (opts.variant) conditions.push(eq(mcqQuestions.variant, opts.variant));
     if (opts.qualId) conditions.push(eq(mcqQuestions.qualId, opts.qualId));
     if (opts.branchId) conditions.push(eq(mcqQuestions.branchId, opts.branchId));
+    if (opts.isVerified !== undefined) conditions.push(eq(mcqQuestions.isVerified, opts.isVerified));
     if (opts.excludeIds && opts.excludeIds.length > 0) {
         conditions.push(sql`${mcqQuestions.id} NOT IN (${sql.join(opts.excludeIds.map(id => sql`${id}`), sql`, `)})`);
     }
 
-    const questions = await db.select(mcqQuestionSelect).from(mcqQuestions)
+    const questions = await db.select(mcqQuestionSessionSelect).from(mcqQuestions)
         .where(and(...conditions))
         .orderBy(sql`RANDOM()`)
         .limit(opts.count);
@@ -148,6 +188,29 @@ export async function updateMcqQuestion(id: string, data: Partial<InsertMcqQuest
         .where(eq(mcqQuestions.id, id))
         .returning();
     return question;
+}
+
+export async function getMcqQuestionByPastPaperNumber(params: {
+    subjectId: string;
+    year: number;
+    session: string;
+    paper: number;
+    variant: number;
+    questionNumber: number;
+}): Promise<McqQuestion | undefined> {
+    const [question] = await db.select(mcqQuestionSelect)
+        .from(mcqQuestions)
+        .where(and(
+            eq(mcqQuestions.subjectId, params.subjectId),
+            eq(mcqQuestions.year, params.year),
+            eq(mcqQuestions.session, params.session),
+            eq(mcqQuestions.paper, params.paper),
+            eq(mcqQuestions.variant, params.variant),
+            eq(mcqQuestions.questionNumber, params.questionNumber),
+        ))
+        .limit(1);
+
+    return question as McqQuestion | undefined;
 }
 
 export async function deleteMcqQuestion(id: string): Promise<boolean> {
@@ -320,4 +383,82 @@ export async function getWeakTopics(userId: string, subjectId: string, limit = 5
         ))
         .orderBy(asc(mcqTopicStats.masteryScore))
         .limit(limit);
+}
+
+export async function getUniqueMcqPapers(subjectId: string): Promise<Array<{ year: number | null; session: string | null; paper: number | null; variant: number | null; url: string | null }>> {
+    const result = await db.select({
+        year: fileAssets.year,
+        session: fileAssets.session,
+        paper: fileAssets.paper,
+        variant: fileAssets.variant,
+        url: fileAssets.url,
+    })
+    .from(fileAssets)
+    .where(and(
+        eq(fileAssets.subjectId, subjectId),
+        eq(fileAssets.fileType, 'qp'),
+        eq(fileAssets.resourceKey, 'past_papers'),
+        sql`${fileAssets.year} IS NOT NULL`
+    ))
+    .groupBy(
+        fileAssets.year,
+        fileAssets.session,
+        fileAssets.paper,
+        fileAssets.variant,
+        fileAssets.url
+    )
+    .orderBy(desc(fileAssets.year), asc(fileAssets.session), asc(fileAssets.paper), asc(fileAssets.variant));
+
+    return result as Array<{ year: number | null; session: string | null; paper: number | null; variant: number | null; url: string | null }>;
+}
+
+export async function getMcqPastPaperAnswers(params: {
+    subjectId: string;
+    year: number;
+    session: string;
+    paper: number;
+    variant: number;
+}): Promise<McqPastPaperAnswers | null> {
+    const [result] = await db.select()
+        .from(mcqPastPaperAnswers)
+        .where(and(
+            eq(mcqPastPaperAnswers.subjectId, params.subjectId),
+            eq(mcqPastPaperAnswers.year, params.year),
+            eq(mcqPastPaperAnswers.session, params.session),
+            eq(mcqPastPaperAnswers.paper, params.paper),
+            eq(mcqPastPaperAnswers.variant, params.variant)
+        ))
+        .limit(1);
+    return result || null;
+}
+
+export async function upsertMcqPastPaperAnswers(data: {
+    subjectId: string;
+    year: number;
+    session: string;
+    paper: number;
+    variant: number;
+    answers: string;
+}): Promise<McqPastPaperAnswers> {
+    const existing = await getMcqPastPaperAnswers(data);
+
+    if (existing) {
+        const [updated] = await db.update(mcqPastPaperAnswers)
+            .set({
+                answers: data.answers,
+                updatedAt: new Date()
+            })
+            .where(eq(mcqPastPaperAnswers.id, existing.id))
+            .returning();
+        return updated;
+    } else {
+        const id = randomUUID();
+        const [inserted] = await db.insert(mcqPastPaperAnswers)
+            .values({
+                id,
+                ...data
+            })
+            .returning();
+        return inserted;
+    }
 }

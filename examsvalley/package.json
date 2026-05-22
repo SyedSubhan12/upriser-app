@@ -6,7 +6,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "start:tailscale": "export REACT_NATIVE_PACKAGER_HOSTNAME=$(tailscale ip -4) && npx expo start"
   },
   "dependencies": {
     "@expo-google-fonts/lexend": "^0.4.1",
@@ -19,8 +20,10 @@
     "expo": "~54.0.33",
     "expo-auth-session": "~7.0.11",
     "expo-constants": "~18.0.13",
+    "expo-document-picker": "~14.0.8",
     "expo-font": "~14.0.11",
     "expo-haptics": "~15.0.8",
+    "expo-image-picker": "~17.0.11",
     "expo-linking": "~8.0.12",
     "expo-modules-core": "~3.0.30",
     "expo-router": "~6.0.23",

@@ -11,10 +11,12 @@ import { Colors } from '@/constants/colors';
 interface AdminOverviewStats {
   totalStudents?: number;
   totalTeachers?: number;
+  totalAdmins?: number;
   pendingTeachers?: number;
   pendingMaterials?: number;
   totalMaterials?: number;
   totalBoards?: number;
+  pendingTutors?: number;
 }
 
 interface SystemEvent {
@@ -46,6 +48,7 @@ export default function AdminOverview() {
     { label: 'Students',          value: s?.totalStudents ?? 0,    icon: 'school-outline',        color: Colors.primary },
     { label: 'Teachers',          value: s?.totalTeachers ?? 0,    icon: 'people-outline',        color: Colors.tertiary },
     { label: 'Pending teachers',  value: s?.pendingTeachers ?? 0,  icon: 'hourglass-outline',     color: Colors.error },
+    { label: 'Pending tutors',    value: s?.pendingTutors ?? 0,    icon: 'briefcase-outline',     color: Colors.error },
     { label: 'Materials',         value: s?.totalMaterials ?? 0,   icon: 'document-text-outline', color: Colors.secondary },
     { label: 'Pending materials', value: s?.pendingMaterials ?? 0, icon: 'alert-circle-outline',  color: Colors.error },
     { label: 'Boards',            value: s?.totalBoards ?? 0,      icon: 'library-outline',       color: Colors.tertiary },
@@ -54,8 +57,10 @@ export default function AdminOverview() {
   const sections: Array<{ title: string; subtitle: string; icon: keyof typeof Ionicons.glyphMap; route: string; badge?: number }> = [
     { title: 'Users',              subtitle: 'Manage students, teachers, and admins', icon: 'people-outline',        route: '/admin/users' },
     { title: 'Teacher approvals',  subtitle: 'Review and approve new teachers',       icon: 'hourglass-outline',     route: '/admin/teachers-pending', badge: s?.pendingTeachers },
+    { title: 'Tutor approvals',    subtitle: 'Review and approve tutor registrations', icon: 'briefcase-outline',     route: '/admin/tutors-pending', badge: s?.pendingTutors },
     { title: 'Material approvals', subtitle: 'Review uploaded materials',             icon: 'document-text-outline', route: '/admin/materials-pending', badge: s?.pendingMaterials },
-    { title: 'Boards',             subtitle: 'Manage exam boards and qualifications', icon: 'library-outline',       route: '/admin/boards' },
+    { title: 'MCQ review',         subtitle: 'Verify parsed past-paper question cards', icon: 'checkbox-outline',      route: '/admin/mcq-review' },
+    { title: 'Content management', subtitle: 'Manage boards, subjects, and topics',   icon: 'library-outline',       route: '/admin/content-management' },
   ];
 
   return (
@@ -88,6 +93,29 @@ export default function AdminOverview() {
           ))}
         </View>
       )}
+
+      <Text style={styles.sectionHeader}>User Distribution</Text>
+      <View style={styles.chartCard}>
+        {[
+          { label: 'Students', count: s?.totalStudents ?? 0, color: Colors.primary },
+          { label: 'Teachers', count: s?.totalTeachers ?? 0, color: Colors.tertiary },
+          { label: 'Admins', count: s?.totalAdmins ?? 0, color: Colors.error },
+        ].map((item, index) => {
+          const maxCount = Math.max(s?.totalStudents ?? 1, s?.totalTeachers ?? 1, s?.totalAdmins ?? 1);
+          const width = (item.count / maxCount) * 100;
+          return (
+            <View key={index} style={styles.chartRow}>
+              <View style={styles.chartLabelContainer}>
+                <Text style={styles.chartLabel}>{item.label}</Text>
+                <Text style={styles.chartCount}>{item.count}</Text>
+              </View>
+              <View style={styles.barBg}>
+                <View style={[styles.barFill, { width: `${width}%`, backgroundColor: item.color }]} />
+              </View>
+            </View>
+          );
+        })}
+      </View>
 
       <Text style={styles.sectionHeader}>Manage</Text>
       <View style={{ gap: 10 }}>
@@ -175,4 +203,14 @@ const styles = StyleSheet.create({
   eventDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.primary, marginTop: 6 },
   eventMessage: { fontSize: 13, fontFamily: 'SourceSans3_400Regular', color: Colors.onSurface },
   eventDate: { fontSize: 11, fontFamily: 'SourceSans3_400Regular', color: Colors.onSurfaceVariant, marginTop: 2 },
+  chartCard: {
+    backgroundColor: Colors.surface, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: Colors.borderSubtle,
+    gap: 16,
+  },
+  chartRow: { gap: 8 },
+  chartLabelContainer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  chartLabel: { fontSize: 12, fontFamily: 'SourceSans3_600SemiBold', color: Colors.onSurfaceVariant },
+  chartCount: { fontSize: 12, fontFamily: 'Lexend_600SemiBold', color: Colors.onSurface },
+  barBg: { height: 8, backgroundColor: Colors.surfaceContainerLowest, borderRadius: 4, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: 4 },
 });

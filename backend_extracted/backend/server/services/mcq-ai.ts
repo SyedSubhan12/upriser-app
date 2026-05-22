@@ -6,7 +6,7 @@
  * 2. Generating new MCQ questions from topic + difficulty
  * 3. Providing per-question feedback after student answers
  * 
- * Supports Google Gemini (default) or OpenAI. Set GEMINI_API_KEY or OPENAI_API_KEY.
+ * Supports DeepSeek (default), Google Gemini, or OpenAI.
  */
 
 // ============================================================================
@@ -15,6 +15,7 @@
 
 interface AIProvider {
     generateText(prompt: string, systemPrompt?: string): Promise<string>;
+    generateTextFromImage(prompt: string, imageBuffer: Buffer, mimeType: string, systemPrompt?: string): Promise<string>;
 }
 
 class GeminiProvider implements AIProvider {
@@ -28,7 +29,6 @@ class GeminiProvider implements AIProvider {
 
     async generateText(prompt: string, systemPrompt?: string): Promise<string> {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent?key=${this.apiKey}`;
-
         const contents: any[] = [];
         if (systemPrompt) {
             contents.push({ role: "user", parts: [{ text: systemPrompt }] });
@@ -41,11 +41,7 @@ class GeminiProvider implements AIProvider {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 contents,
-                generationConfig: {
-                    temperature: 0.7,
-                    maxOutputTokens: 4096,
-                    topP: 0.9,
-                },
+                generationConfig: { temperature: 0.7, maxOutputTokens: 4096, topP: 0.9 },
             }),
         });
 
@@ -57,13 +53,134 @@ class GeminiProvider implements AIProvider {
         const data = await response.json();
         return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     }
+
+    async generateTextFromImage(prompt: string, imageBuffer: Buffer, mimeType: string, systemPrompt?: string): Promise<string> {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent?key=${this.apiKey}`;
+        const contents: any[] = [
+            {
+                role: "user",
+                parts: [
+                    { text: systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt },
+                    { inline_data: { mime_type: mimeType, data: imageBuffer.toString("base64") } },
+                ],
+            },
+        ];
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                contents,
+                generationConfig: { temperature: 0.4, maxOutputTokens: 4096 },
+            }),
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Gemini Vision API error (${response.status}): ${errorText}`);
+        }
+
+        const data = await response.json();
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
 }
 
 class OpenAIProvider implements AIProvider {
     private apiKey: string;
     private model: string;
 
-    constructor(apiKey: string, model = "gpt-4o-mini") {
+    constructor(apiKey: string, model = process.env.OPENAI_MODEL || "gpt-4.1-mini") {
+        this.apiKey = apiKey;
+        this.model = model;
+    }
+
+    private getBaseUrl(): string {
+        const raw = process.env.OPENAI_BASE_URL || "https://api.openai.com/v1";
+        // Remove any trailing slash and whitespace
+        return raw.trim().replace(/\/+$/,"");
+    }
+
+    async generateText(prompt: string, systemPrompt?: string): Promise<string> {
+        const messages: any[] = [];
+        if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
+        messages.push({ role: "user", content: prompt });
+
+        const url = this.getBaseUrl().includes('azure.com')
+            ? `${this.getBaseUrl()}/openai/deployments/${this.model}/chat/completions?api-version=2023-05-15`
+            : `${this.getBaseUrl()}/chat/completions`;
+        console.log('Attempting request to URL:', url);
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                ...(this.getBaseUrl().includes("azure.com")
+                    ? { "api-key": this.apiKey }
+                    : { "Authorization": `Bearer ${this.apiKey}` })
+            },
+            body: JSON.stringify({
+                model: this.model,
+                messages,
+                temperature: 0.7,
+                max_tokens: 4096,
+                store: true,
+            }),
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`OpenAI API error (${response.status}): ${errorText}`);
+        }
+
+        const data = await response.json();
+        return data.choices?.[0]?.message?.content || "";
+    }
+
+    async generateTextFromImage(prompt: string, imageBuffer: Buffer, mimeType: string, systemPrompt?: string): Promise<string> {
+        const messages: any[] = [];
+        if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
+        messages.push({
+            role: "user",
+            content: [
+                { type: "text", text: prompt },
+                { type: "image_url", image_url: { url: `data:${mimeType};base64,${imageBuffer.toString("base64")}` } },
+            ],
+        });
+
+        const url = this.getBaseUrl().includes('azure.com')
+            ? `${this.getBaseUrl()}/openai/deployments/${this.model}/chat/completions?api-version=2023-05-15`
+            : `${this.getBaseUrl()}/chat/completions`;
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                ...(this.getBaseUrl().includes("azure.com") 
+                    ? { "api-key": this.apiKey } 
+                    : { "Authorization": `Bearer ${this.apiKey}` }),
+            },
+            body: JSON.stringify({
+                model: this.model,
+                messages,
+                temperature: 0.4,
+                max_tokens: 4096,
+            }),
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`OpenAI Vision API error (${response.status}): ${errorText}`);
+        }
+
+        const data = await response.json();
+        return data.choices?.[0]?.message?.content || "";
+    }
+}
+
+class DeepSeekProvider implements AIProvider {
+    private apiKey: string;
+    private model: string;
+
+    constructor(apiKey: string, model = "deepseek-chat") {
         this.apiKey = apiKey;
         this.model = model;
     }
@@ -73,7 +190,49 @@ class OpenAIProvider implements AIProvider {
         if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
         messages.push({ role: "user", content: prompt });
 
-        const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        const response = await fetch("https://api.deepseek.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${this.apiKey}`,
+            },
+            body: JSON.stringify({
+                model: this.model,
+                messages,
+                temperature: 0.1,
+                max_tokens: 4096,
+            }),
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`DeepSeek API error (${response.status}): ${errorText}`);
+        }
+
+        const data = await response.json();
+        return data.choices?.[0]?.message?.content || "";
+    }
+
+    async generateTextFromImage(_prompt: string, _imageBuffer: Buffer, _mimeType: string, _systemPrompt?: string): Promise<string> {
+        throw new Error("DeepSeek does not currently support a native vision API. Please use Gemini or OpenAI for image extraction.");
+    }
+}
+
+class KimiProvider implements AIProvider {
+    private apiKey: string;
+    private model: string;
+
+    constructor(apiKey: string, model = "moonshot-v1-8k") {
+        this.apiKey = apiKey;
+        this.model = model;
+    }
+
+    async generateText(prompt: string, systemPrompt?: string): Promise<string> {
+        const messages: any[] = [];
+        if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
+        messages.push({ role: "user", content: prompt });
+
+        const response = await fetch("https://api.moonshot.cn/v1/chat/completions", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -89,11 +248,16 @@ class OpenAIProvider implements AIProvider {
 
         if (!response.ok) {
             const errorText = await response.text();
-            throw new Error(`OpenAI API error (${response.status}): ${errorText}`);
+            throw new Error(`Kimi API error (${response.status}): ${errorText}`);
         }
 
         const data = await response.json();
         return data.choices?.[0]?.message?.content || "";
+    }
+
+    async generateTextFromImage(_prompt: string, _imageBuffer: Buffer, _mimeType: string, _systemPrompt?: string): Promise<string> {
+        // Moonshot doesn't have a native vision API yet in the same endpoint
+        throw new Error("Kimi does not currently support a native vision API. Please use Gemini or OpenAI for image extraction.");
     }
 }
 
@@ -102,11 +266,15 @@ class OpenAIProvider implements AIProvider {
 // ============================================================================
 
 function getAIProvider(): AIProvider | null {
+    const kimiKey = process.env.KIMI_API_KEY;
+    const deepseekKey = process.env.DEEPSEEK_API_KEY;
     const geminiKey = process.env.GEMINI_API_KEY;
     const openaiKey = process.env.OPENAI_API_KEY;
 
-    if (geminiKey) return new GeminiProvider(geminiKey);
     if (openaiKey) return new OpenAIProvider(openaiKey);
+    if (kimiKey) return new KimiProvider(kimiKey);
+    if (deepseekKey) return new DeepSeekProvider(deepseekKey);
+    if (geminiKey) return new GeminiProvider(geminiKey);
 
     return null;
 }
@@ -117,13 +285,13 @@ function provider(): AIProvider {
         _provider = getAIProvider();
     }
     if (!_provider) {
-        throw new Error("No AI provider configured. Set GEMINI_API_KEY or OPENAI_API_KEY in .env");
+        throw new Error("No AI provider configured. Set KIMI_API_KEY, DEEPSEEK_API_KEY, GEMINI_API_KEY or OPENAI_API_KEY in .env");
     }
     return _provider;
 }
 
 export function isAIConfigured(): boolean {
-    return !!(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY);
+    return !!(process.env.KIMI_API_KEY || process.env.DEEPSEEK_API_KEY || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY);
 }
 
 // ============================================================================
@@ -332,5 +500,65 @@ Provide feedback.`;
                 ? "Correct! Well done."
                 : `Incorrect. The correct answer is ${options[correctIndex]?.label}. ${options[correctIndex]?.text}`,
         };
+    }
+}
+
+// ============================================================================
+// MCQ EXTRACTION FROM IMAGE
+// ============================================================================
+
+const IMAGE_EXTRACT_SYSTEM_PROMPT = `You are an expert exam question extractor.
+When given an image of one or more MCQ questions, you must:
+1. Extract ALL question texts accurately
+2. Identify all options (A, B, C, D) for each question
+3. Determine the correct answer for each
+4. Provide a clear explanation for each
+
+Respond ONLY in this exact JSON format:
+{
+  "questions": [
+    {
+      "questionText": "<extracted question>",
+      "options": [
+        {"label": "A", "text": "<option A>"},
+        {"label": "B", "text": "<option B>"},
+        {"label": "C", "text": "<option C>"},
+        {"label": "D", "text": "<option D>"}
+      ],
+      "correctOptionIndex": <number 0-3>,
+      "explanation": "<detailed explanation>",
+      "difficulty": "medium",
+      "bloomsLevel": "apply",
+      "tags": ["extracted"]
+    }
+  ]
+}`;
+
+export async function extractMcqFromImage(
+    imageBuffer: Buffer,
+    mimeType: string,
+): Promise<GeneratedQuestion[]> {
+    const prompt = "Extract all MCQs from this image. Ensure all options are captured and the correct answers are identified.";
+    const raw = await provider().generateTextFromImage(prompt, imageBuffer, mimeType, IMAGE_EXTRACT_SYSTEM_PROMPT);
+
+    try {
+        const jsonStr = raw.replace(/```json?\s*/g, "").replace(/```/g, "").trim();
+        const parsed = JSON.parse(jsonStr);
+        // Support both legacy single-question format and new array format
+        const extracted = parsed.questions ? parsed.questions : (Array.isArray(parsed) ? parsed : [parsed]);
+        // Ensure each question contains required fields and options array
+        const sanitized = extracted.map((q: any) => ({
+            questionText: q.questionText || q.question || "",
+            options: Array.isArray(q.options) ? q.options : [],
+            correctOptionIndex: q.correctOptionIndex ?? -1,
+            explanation: q.explanation ?? "",
+            difficulty: q.difficulty ?? "medium",
+            bloomsLevel: q.bloomsLevel ?? "apply",
+            tags: q.tags ?? []
+        }));
+        return sanitized;
+    } catch (e) {
+        console.error("Failed to parse image extraction response:", raw);
+        return [];
     }
 }

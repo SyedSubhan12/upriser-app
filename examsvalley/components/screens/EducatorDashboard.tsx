@@ -69,8 +69,9 @@ export default function EducatorDashboard() {
       'Create New',
       'What would you like to create?',
       [
-        { text: 'Quiz', onPress: () => Alert.alert('Coming Soon', 'Quiz creation will be available in the next update.') },
-        { text: 'Assignment', onPress: () => Alert.alert('Coming Soon', 'Assignment creation will be available in the next update.') },
+        { text: 'Quiz', onPress: () => router.push('/teacher/quizzes/new') },
+        { text: 'Assignment', onPress: () => router.push('/teacher/assignments/new') },
+        { text: 'Material', onPress: () => router.push('/teacher/materials/new') },
         { text: 'Cancel', style: 'cancel' },
       ]
     );
@@ -79,7 +80,13 @@ export default function EducatorDashboard() {
   return (
     <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0) }]}>
       <View style={styles.header}>
-        <View style={{ width: 44 }} />
+        <TouchableOpacity
+          style={styles.tutorRegBtn}
+          onPress={() => router.push('/teacher/tutor-registration')}
+        >
+          <Ionicons name="school-outline" size={18} color={Colors.primary} />
+          <Text style={styles.tutorRegText}>Become a Tutor</Text>
+        </TouchableOpacity>
         <Text style={styles.headerTitle}>ExamsValley</Text>
         <TouchableOpacity style={styles.notifBtn} onPress={() => router.push('/announcements')}>
           <Ionicons name="notifications-outline" size={22} color={Colors.primary} />
@@ -96,9 +103,9 @@ export default function EducatorDashboard() {
                 : `${quizzes.length} quiz${quizzes.length !== 1 ? 'zes' : ''} · ${pendingMaterials.length} pending review`}
             </Text>
           </View>
-          <TouchableOpacity style={styles.createBtn} onPress={handleCreate}>
+          <TouchableOpacity style={styles.createBtn} onPress={() => router.push('/teacher/quizzes/new')}>
             <Ionicons name="add" size={18} color={Colors.onPrimary} />
-            <Text style={styles.createBtnText}>Create</Text>
+            <Text style={styles.createBtnText}>New Quiz</Text>
           </TouchableOpacity>
         </View>
 
@@ -137,8 +144,8 @@ export default function EducatorDashboard() {
         {/* Active Quizzes */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>My Quizzes</Text>
-          <TouchableOpacity onPress={() => Alert.alert('Coming Soon', 'Full quiz management coming soon.')}>
-            <Text style={styles.viewAll}>VIEW ALL</Text>
+        <TouchableOpacity onPress={() => router.push('/teacher/quizzes')}>
+            <Text style={styles.viewAll}>MANAGE ALL</Text>
           </TouchableOpacity>
         </View>
 
@@ -149,7 +156,7 @@ export default function EducatorDashboard() {
             <Ionicons name="layers-outline" size={40} color={Colors.outlineVariant} />
             <Text style={styles.emptyTitle}>No Quizzes Yet</Text>
             <Text style={styles.emptyDesc}>Create your first quiz to get started.</Text>
-            <TouchableOpacity style={styles.emptyCreateBtn} onPress={handleCreate}>
+            <TouchableOpacity style={styles.emptyCreateBtn} onPress={() => router.push('/teacher/quizzes/new')}>
               <Ionicons name="add" size={16} color={Colors.onPrimary} />
               <Text style={styles.emptyCreateBtnText}>Create Quiz</Text>
             </TouchableOpacity>
@@ -173,8 +180,8 @@ export default function EducatorDashboard() {
                     </View>
                     <TouchableOpacity
                       style={styles.moreBtn}
-                      onPress={() => Alert.alert('Options', `Quiz: ${quiz.title}`, [
-                        { text: 'Edit (Coming Soon)', style: 'default' },
+                      onPress={() => Alert.alert('Quiz Options', `Quiz: ${quiz.title}`, [
+                        { text: 'View/Edit Quiz', onPress: () => router.push('/teacher/quizzes') },
                         { text: 'Close', style: 'cancel' },
                       ])}
                     >
@@ -203,7 +210,7 @@ export default function EducatorDashboard() {
         {/* Assignments */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>My Assignments</Text>
-          <TouchableOpacity onPress={() => Alert.alert('Coming Soon', 'Full assignment management coming soon.')}>
+          <TouchableOpacity onPress={() => router.push('/teacher/assignments')}>
             <Text style={styles.viewAll}>VIEW ALL</Text>
           </TouchableOpacity>
         </View>
@@ -219,7 +226,7 @@ export default function EducatorDashboard() {
                 ? 'All your assignments are currently inactive.'
                 : 'Create your first assignment to get started.'}
             </Text>
-            <TouchableOpacity style={styles.emptyCreateBtn} onPress={handleCreate}>
+            <TouchableOpacity style={styles.emptyCreateBtn} onPress={() => router.push('/teacher/assignments/new')}>
               <Ionicons name="add" size={16} color={Colors.onPrimary} />
               <Text style={styles.emptyCreateBtnText}>Create Assignment</Text>
             </TouchableOpacity>
@@ -262,7 +269,7 @@ export default function EducatorDashboard() {
             {assignments.length > 5 && (
               <TouchableOpacity
                 style={styles.gradeAllBtn}
-                onPress={() => Alert.alert('Coming Soon', 'Full assignment management coming soon.')}
+                onPress={() => router.push('/teacher/assignments')}
               >
                 <Text style={styles.gradeAllBtnText}>View All {assignments.length} Assignments</Text>
               </TouchableOpacity>
@@ -287,7 +294,7 @@ export default function EducatorDashboard() {
             <Ionicons name="folder-open-outline" size={40} color={Colors.outlineVariant} />
             <Text style={styles.emptyTitle}>No Materials Uploaded</Text>
             <Text style={styles.emptyDesc}>Upload study materials for your students.</Text>
-            <TouchableOpacity style={styles.emptyCreateBtn} onPress={() => Alert.alert('Coming Soon', 'Material upload coming soon.')}>
+            <TouchableOpacity style={styles.emptyCreateBtn} onPress={() => router.push('/teacher/materials/new')}>
               <Ionicons name="cloud-upload-outline" size={16} color={Colors.onPrimary} />
               <Text style={styles.emptyCreateBtnText}>Upload Material</Text>
             </TouchableOpacity>
@@ -322,7 +329,7 @@ export default function EducatorDashboard() {
             {materials.length > 5 && (
               <TouchableOpacity
                 style={styles.gradeAllBtn}
-                onPress={() => Alert.alert('Coming Soon', 'Full material management coming soon.')}
+                onPress={() => router.push('/teacher/materials')}
               >
                 <Text style={styles.gradeAllBtnText}>View All {materials.length} Materials</Text>
               </TouchableOpacity>
@@ -336,10 +343,10 @@ export default function EducatorDashboard() {
         </View>
         <View style={styles.quickActionsGrid}>
           {[
-            { icon: 'add-circle-outline', label: 'New Quiz', color: Colors.primary, action: handleCreate },
+            { icon: 'add-circle-outline', label: 'New Quiz', color: Colors.primary, action: () => router.push('/teacher/quizzes/new') },
             { icon: 'megaphone-outline', label: 'Announcements', color: Colors.accentWarning, action: () => router.push('/announcements') },
-            { icon: 'cloud-upload-outline', label: 'Upload Material', color: Colors.secondary, action: () => Alert.alert('Coming Soon', 'Material upload coming soon.') },
-            { icon: 'bar-chart-outline', label: 'Reports', color: Colors.tertiary, action: () => Alert.alert('Coming Soon', 'Reports & analytics coming soon.') },
+            { icon: 'cloud-upload-outline', label: 'Upload Material', color: Colors.secondary, action: () => router.push('/teacher/materials/new') },
+            { icon: 'bar-chart-outline', label: 'Reports', color: Colors.tertiary, action: () => router.push('/teacher/submissions') },
           ].map((item, i) => (
             <TouchableOpacity
               key={i}
@@ -372,6 +379,20 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.borderSubtle,
   },
   headerTitle: { fontSize: 20, fontFamily: 'Lexend_700Bold', color: Colors.primary },
+  tutorRegBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: Colors.primary + '10'
+  },
+  tutorRegText: {
+    fontSize: 12,
+    fontFamily: 'Lexend_600SemiBold',
+    color: Colors.primary
+  },
   notifBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   welcomeCard: {
     margin: 16,

@@ -16,6 +16,7 @@ interface McqSession {
   totalQuestions: number;
   correctCount: number;
   answeredCount?: number;
+  settings?: Record<string, any>;
   completedAt?: string;
   createdAt?: string;
 }
@@ -31,6 +32,23 @@ function gradeFromScore(score: number) {
 function formatDate(d?: string) {
   if (!d) return '';
   return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function getSessionTitle(session: McqSession) {
+  if (session.settings?.source === 'past-paper-viewer') {
+    const year = session.settings?.year;
+    const paper = session.settings?.paper;
+    const variant = session.settings?.variant;
+    return `Past Paper${year ? ` ${year}` : ''}${paper ? ` · P${paper}` : ''}${variant ? ` V${variant}` : ''}`;
+  }
+  return `${session.totalQuestions} questions · ${session.correctCount} correct`;
+}
+
+function getSessionLabel(session: McqSession) {
+  if (session.settings?.source === 'past-paper-viewer') {
+    return 'PAST PAPER MCQ';
+  }
+  return `${session.mode?.toUpperCase() || 'MCQ'} PRACTICE`;
 }
 
 export default function ResultsScreen() {
@@ -138,10 +156,8 @@ export default function ResultsScreen() {
                       <Text style={[styles.gradeText, { color: gradeColor }]}>{grade}</Text>
                     </View>
                     <View style={styles.resultInfo}>
-                      <Text style={styles.resultSubject}>{session.mode?.toUpperCase() || 'MCQ'} PRACTICE</Text>
-                      <Text style={styles.resultTitle} numberOfLines={1}>
-                        {session.totalQuestions} questions · {session.correctCount} correct
-                      </Text>
+                      <Text style={styles.resultSubject}>{getSessionLabel(session)}</Text>
+                      <Text style={styles.resultTitle} numberOfLines={1}>{getSessionTitle(session)}</Text>
                       <View style={styles.resultMeta}>
                         <Ionicons name="calendar-outline" size={11} color={Colors.textSecondary} />
                         <Text style={styles.resultMetaText}>{formatDate(session.completedAt)}</Text>

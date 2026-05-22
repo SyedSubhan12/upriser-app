@@ -46,6 +46,9 @@ export const users = pgTable("users", {
   emailVerificationExpires: timestamp("email_verification_expires"),
   emailVerificationResendCount: integer("email_verification_resend_count").notNull().default(0),
   lastResentAt: timestamp("last_resent_at"),
+  // Password reset fields
+  resetPasswordToken: text("reset_password_token"),
+  resetPasswordExpires: timestamp("reset_password_expires"),
   // Teacher approval fields
   isApproved: boolean("is_approved").notNull().default(true), // true for non-teachers
   approvedBy: varchar("approved_by", { length: 36 }), // FK added in migration (self-reference)
@@ -255,6 +258,7 @@ export const quizzes = pgTable("quizzes", {
   isTimed: boolean("is_timed").notNull().default(false),
   creatorId: varchar("creator_id", { length: 36 }).notNull(),
   isActive: boolean("is_active").notNull().default(true),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -280,6 +284,16 @@ export const quizAttempts = pgTable("quiz_attempts", {
   startedAt: timestamp("started_at").defaultNow(),
   completedAt: timestamp("completed_at"),
   duration: integer("duration"),
+});
+
+export const quizAssignments = pgTable("quiz_assignments", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  quizId: varchar("quiz_id", { length: 36 }).notNull(),
+  studentId: varchar("student_id", { length: 36 }).notNull(),
+  assignedById: varchar("assigned_by_id", { length: 36 }).notNull(),
+  dueDate: timestamp("due_date"),
+  isCompleted: boolean("is_completed").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const assignments = pgTable("assignments", {
@@ -424,6 +438,11 @@ export const mcqQuestions = pgTable("mcq_questions", {
   session: text("session"), // e.g. "May/June", "Oct/Nov"
   paper: integer("paper"),
   variant: integer("variant"),
+  questionNumber: integer("question_number"),
+  sourceMsFileId: varchar("source_ms_file_id", { length: 36 }).references(() => fileAssets.id, { onDelete: "set null" }),
+  parseStatus: text("parse_status").notNull().default("manual"), // manual, parsed, needs_review, rejected
+  parseWarnings: text("parse_warnings").array(),
+  sourcePage: integer("source_page"),
 
   // Organization
   tags: text("tags").array(), // e.g. ["stoichiometry", "mole-concept"]
@@ -447,6 +466,7 @@ export const mcqQuestions = pgTable("mcq_questions", {
   boardSubjectIdx: index("idx_mcq_questions_board_subject").on(table.boardId, table.subjectId),
   verifiedIdx: index("idx_mcq_questions_verified").on(table.isVerified),
   yearSessionPaperIdx: index("idx_mcq_questions_year_session_paper").on(table.year, table.session, table.paper),
+  pastPaperQuestionUnique: uniqueIndex("idx_mcq_questions_past_paper_question").on(table.subjectId, table.year, table.session, table.paper, table.variant, table.questionNumber),
 }));
 
 // MCQ Attempts — individual question-level attempt tracking
@@ -518,6 +538,20 @@ export const mcqTopicStats = pgTable("mcq_topic_stats", {
 }, (table) => ({
   userSubjectTopicIdx: uniqueIndex("idx_mcq_topic_stats_unique").on(table.userId, table.subjectId, table.topicId),
   masteryIdx: index("idx_mcq_topic_stats_mastery").on(table.userId, table.masteryScore),
+}));
+
+export const mcqPastPaperAnswers = pgTable("mcq_past_paper_answers", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  subjectId: varchar("subject_id", { length: 36 }).notNull().references(() => subjects.id, { onDelete: "cascade" }),
+  year: integer("year").notNull(),
+  session: text("session").notNull(),
+  paper: integer("paper").notNull(),
+  variant: integer("variant").notNull(),
+  answers: text("answers").notNull(), // Comma-separated correct options (e.g. "A,C,D,B,A...")
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  pastPaperAnswersIdx: uniqueIndex("idx_past_paper_answers_unique").on(table.subjectId, table.year, table.session, table.paper, table.variant),
 }));
 
 // ===========================================
@@ -707,6 +741,7 @@ export const insertMcqQuestionSchema = createInsertSchema(mcqQuestions).omit({ i
 export const insertMcqAttemptSchema = createInsertSchema(mcqAttempts).omit({ id: true, createdAt: true });
 export const insertMcqSessionSchema = createInsertSchema(mcqSessions).omit({ id: true });
 export const insertMcqTopicStatsSchema = createInsertSchema(mcqTopicStats).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertMcqPastPaperAnswersSchema = createInsertSchema(mcqPastPaperAnswers).omit({ id: true, createdAt: true, updatedAt: true });
 
 // ===========================================
 // TYPE EXPORTS
@@ -768,6 +803,8 @@ export type McqSession = typeof mcqSessions.$inferSelect;
 export type InsertMcqSession = z.infer<typeof insertMcqSessionSchema>;
 export type McqTopicStat = typeof mcqTopicStats.$inferSelect;
 export type InsertMcqTopicStat = z.infer<typeof insertMcqTopicStatsSchema>;
+export type McqPastPaperAnswers = typeof mcqPastPaperAnswers.$inferSelect;
+export type InsertMcqPastPaperAnswers = z.infer<typeof insertMcqPastPaperAnswersSchema>;
 
 export type McqDifficulty = "easy" | "medium" | "hard";
 export type McqSource = "manual" | "extracted" | "ai_generated";
@@ -803,4 +840,3 @@ export const ASSIGNMENT_STATUS_LABELS: Record<AssignmentStatus, string> = {
 
 export const DIFFICULTY_LEVELS = ["easy", "medium", "hard"] as const;
 export type DifficultyLevel = typeof DIFFICULTY_LEVELS[number];
-

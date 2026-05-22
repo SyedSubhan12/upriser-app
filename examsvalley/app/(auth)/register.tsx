@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
+  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator, Keyboard,
 } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,9 +19,19 @@ export default function RegisterScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<UserRole>('student');
   const [agreed, setAgreed] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
 
   async function handleRegister() {
     if (!name || !email || !password) {
@@ -45,7 +55,10 @@ export default function RegisterScreen() {
     try {
       const result = await register(name.trim(), email.trim().toLowerCase(), password, role);
       if (result.requiresEmailVerification) {
-        setSuccessMsg(result.message || 'Check your email for a verification code. An admin will approve your account shortly.');
+        router.push({
+          pathname: '/(auth)/verify-email',
+          params: { email: email.trim().toLowerCase() }
+        });
       }
     } catch (e: any) {
       setError(e?.message || 'Registration failed. Please try again.');
@@ -72,7 +85,8 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: Colors.surfaceBackground }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
       <ScrollView
         contentContainerStyle={[styles.container, {
@@ -82,12 +96,14 @@ export default function RegisterScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.logoSection}>
-          <View style={styles.logoMark}>
-            <Text style={styles.logoLetter}>E</Text>
+        {!keyboardVisible && (
+          <View style={styles.logoSection}>
+            <View style={styles.logoMark}>
+              <Text style={styles.logoLetter}>E</Text>
+            </View>
+            <Text style={styles.appName}>ExamsValley</Text>
           </View>
-          <Text style={styles.appName}>ExamsValley</Text>
-        </View>
+        )}
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Create account</Text>

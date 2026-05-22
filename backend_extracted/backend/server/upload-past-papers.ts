@@ -18,6 +18,9 @@ import { boards, qualifications, subjects, resourceCategories, resourceNodes, fi
 import { eq, and, sql } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { uploadPdf, checkDuplicate, getPublicUrl, sanitizeFilename } from './supabase-storage.js';
+import { parseMarkSchemePdf } from './services/ms-parser.js';
+import * as mcqStorage from './mcq-storage.js';
+import { triggerAutomaticDigitization } from './services/auto-digitizer.js';
 
 // ============================================================================
 // Configuration
@@ -389,6 +392,23 @@ async function processFile(file: ScannedFile, report: UploadReport): Promise<voi
         // Duplicate check
         const isDuplicate = await checkDuplicate(objectKey);
         if (isDuplicate) {
+            if (!DRY_RUN && file.fileType === 'ms' && file.year && file.sessionLabel && file.paper && file.variant) {
+                try {
+                    const duplicateBuffer = fs.readFileSync(file.absolutePath);
+                    const answers = await parseMarkSchemePdf(duplicateBuffer);
+                    await mcqStorage.upsertMcqPastPaperAnswers({
+                        subjectId: subject.id,
+                        year: file.year,
+                        session: file.sessionLabel,
+                        paper: file.paper,
+                        variant: file.variant,
+                        answers: answers.join(','),
+                    });
+                    console.log(`   → Backfilled ${answers.length} MS answers for duplicate file`);
+                } catch (error: any) {
+                    console.warn(`   ⚠️  Duplicate MS answer backfill failed: ${error.message}`);
+                }
+            }
             report.skipped++;
             console.log(`⏭️  Skipped (duplicate): ${file.fileName}`);
             return;
@@ -434,7 +454,7 @@ async function processFile(file: ScannedFile, report: UploadReport): Promise<voi
             .toUpperCase();
 
         // Insert metadata
-        await db.insert(fileAssets).values({
+        const [fileAsset] = await db.insert(fileAssets).values({
             id: randomUUID(),
             subjectId: subject.id,
             resourceKey: 'past_papers',
@@ -452,7 +472,15 @@ async function processFile(file: ScannedFile, report: UploadReport): Promise<voi
             url: uploadResult.publicUrl || getPublicUrl(objectKey),
             isPublic: true,
             downloadCount: 0,
-        });
+        }).returning();
+
+        if ((file.fileType === 'qp' || file.fileType === 'ms') && fileAsset) {
+            try {
+                await triggerAutomaticDigitization(fileAsset, fileBuffer);
+            } catch (error: any) {
+                console.warn(`   ⚠️  Automatic MCQ import failed: ${error.message}`);
+            }
+        }
 
         report.uploaded++;
         console.log(`✅ Uploaded: ${file.fileName} → ${objectKey}`);

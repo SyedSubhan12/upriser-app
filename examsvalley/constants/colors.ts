@@ -7,6 +7,7 @@ export const Colors = {
   onPrimaryFixed: '#00174b',
   onPrimaryFixedVariant: '#003ea8',
   inversePrimary: '#b4c5ff',
+  onPrimaryContainer: '#eeefff',
 
   secondary: '#006c4a',
   secondaryContainer: '#82f5c1',
@@ -22,9 +23,11 @@ export const Colors = {
   errorContainer: '#ffdad6',
   onError: '#ffffff',
   onErrorContainer: '#93000a',
-  accentError: '#DC2626',
+  accentError: '#ba1a1a',
   accentWarning: '#D97706',
   accentSuccess: '#10B981',
+  success: '#10B981',
+  warning: '#D97706',
 
   background: '#faf8ff',
   surface: '#faf8ff',

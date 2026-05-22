@@ -43,6 +43,8 @@ export default function QuizScreen() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selected, setSelected] = useState<Record<string, number>>({});
   const [showResult, setShowResult] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [flagged, setFlagged] = useState<Set<string>>(new Set());
   const initialSeconds = ((quiz?.duration ?? quiz?.timeLimit ?? 10) * 60);
   const [timeLeft, setTimeLeft] = useState(initialSeconds);
@@ -96,6 +98,33 @@ export default function QuizScreen() {
       return next;
     });
   }
+
+  useEffect(() => {
+    if (showResult && sortedQuestions.length > 0) {
+      const saveAttempt = async () => {
+        try {
+          setSaving(true);
+          const totalMarks = sortedQuestions.reduce((a: number, q: QuizQuestion) => a + (q.marks ?? 1), 0);
+          const earnedMarks = sortedQuestions.reduce((a: number, q: QuizQuestion) => a + (selected[q.id] === q.correctOptionIndex ? (q.marks ?? 1) : 0), 0);
+          const score = totalMarks > 0 ? Math.round((earnedMarks / totalMarks) * 100) : 0;
+
+          await api.post(`/api/quizzes/${id}/attempts`, {
+            score,
+            totalMarks,
+            answers: sortedQuestions.map(q => selected[q.id] !== undefined ? String(selected[q.id]) : null),
+            duration: initialSeconds - timeLeft,
+            startedAt: new Date(Date.now() - (initialSeconds - timeLeft) * 1000).toISOString(),
+          });
+        } catch (err: any) {
+          console.error('Failed to save quiz attempt:', err);
+          setSaveError('Progress not saved');
+        } finally {
+          setSaving(false);
+        }
+      };
+      saveAttempt();
+    }
+  }, [showResult]);
 
   function goNext() {
     if (currentIdx < sortedQuestions.length - 1) {
@@ -175,6 +204,15 @@ export default function QuizScreen() {
             </View>
             <Text style={styles.resultTitle}>Quiz Complete!</Text>
             <Text style={styles.resultSubtitle}>{quiz.title}</Text>
+            {saving && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
+                <ActivityIndicator size="small" color={Colors.primary} />
+                <Text style={{ fontSize: 12, color: Colors.outline, fontFamily: 'SourceSans3_400Regular' }}>Saving progress...</Text>
+              </View>
+            )}
+            {saveError && (
+              <Text style={{ fontSize: 12, color: Colors.accentError, fontFamily: 'SourceSans3_400Regular', marginTop: 8 }}>{saveError}</Text>
+            )}
           </View>
           <View style={styles.resultStats}>
             <View style={styles.resStat}>

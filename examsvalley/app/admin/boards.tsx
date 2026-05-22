@@ -39,20 +39,20 @@ export default function AdminBoardsScreen() {
 
   const createMutation = useMutation({
     mutationFn: (body: BoardForm) => api.post<AdminBoard>('/api/admin/boards', body),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin', 'boards'] }); closeModal(); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }); closeModal(); },
     onError: (e: any) => Alert.alert('Create failed', e?.message || 'Try again'),
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, body }: { id: string; body: Partial<BoardForm> }) =>
       api.patch<AdminBoard>(`/api/admin/boards/${id}`, body),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin', 'boards'] }); closeModal(); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }); closeModal(); },
     onError: (e: any) => Alert.alert('Update failed', e?.message || 'Try again'),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/api/admin/boards/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'boards'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
     onError: (e: any) => Alert.alert('Disable failed', e?.message || 'Try again'),
   });
 

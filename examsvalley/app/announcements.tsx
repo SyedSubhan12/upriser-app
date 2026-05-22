@@ -60,7 +60,7 @@ export default function AnnouncementsScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === 'web' ? 67 : 0) }]}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)')}>
           <Ionicons name="arrow-back" size={22} color={Colors.onSurfaceVariant} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Announcements</Text>

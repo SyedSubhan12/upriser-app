@@ -1,0 +1,41 @@
+Task #12 (final): Curriculum Explorer — search/filter, multi-view, in-app PDF
+
+Complete multi-screen curriculum browser with all code-review fixes applied.
+
+Route structure (matches spec exactly):
+- app/curriculum/index.tsx — standalone boards screen (wraps shared component)
+- app/curriculum/[boardKey].tsx — qualifications
+- app/curriculum/[boardKey]/[qualId].tsx — subjects grid (nested, replaces flat route)
+- app/curriculum/subject/[subjectId].tsx — subject hub (Topics card navigates to dedicated screen)
+- app/curriculum/subject/[subjectId]/[resourceKey].tsx — file browser
+- app/curriculum/subject/[subjectId]/topics.tsx — dedicated topics screen
+- Deleted: curriculum/subjects/[qualId].tsx, curriculum/browse/[subjectId]/[resourceKey].tsx
+
+Shared components (extracted as required):
+- components/curriculum/BoardsListContent.tsx — canonical boards list UI; both
+  (tabs)/library.tsx and curriculum/index.tsx render this single component
+- components/curriculum/CurriculumBreadcrumb.tsx — typed breadcrumb trail
+- components/curriculum/FileCard.tsx — list + grid card with type badge/metadata
+
+lib/api.ts — full typed curriculumApi helper object:
+  getBoards, getQualifications, getBranches, getSubjects, getResourceCategories,
+  getResourceNodes, getNodeFiles, getAllFiles, getTopics, getFileRawUrl
+
+User features:
+- Search bar: switches to flat filtered file list (fetched via getAllFiles endpoint)
+- Filter chips: paper type (QP/MS/GT/ER/IN/IR) + year — auto-populated from files
+- Multi-view toggle (list ↔ grid) in header toolbar, Rove-Papers style
+- In-app PDF: always uses curriculumApi.getFileRawUrl(file.id) → raw stream URL,
+  opened via expo-web-browser.openBrowserAsync (native sheet on mobile)
+- Accordion folder tree: FolderNode recursive component with lazy React Query
+  fetches per node, only loads children+files when expanded
+
+Code-review fixes:
+- Zero as any casts — IoniconsName = ComponentProps<typeof Ionicons>['name'],
+  all icon maps typed as Record<string, IoniconsName>
+- library.tsx eliminated duplication by importing BoardsListContent
+- curriculum/index.tsx is the canonical boards screen
+- File open path standardised to getFileRawUrl (not file.url CDN shortcut)
+- All screens: loading / empty / error + retry states
+- _layout.tsx: correct routes registered, stale routes removed
+- tsc --noEmit: zero errors

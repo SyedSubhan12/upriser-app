@@ -16,6 +16,11 @@ import { requireAuth, requireRole, requireApproved } from "./middleware/rbac.js"
 import { apiLimiter } from "./middleware/rate-limit.js";
 import { storage } from "./storage.js";
 import { parseCambridgeMcq, validateMcqQuestions } from "./services/mcq-cambridge-parser.js";
+import { parseMarkSchemePdf } from "./services/ms-parser.js";
+import { parseQuestionPaperPdf } from "./services/qp-parser.js";
+import { db } from "./db.js";
+import { fileAssets, mcqQuestions } from "../shared/schema.js";
+import { and, eq, desc, count, sql } from "drizzle-orm";
 
 // Multer in-memory storage for PDF uploads (max 20MB)
 const upload = multer({
@@ -30,6 +35,12 @@ const upload = multer({
     },
 });
 
+async function downloadFileBuffer(url: string): Promise<Buffer> {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Failed to download PDF: ${res.status}`);
+    return Buffer.from(await res.arrayBuffer());
+}
+
 export function registerMcqRoutes(router: Router): void {
 
     // ========================================================================
@@ -39,7 +50,13 @@ export function registerMcqRoutes(router: Router): void {
     // List questions (paginated, filterable)
     router.get("/api/mcq/questions", requireAuth, apiLimiter, async (req: Request, res: Response) => {
         try {
-            const { subjectId, topicId, boardId, difficulty, source, search, page, limit, createdBy } = req.query;
+            const { subjectId, topicId, boardId, difficulty, source, search, page, limit, createdBy, year, session, paper, variant, isVerified } = req.query;
+            const role = req.user?.role || "student";
+            const verifiedFilter = isVerified !== undefined
+                ? String(isVerified) === "true"
+                : role === "student"
+                    ? true
+                    : undefined;
             const result = await mcqStorage.getMcqQuestions({
                 subjectId: subjectId as string,
                 topicId: topicId as string,
@@ -49,6 +66,11 @@ export function registerMcqRoutes(router: Router): void {
                 source: source as string,
                 search: search as string,
                 createdBy: createdBy as string,
+                year: year ? parseInt(year as string) : undefined,
+                session: session as string,
+                paper: paper ? parseInt(paper as string) : undefined,
+                variant: variant ? parseInt(variant as string) : undefined,
+                isVerified: verifiedFilter,
                 page: page ? parseInt(page as string) : 1,
                 limit: limit ? parseInt(limit as string) : 20,
             });
@@ -409,6 +431,7 @@ export function registerMcqRoutes(router: Router): void {
                 variant: data.variant,
                 qualId: data.qualId,
                 branchId: data.branchId,
+                isVerified: true,
                 count: data.questionCount,
             });
 
@@ -425,7 +448,7 @@ export function registerMcqRoutes(router: Router): void {
                 totalQuestions: questions.length,
                 answeredCount: 0,
                 correctCount: 0,
-                settings: { difficulty, questionCount: data.questionCount },
+                settings: { difficulty, questionCount: data.questionCount, verifiedOnly: true },
                 startedAt: new Date(),
             });
 
@@ -570,6 +593,69 @@ export function registerMcqRoutes(router: Router): void {
         } catch (err) {
             console.error("Error completing MCQ session:", err);
             return res.status(500).json({ error: "Failed to complete session" });
+        }
+    });
+
+    // Save a completed past-paper viewer run as an MCQ session
+    router.post("/api/mcq/past-paper-session", requireAuth, async (req: Request, res: Response) => {
+        try {
+            const schema = z.object({
+                subjectId: z.string().min(1),
+                year: z.number().int().optional(),
+                session: z.string().optional(),
+                paper: z.number().int().optional(),
+                variant: z.number().int().optional(),
+                totalQuestions: z.number().int().min(1).max(200),
+                answeredCount: z.number().int().min(0).max(200),
+                correctCount: z.number().int().min(0).max(200),
+                source: z.enum(["digitized", "answer-sheet"]).default("answer-sheet"),
+            });
+
+            const data = schema.parse(req.body);
+            const userId = (req.session as any).userId;
+
+            if (data.answeredCount !== data.totalQuestions) {
+                return res.status(400).json({ error: "Past paper session can only be saved after all questions are answered" });
+            }
+
+            if (data.correctCount > data.answeredCount) {
+                return res.status(400).json({ error: "Correct count cannot exceed answered count" });
+            }
+
+            const score = data.totalQuestions > 0
+                ? Math.round((data.correctCount / data.totalQuestions) * 100)
+                : 0;
+
+            const sessionRecord = await mcqStorage.createMcqSession({
+                userId,
+                subjectId: data.subjectId,
+                mode: "exam",
+                totalQuestions: data.totalQuestions,
+                answeredCount: data.answeredCount,
+                correctCount: data.correctCount,
+                score,
+                startedAt: new Date(),
+                completedAt: new Date(),
+                settings: {
+                    source: "past-paper-viewer",
+                    paperType: data.source,
+                    year: data.year,
+                    session: data.session,
+                    paper: data.paper,
+                    variant: data.variant,
+                },
+            });
+
+            return res.status(201).json({
+                session: sessionRecord,
+                score,
+                totalCorrect: data.correctCount,
+                totalAnswered: data.answeredCount,
+            });
+        } catch (err: any) {
+            if (err.name === "ZodError") return res.status(400).json({ error: "Validation failed", details: err.errors });
+            console.error("Error saving past paper session:", err);
+            return res.status(500).json({ error: "Failed to save past paper session" });
         }
     });
 
@@ -789,6 +875,236 @@ export function registerMcqRoutes(router: Router): void {
         }
     });
 
+    // Get unique papers list for a subject
+    router.get("/api/mcq/papers", requireAuth, async (req: Request, res: Response) => {
+        try {
+            const subjectId = req.query.subjectId as string;
+            if (!subjectId) {
+                return res.status(400).json({ error: "subjectId is required" });
+            }
+            const papers = await mcqStorage.getUniqueMcqPapers(subjectId);
+            return res.json(papers);
+        } catch (err) {
+            console.error("Error getting unique MCQ papers:", err);
+            return res.status(500).json({ error: "Failed to get unique papers" });
+        }
+    });
+
+    // Teacher+: list past-paper import batches for review
+    router.get("/api/admin/mcq/imports", requireAuth, requireRole("teacher"), requireApproved, async (req: Request, res: Response) => {
+        try {
+            const subjectId = req.query.subjectId as string | undefined;
+            const fileConditions = [
+                eq(fileAssets.resourceKey, "past_papers"),
+                eq(fileAssets.fileType, "qp"),
+                sql`${fileAssets.year} IS NOT NULL`,
+            ];
+            if (subjectId) fileConditions.push(eq(fileAssets.subjectId, subjectId));
+
+            const qps = await db.select()
+                .from(fileAssets)
+                .where(and(...fileConditions))
+                .orderBy(desc(fileAssets.createdAt))
+                .limit(100);
+
+            const batches = await Promise.all(qps.map(async (qp) => {
+                const conditions = [
+                    eq(mcqQuestions.subjectId, qp.subjectId),
+                    eq(mcqQuestions.year, qp.year as number),
+                    eq(mcqQuestions.session, qp.session as string),
+                    eq(mcqQuestions.paper, qp.paper as number),
+                    eq(mcqQuestions.variant, qp.variant as number),
+                ];
+
+                const [total] = await db.select({ value: count() }).from(mcqQuestions).where(and(...conditions));
+                const [verified] = await db.select({ value: count() }).from(mcqQuestions).where(and(...conditions, eq(mcqQuestions.isVerified, true)));
+                const answers = qp.year && qp.session && qp.paper && qp.variant
+                    ? await mcqStorage.getMcqPastPaperAnswers({
+                        subjectId: qp.subjectId,
+                        year: qp.year,
+                        session: qp.session,
+                        paper: qp.paper,
+                        variant: qp.variant,
+                    })
+                    : null;
+
+                return {
+                    subjectId: qp.subjectId,
+                    year: qp.year,
+                    session: qp.session,
+                    paper: qp.paper,
+                    variant: qp.variant,
+                    qpFileId: qp.id,
+                    qpUrl: qp.url,
+                    importedQuestions: Number(total?.value ?? 0),
+                    verifiedQuestions: Number(verified?.value ?? 0),
+                    hasAnswerKey: Boolean(answers),
+                };
+            }));
+
+            return res.json({ batches });
+        } catch (err) {
+            console.error("Error listing MCQ imports:", err);
+            return res.status(500).json({ error: "Failed to list imports" });
+        }
+    });
+
+    // Teacher+: parse a QP/MS pair into unverified draft question-bank records
+    router.post("/api/admin/mcq/import-past-paper", requireAuth, requireRole("teacher"), requireApproved, async (req: Request, res: Response) => {
+        try {
+            const schema = z.object({
+                subjectId: z.string().min(1),
+                year: z.number(),
+                session: z.string().min(1),
+                paper: z.number(),
+                variant: z.number(),
+                qpFileId: z.string().optional(),
+                msFileId: z.string().optional(),
+            });
+            const data = schema.parse(req.body);
+
+            const findFile = async (type: "qp" | "ms", id?: string) => {
+                if (id) return storage.getFileAsset(id);
+                const [file] = await db.select()
+                    .from(fileAssets)
+                    .where(and(
+                        eq(fileAssets.subjectId, data.subjectId),
+                        eq(fileAssets.resourceKey, "past_papers"),
+                        eq(fileAssets.year, data.year),
+                        eq(fileAssets.session, data.session),
+                        eq(fileAssets.paper, data.paper),
+                        eq(fileAssets.variant, data.variant),
+                        eq(fileAssets.fileType, type),
+                    ))
+                    .limit(1);
+                return file;
+            };
+
+            const qpFile = await findFile("qp", data.qpFileId);
+            const msFile = await findFile("ms", data.msFileId);
+            if (!qpFile?.url) return res.status(404).json({ error: "Question Paper PDF not found" });
+
+            let answerKey: string[] = [];
+            const existingAnswers = await mcqStorage.getMcqPastPaperAnswers(data);
+            if (existingAnswers) {
+                answerKey = existingAnswers.answers.split(",").map(answer => answer.trim());
+            } else if (msFile?.url) {
+                const msBuffer = await downloadFileBuffer(msFile.url);
+                answerKey = await parseMarkSchemePdf(msBuffer);
+                await mcqStorage.upsertMcqPastPaperAnswers({ ...data, answers: answerKey.join(",") });
+            }
+
+            const subject = await storage.getSubject(data.subjectId);
+            const qpBuffer = await downloadFileBuffer(qpFile.url);
+            const parsed = await parseQuestionPaperPdf(qpBuffer, answerKey);
+
+            const saved = [];
+            let created = 0;
+            let updated = 0;
+            for (const parsedQuestion of parsed.questions) {
+                const existing = await mcqStorage.getMcqQuestionByPastPaperNumber({
+                    ...data,
+                    questionNumber: parsedQuestion.questionNumber,
+                });
+
+                const record = {
+                    subjectId: data.subjectId,
+                    boardId: subject?.boardId || null,
+                    qualId: subject?.qualId || null,
+                    branchId: subject?.branchId || null,
+                    topicId: null,
+                    questionText: parsedQuestion.questionText,
+                    options: parsedQuestion.options,
+                    correctOptionIndex: parsedQuestion.correctOptionIndex,
+                    explanation: "",
+                    difficulty: "medium" as const,
+                    source: "extracted" as const,
+                    sourceFileId: qpFile.id,
+                    sourceMsFileId: msFile?.id || null,
+                    year: data.year,
+                    session: data.session,
+                    paper: data.paper,
+                    variant: data.variant,
+                    questionNumber: parsedQuestion.questionNumber,
+                    parseStatus: parsedQuestion.parseStatus,
+                    parseWarnings: parsedQuestion.warnings,
+                    tags: ["past-paper", `q${parsedQuestion.questionNumber}`],
+                    bloomsLevel: "apply",
+                    marks: 1,
+                    isVerified: false,
+                    createdBy: req.user?.id,
+                };
+
+                const savedQuestion = existing
+                    ? await mcqStorage.updateMcqQuestion(existing.id, record)
+                    : await mcqStorage.createMcqQuestion(record);
+                if (existing) updated++;
+                else created++;
+                if (savedQuestion) saved.push(savedQuestion);
+            }
+
+            return res.json({
+                success: true,
+                imported: saved.length,
+                created,
+                updated,
+                parserWarnings: parsed.warnings,
+                textLength: parsed.textLength,
+                answerKeyCount: answerKey.filter(a => a && a !== "?").length,
+                questions: saved,
+            });
+        } catch (err: any) {
+            if (err.name === "ZodError") return res.status(400).json({ error: "Validation failed", details: err.errors });
+            console.error("Error importing past paper MCQs:", err);
+            return res.status(500).json({ error: err.message || "Failed to import past paper" });
+        }
+    });
+
+    // Admin: edit and verify/reject an extracted bank question
+    router.patch("/api/admin/mcq/questions/:id/verify", requireAuth, requireRole("admin"), async (req: Request, res: Response) => {
+        try {
+            const schema = z.object({
+                action: z.enum(["verify", "reject", "update"]).default("verify"),
+                questionText: z.string().min(5).optional(),
+                options: z.array(z.object({ label: z.string(), text: z.string() })).length(4).optional(),
+                correctOptionIndex: z.number().min(0).max(3).optional(),
+                explanation: z.string().optional(),
+                difficulty: z.enum(["easy", "medium", "hard"]).optional(),
+                topicId: z.string().nullable().optional(),
+                tags: z.array(z.string()).optional(),
+                bloomsLevel: z.string().optional(),
+                parseWarnings: z.array(z.string()).optional(),
+            });
+            const data = schema.parse(req.body);
+
+            const existing = await mcqStorage.getMcqQuestion(req.params.id);
+            if (!existing) return res.status(404).json({ error: "Question not found" });
+
+            const update: any = {};
+            for (const key of ["questionText", "options", "correctOptionIndex", "explanation", "difficulty", "topicId", "tags", "bloomsLevel", "parseWarnings"] as const) {
+                if (data[key] !== undefined) update[key] = data[key];
+            }
+
+            if (data.action === "verify") {
+                update.isVerified = true;
+                update.verifiedBy = req.user?.id;
+                update.parseStatus = "parsed";
+                update.parseWarnings = data.parseWarnings || [];
+            } else if (data.action === "reject") {
+                update.isVerified = false;
+                update.verifiedBy = req.user?.id;
+                update.parseStatus = "rejected";
+            }
+
+            const question = await mcqStorage.updateMcqQuestion(req.params.id, update);
+            return res.json({ success: true, question });
+        } catch (err: any) {
+            if (err.name === "ZodError") return res.status(400).json({ error: "Validation failed", details: err.errors });
+            console.error("Error verifying MCQ question:", err);
+            return res.status(500).json({ error: "Failed to verify question" });
+        }
+    });
+
     // Get question count metadata
     router.get("/api/mcq/meta", requireAuth, async (req: Request, res: Response) => {
         try {
@@ -921,6 +1237,84 @@ export function registerMcqRoutes(router: Router): void {
         } catch (err: any) {
             console.error("Error extracting from text:", err);
             return res.status(500).json({ error: err.message || "Failed to extract MCQs" });
+        }
+    });
+
+    // Fetch parsed past paper answer key
+    router.get("/api/mcq/past-paper-answers", requireAuth, apiLimiter, async (req: Request, res: Response) => {
+        try {
+            const { subjectId, year, session, paper, variant } = req.query;
+
+            if (!subjectId || !year || !session || !paper || !variant) {
+                return res.status(400).json({ error: "Missing required query parameters: subjectId, year, session, paper, variant" });
+            }
+
+            const answersObj = await mcqStorage.getMcqPastPaperAnswers({
+                subjectId: subjectId as string,
+                year: parseInt(year as string, 10),
+                session: session as string,
+                paper: parseInt(paper as string, 10),
+                variant: parseInt(variant as string, 10)
+            });
+
+            if (!answersObj) {
+                return res.status(404).json({ error: "Answer key not found for this past paper" });
+            }
+
+            // Split comma-separated string back to array
+            const answersArray = answersObj.answers.split(',');
+
+            return res.json({
+                success: true,
+                id: answersObj.id,
+                subjectId: answersObj.subjectId,
+                year: answersObj.year,
+                session: answersObj.session,
+                paper: answersObj.paper,
+                variant: answersObj.variant,
+                answers: answersArray
+            });
+        } catch (err: any) {
+            console.error("Error fetching past paper answers:", err);
+            return res.status(500).json({ error: "Failed to fetch past paper answers" });
+        }
+    });
+
+    // Upload & Parse Mark Scheme PDF for answer key (admin only)
+    router.post("/api/admin/mcq/parse-mark-scheme", requireAuth, requireRole("admin"), upload.single("file"), async (req: Request, res: Response) => {
+        try {
+            if (!req.file) {
+                return res.status(400).json({ error: "No file uploaded" });
+            }
+
+            const { subjectId, year, session, paper, variant } = req.body;
+
+            if (!subjectId || !year || !session || !paper || !variant) {
+                return res.status(400).json({ error: "Missing required fields: subjectId, year, session, paper, variant" });
+            }
+
+            // Parse PDF Buffer
+            const answers = await parseMarkSchemePdf(req.file.buffer);
+
+            // Save to Database
+            const answersObj = await mcqStorage.upsertMcqPastPaperAnswers({
+                subjectId,
+                year: parseInt(year, 10),
+                session,
+                paper: parseInt(paper, 10),
+                variant: parseInt(variant, 10),
+                answers: answers.join(',')
+            });
+
+            return res.status(200).json({
+                success: true,
+                message: `Successfully parsed and saved ${answers.length} answer keys`,
+                answers,
+                data: answersObj
+            });
+        } catch (err: any) {
+            console.error("Error parsing Mark Scheme PDF:", err);
+            return res.status(500).json({ error: err.message || "Failed to parse Mark Scheme PDF" });
         }
     });
 }

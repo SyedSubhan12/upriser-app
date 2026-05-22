@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
+  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator, Keyboard,
 } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
@@ -22,17 +22,28 @@ const GOOGLE_DISCOVERY = {
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { login, loginWithGoogle } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<UserRole>('student');
   const [loading, setLoading] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const redirectUri = makeRedirectUri({ scheme: 'examsvalley', path: 'auth' });
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
 
+  const redirectUri = makeRedirectUri({ scheme: 'examsvalley', path: 'auth' });
+// ... (rest of the Google Auth logic)
   const [request, response, promptAsync] = useAuthRequest(
     {
       clientId: GOOGLE_CLIENT_ID,
@@ -99,6 +110,13 @@ export default function LoginScreen() {
     try {
       await login(email.trim().toLowerCase(), password, role);
     } catch (e: any) {
+      if (e.message && e.message.toLowerCase().includes('not verified')) {
+        router.push({
+          pathname: '/(auth)/verify-email',
+          params: { email: email.trim().toLowerCase() }
+        });
+        return;
+      }
       setError(e?.message || 'Login failed. Please check your credentials.');
     } finally {
       setLoading(false);
@@ -110,7 +128,8 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: Colors.surfaceBackground }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
       <ScrollView
         contentContainerStyle={[styles.container, {
@@ -120,13 +139,15 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.logoSection}>
-          <View style={styles.logoMark}>
-            <Text style={styles.logoLetter}>E</Text>
+        {!keyboardVisible && (
+          <View style={styles.logoSection}>
+            <View style={styles.logoMark}>
+              <Text style={styles.logoLetter}>E</Text>
+            </View>
+            <Text style={styles.appName}>ExamsValley</Text>
+            <Text style={styles.tagline}>Your path to exam success</Text>
           </View>
-          <Text style={styles.appName}>ExamsValley</Text>
-          <Text style={styles.tagline}>Your path to exam success</Text>
-        </View>
+        )}
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Welcome back</Text>
@@ -149,7 +170,6 @@ export default function LoginScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Google Sign-In Button */}
           <TouchableOpacity
             style={[
               styles.googleBtn,
@@ -210,6 +230,14 @@ export default function LoginScreen() {
               </TouchableOpacity>
             </View>
           </View>
+          
+          <TouchableOpacity 
+            style={styles.forgotBtn} 
+            onPress={() => router.push('/(auth)/forgot-password')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.forgotText}>Forgot password?</Text>
+          </TouchableOpacity>
 
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
@@ -460,6 +488,16 @@ const styles = StyleSheet.create({
     color: Colors.onPrimary,
     fontSize: 16,
     fontFamily: 'Lexend_600SemiBold',
+  },
+  forgotBtn: {
+    alignSelf: 'flex-end',
+    marginBottom: 20,
+    marginTop: -8,
+  },
+  forgotText: {
+    fontSize: 13,
+    fontFamily: 'SourceSans3_600SemiBold',
+    color: Colors.primary,
   },
   registerRow: {
     flexDirection: 'row',

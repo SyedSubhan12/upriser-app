@@ -8,7 +8,7 @@
 
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
-const pdfParse = require("pdf-parse") as (buffer: Buffer) => Promise<{ text: string; numpages: number; info: any }>;
+const pdfParse = require("pdf-parse/lib/pdf-parse.js") as (buffer: Buffer) => Promise<{ text: string; numpages: number; info: any }>;
 
 // ============================================================================
 // AI Provider (reused from mcq-ai.ts)

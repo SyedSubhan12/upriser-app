@@ -50,7 +50,7 @@ export default function AdminUsersScreen() {
     mutationFn: ({ id, body }: { id: string; body: Partial<AdminUser> }) =>
       api.patch<AdminUser>(`/api/admin/users/${id}`, body),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['admin', 'users'] });
+      qc.invalidateQueries({ queryKey: ['admin'] });
       setEditing(null);
     },
     onError: (e: any) => Alert.alert('Update failed', e?.message || 'Try again'),
@@ -58,7 +58,7 @@ export default function AdminUsersScreen() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/api/admin/users/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'users'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
     onError: (e: any) => Alert.alert('Delete failed', e?.message || 'Try again'),
   });
 

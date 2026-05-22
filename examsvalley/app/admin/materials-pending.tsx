@@ -59,7 +59,7 @@ export default function PendingMaterialsScreen() {
     mutationFn: (id: string) => api.post(`/api/admin/materials/${id}/approve`, {}),
     onMutate: (id) => trackId(id, true),
     onSettled: (_d, _e, id) => trackId(id, false),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'materials'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
     onError: (e: any) => Alert.alert('Approve failed', e?.message || 'Try again'),
   });
 
@@ -69,7 +69,7 @@ export default function PendingMaterialsScreen() {
     onMutate: (vars) => trackId(vars.id, true),
     onSettled: (_d, _e, vars) => trackId(vars.id, false),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['admin', 'materials'] });
+      qc.invalidateQueries({ queryKey: ['admin'] });
       setRejecting(null);
       setReason('');
     },
